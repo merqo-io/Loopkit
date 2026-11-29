@@ -31,6 +31,20 @@ describe("visits bars", () => {
 });
 
 describe("visits bars by touch", () => {
+  it("makes each bar a 44px target in a scrollable row on a coarse pointer", () => {
+    render(
+      <VisitsBars
+        data={[
+          { date: "2026-09-01", count: 3 },
+          { date: "2026-09-02", count: 10 },
+        ]}
+      />,
+    );
+    const bar = screen.getByRole("button", { name: "2 Sep: 10" });
+    expect(bar).toHaveClass("pointer-coarse:min-w-11");
+    expect(bar.parentElement).toHaveClass("pointer-coarse:overflow-x-auto");
+  });
+
   it("shows a bar's date and count on tap, since a title never appears on touch", async () => {
     const user = userEvent.setup();
     render(

@@ -45,12 +45,14 @@ export function EditImpactDialog({
       }
       title="Save this change?"
       description="Here is what this change affects."
-      body={
-        <div className="space-y-2 text-sm text-muted-foreground">
+      consequence={
+        <span className="block space-y-2 text-sm text-muted-foreground">
           {impactLines.map((line) => (
-            <p key={line}>{line}</p>
+            <span key={line} className="block">
+              {line}
+            </span>
           ))}
-        </div>
+        </span>
       }
       cancelLabel="Keep editing"
       confirmLabel="Save the change"

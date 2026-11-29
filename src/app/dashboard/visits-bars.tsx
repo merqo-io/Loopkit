@@ -23,7 +23,7 @@ export function VisitsBars({
   const picked = data.find((bar) => bar.date === selected);
   return (
     <>
-      <div className="flex h-24 items-end gap-[3px]">
+      <div className="flex h-24 items-end gap-[3px] pointer-coarse:overflow-x-auto">
         {data.map((bar, index) => (
           <button
             key={bar.date}
@@ -31,7 +31,7 @@ export function VisitsBars({
             aria-label={describe(bar)}
             aria-pressed={selected === bar.date}
             onClick={() => setSelected(selected === bar.date ? null : bar.date)}
-            className="flex h-full min-w-0 flex-1 items-end"
+            className="flex h-full min-w-0 flex-1 items-end pointer-coarse:min-w-11"
           >
             <span
               title={describe(bar)}

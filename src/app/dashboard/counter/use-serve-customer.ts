@@ -340,7 +340,9 @@ export function useServeCustomer({
   // The returned promise rejects on failure so ConfirmDialog stays open with the
   // message inline and the vendor can retry.
   function confirmRedeemPlant(): Promise<void> {
-    if (!result || result.mode !== "plant") return Promise.resolve();
+    if (!result || result.mode !== "plant") {
+      return Promise.reject(new Error("No customer is selected."));
+    }
     const phone = result.phone;
     return run(async () => {
       const fd = new FormData();
@@ -388,7 +390,7 @@ export function useServeCustomer({
   }
 
   function confirmRegenerate(): Promise<void> {
-    if (!result) return Promise.resolve();
+    if (!result) return Promise.reject(new Error("No customer is selected."));
     const phone = result.phone;
     return run(async () => {
       const fd = new FormData();

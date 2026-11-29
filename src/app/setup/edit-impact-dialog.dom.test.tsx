@@ -64,6 +64,9 @@ describe("EditImpactDialog", () => {
       "3 customers have a card on this program.",
     );
     expect(dialog).toHaveTextContent("The goal moves from 8 to 10.");
+    expect(dialog).toHaveAccessibleDescription(
+      /3 customers have a card on this program\./,
+    );
     expect(onSubmit).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "Keep editing" }));
