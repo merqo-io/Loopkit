@@ -5,7 +5,7 @@
 Merqo-team internal admin console — the gated layout, shared nav, and shared
 figure/badge helpers used by the overview, programs, and vendors screens.
 
-Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`; only `badge`, `alert-dialog`, `avatar`, `dropdown-menu`, `popover`, `table`, `toggle` and `toggle-group` remain in `src/components/ui/`.
+Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`; `src/components/ui/` holds no local primitives.
 
 ## Contents
 
@@ -47,3 +47,5 @@ Every page and action is gated by `requireAdmin()`, which needs `aal2`; a passwo
 Each page exports its own `metadata.title`, shown through the root `loopkit | %s` template. UI copy is plain: no emoji, no em dashes, no contractions in errors.
 
 Dates and times on these pages render through `@merqo/ui`'s `formatDate`/`formatDateTime` (Singapore time).
+
+- `loading-skeleton.tsx` composes `@merqo/ui`'s `StatTileSkeleton` and `DataTableSkeleton` under `LoadingHeader`; each `StatTileSkeleton` keeps a `skeleton-tile` wrapper for tests.

@@ -2,8 +2,12 @@
 
 import { useActionState } from "react";
 import { claimEarnAction, type EarnState } from "./actions";
-import { DataCollectionNotice, ElevatedCard } from "@merqo/ui";
-import { Button, Input, Label } from "@merqo/ui/primitives";
+import {
+  AsyncSubmitButton,
+  DataCollectionNotice,
+  ElevatedCard,
+} from "@merqo/ui";
+import { Input, Label } from "@merqo/ui/primitives";
 import { MarketingOptIn } from "@/components/marketing-opt-in";
 
 const initialState: EarnState = { status: "idle" };
@@ -100,13 +104,13 @@ export function EarnForm({
             {state.message}
           </p>
         )}
-        <Button
-          type="submit"
-          disabled={pending}
+        <AsyncSubmitButton
+          pending={pending}
+          pendingChildren="Claiming…"
           className="h-11 w-full rounded-xl text-base font-semibold"
         >
-          {pending ? "Claiming…" : "Claim stamp"}
-        </Button>
+          Claim stamp
+        </AsyncSubmitButton>
       </form>
     </ElevatedCard>
   );

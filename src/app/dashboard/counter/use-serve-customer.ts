@@ -337,18 +337,17 @@ export function useServeCustomer({
     router.refresh();
   }
 
-  function confirmRedeemPlant() {
-    if (!result || result.mode !== "plant") return;
+  // The returned promise rejects on failure so ConfirmDialog stays open with the
+  // message inline and the vendor can retry.
+  function confirmRedeemPlant(): Promise<void> {
+    if (!result || result.mode !== "plant") return Promise.resolve();
     const phone = result.phone;
-    run(async () => {
+    return run(async () => {
       const fd = new FormData();
       fd.set("phone", phone);
       fd.set("program_id", programId);
       const res = await redeemPlantAction(fd);
-      if (!res.success) {
-        toast.error(res.error);
-        return;
-      }
+      if (!res.success) throw new Error(res.error);
       toast.success(`Reward redeemed for ${res.phone}.`);
       if (res.progress.view.kind === "plant") {
         setResult({
@@ -388,18 +387,15 @@ export function useServeCustomer({
     pushServed(next.phone, `reward redeemed, ${rewardText}`, false);
   }
 
-  function confirmRegenerate() {
-    if (!result) return;
+  function confirmRegenerate(): Promise<void> {
+    if (!result) return Promise.resolve();
     const phone = result.phone;
-    run(async () => {
+    return run(async () => {
       const fd = new FormData();
       fd.set("phone", phone);
       fd.set("program_id", programId);
       const res = await regenerateCardAction(fd);
-      if (!res.success) {
-        toast.error(res.error);
-        return;
-      }
+      if (!res.success) throw new Error(res.error);
       toast.success(`Recovered card access for ${res.phone}.`);
       setRecoveredCard({
         phone: res.phone,

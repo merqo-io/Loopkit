@@ -43,13 +43,13 @@ export function YourPrograms({ programs }: { programs: OverviewProgram[] }) {
           <Link
             href={`/setup/${program.id}/edit`}
             aria-label={`Edit ${program.name}`}
-            className="grid size-8 shrink-0 place-items-center rounded-md border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            className="grid size-8 pointer-coarse:size-11 shrink-0 place-items-center rounded-md border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
           >
             <Pencil className="size-3.5" />
           </Link>
           <Link
             href={`/dashboard/counter?p=${program.id}`}
-            className="shrink-0 rounded-md bg-primary/10 px-2.5 py-1.5 text-xs font-bold text-primary"
+            className="inline-flex shrink-0 items-center rounded-md bg-primary/10 px-2.5 py-1.5 pointer-coarse:min-h-11 text-xs font-bold text-primary"
           >
             Serve
           </Link>

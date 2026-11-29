@@ -4,8 +4,7 @@
 
 No local primitives remain: every shadcn primitive (button, card, checkbox,
 input, label, select, switch, badge, alert dialog, popover, toggle and toggle
-group, plus `cn`) is imported from `@merqo/ui/primitives`. The shared badge has
-no `gold` variant, so gold badges use `variant="gold"`.
+group, plus `cn`) is imported from `@merqo/ui/primitives`. Gold badges use the shared badge's `variant="gold"`.
 
 ## Contents
 

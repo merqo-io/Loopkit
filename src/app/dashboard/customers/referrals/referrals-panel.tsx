@@ -12,9 +12,8 @@ import {
   SelectValue,
   Input,
   Label,
-  Button,
 } from "@merqo/ui/primitives";
-import { ElevatedCard } from "@merqo/ui";
+import { AsyncSubmitButton, ElevatedCard } from "@merqo/ui";
 import { CardLinkActions } from "@/app/dashboard/card-link";
 
 type Program = { id: string; name: string };
@@ -90,13 +89,13 @@ export function ReferralsPanel({
             {state.message}
           </p>
         )}
-        <Button
-          type="submit"
-          disabled={pending}
-          className="h-10 w-full rounded-xl text-sm font-semibold"
+        <AsyncSubmitButton
+          pending={pending}
+          pendingChildren="Creating…"
+          className="h-11 w-full rounded-xl text-sm font-semibold"
         >
-          {pending ? "Creating…" : "Create referral link"}
-        </Button>
+          Create referral link
+        </AsyncSubmitButton>
       </FormCard>
 
       {hosts.length === 0 ? (

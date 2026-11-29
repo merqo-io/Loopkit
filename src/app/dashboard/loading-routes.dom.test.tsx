@@ -23,7 +23,9 @@ describe.each(cases)("%s loading", (_route, Loading, label) => {
   it("is a busy status region with an accessible label and pulse blocks", () => {
     const { container } = render(<Loading />);
 
-    expect(screen.getByRole("status").getAttribute("aria-busy")).toBe("true");
+    expect(screen.getAllByRole("status")[0].getAttribute("aria-busy")).toBe(
+      "true",
+    );
     expect(screen.getByText(label)).toBeTruthy();
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(
       0,

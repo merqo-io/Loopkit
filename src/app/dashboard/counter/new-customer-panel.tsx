@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { useAsyncAction } from "@merqo/ui";
+import { AsyncSubmitButton, useAsyncAction } from "@merqo/ui";
 import { stampAction } from "@/app/dashboard/stamp-actions";
 import type { StampCard } from "@/app/dashboard/card";
-import { Button, Input, Label } from "@merqo/ui/primitives";
+import { Input, Label } from "@merqo/ui/primitives";
 
 // Cashier-assisted enrolment: a phone number is enough. stampAction runs
 // add_stamp, which creates the card and lands the first stamp in one call.
@@ -66,13 +66,13 @@ export function NewCustomerPanel({
           className="h-11 rounded-xl"
         />
       </div>
-      <Button
-        type="submit"
-        disabled={pending}
+      <AsyncSubmitButton
+        pending={pending}
+        pendingChildren="Creating…"
         className="h-11 rounded-xl px-6 font-semibold"
       >
-        {pending ? "Creating…" : "Create card and first stamp"}
-      </Button>
+        Create card and first stamp
+      </AsyncSubmitButton>
       <p className="text-xs text-muted-foreground">
         Ask at the till: &ldquo;Want a loyalty card? Just your phone
         number.&rdquo;

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { VisitsBars } from "./visits-bars";
 import { VisitsChart } from "./stats/visits-chart";
 describe("visits bars", () => {
@@ -26,5 +27,27 @@ describe("visits bars", () => {
     expect(container.querySelectorAll(".rounded-t")).toHaveLength(0);
     expect(container.querySelector(".border-t")).toBeInTheDocument();
     expect(container.querySelector("span")).toBeNull();
+  });
+});
+
+describe("visits bars by touch", () => {
+  it("shows a bar's date and count on tap, since a title never appears on touch", async () => {
+    const user = userEvent.setup();
+    render(
+      <VisitsBars
+        data={[
+          { date: "2026-09-01", count: 3 },
+          { date: "2026-09-02", count: 10 },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Tap a bar");
+
+    const bar = screen.getByRole("button", { name: "2 Sep: 10" });
+    await user.pointer({ keys: "[TouchA]", target: bar });
+    expect(screen.getByRole("status")).toHaveTextContent("2 Sep: 10");
+
+    await user.pointer({ keys: "[TouchA]", target: bar });
+    expect(screen.getByRole("status")).toHaveTextContent("Tap a bar");
   });
 });

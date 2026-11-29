@@ -173,7 +173,6 @@ export function ServeCustomer({
             stampsRequired={stampsRequired}
             rewardText={rewardText}
             pointsRedemptionMode={pointsRedemptionMode}
-            pending={pending}
             redeemOpen={redeemOpen}
             onRedeemOpenChange={setRedeemOpen}
             regenOpen={regenOpen}

@@ -1,17 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  Button,
-} from "@merqo/ui/primitives";
+import { useRef } from "react";
+import { ConfirmDialog } from "@merqo/ui";
+import { Button } from "@merqo/ui/primitives";
 
 const SUBMIT_CLASS = "h-12 w-full rounded-xl text-base font-semibold";
 
@@ -24,7 +15,6 @@ export function EditImpactDialog({
   pending: boolean;
   label: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   if (!impactLines || impactLines.length === 0) {
@@ -41,39 +31,30 @@ export function EditImpactDialog({
   }
 
   return (
-    <>
-      <Button
-        ref={triggerRef}
-        type="button"
-        size="lg"
-        disabled={pending}
-        className={SUBMIT_CLASS}
-        onClick={() => setOpen(true)}
-      >
-        {label}
-      </Button>
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Save this change?</AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div className="space-y-2 text-sm text-muted-foreground">
-                {impactLines.map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
-              </div>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => triggerRef.current?.form?.requestSubmit()}
-            >
-              Save the change
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+    <ConfirmDialog
+      trigger={
+        <Button
+          ref={triggerRef}
+          type="button"
+          size="lg"
+          disabled={pending}
+          className={SUBMIT_CLASS}
+        >
+          {label}
+        </Button>
+      }
+      title="Save this change?"
+      description="Here is what this change affects."
+      body={
+        <div className="space-y-2 text-sm text-muted-foreground">
+          {impactLines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      }
+      cancelLabel="Keep editing"
+      confirmLabel="Save the change"
+      onConfirm={() => triggerRef.current?.form?.requestSubmit()}
+    />
   );
 }

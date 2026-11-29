@@ -45,3 +45,5 @@ Each page exports its own `metadata.title`, shown through the root `loopkit | %s
 profile-form.errors test pins the "Could not save" and "do not match" copy.
 
 This folder now imports its shared page and dialog components from `@merqo/ui` (v0.42.1) instead of local copies.
+
+- `loading.tsx` uses `ListSkeleton` from `@merqo/ui`.
