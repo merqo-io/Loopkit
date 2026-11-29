@@ -52,3 +52,5 @@ This folder now imports its shared page and dialog components from `@merqo/ui` (
 The program-list Active/Inactive pill is the shared `Badge` (`success` and `muted` variants).
 
 - `edit-impact-dialog.tsx` uses `ConfirmDialog` with the impact lines in its `body` slot; the preset chips in `setup-basics-fields.tsx` are 44px on coarse pointers; `loading.tsx` uses `ListSkeleton`.
+
+- The edit-impact lines are the ConfirmDialog `consequence`, so they sit inside the dialog description that assistive tech announces.
