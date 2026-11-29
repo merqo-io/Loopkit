@@ -91,3 +91,5 @@ On coarse pointers the shared controls reach 44px via the `@media (pointer: coar
 Celebration and game copy (reward-celebration, wheel) carries no emoji.
 
 `section.tsx` wraps `@merqo/ui`'s `Section` in an `ElevatedCard` (`rounded-2xl`); its test checks that class rather than the library's in-page `rounded-xl` group.
+
+- `loading-header.tsx` - `LoadingHeader`: `Skeleton` placeholder for a `PageHeader` (eyebrow, title, description), shared by the route `loading.tsx` files.

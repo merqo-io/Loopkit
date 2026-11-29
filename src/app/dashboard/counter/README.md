@@ -51,3 +51,7 @@ at render. `BackButton` falls back to a plain `<a>`.
 The poster's `dangerouslySetInnerHTML` is `qrSvg()` output over a server-minted link.
 
 This folder now imports its shared page and dialog components from `@merqo/ui` (v0.42.1) instead of local copies.
+
+- `active-card.tsx` uses the shared `EmptyState` and two `ConfirmDialog`s (recover card access, redeem reward) in place of hand-rolled `AlertDialog`s; `loading.tsx` uses `ListSkeleton`. `new-customer-panel.tsx` submits with `AsyncSubmitButton`.
+
+- Failed redeem or recover keeps its ConfirmDialog open with the error inline; the confirm callbacks reject when no customer is selected so the dialog never closes silently.

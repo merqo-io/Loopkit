@@ -1,25 +1,16 @@
+import { ListSkeleton } from "@merqo/ui";
+import { Skeleton } from "@merqo/ui/primitives";
+import { LoadingHeader } from "@/components/loading-header";
+
 export default function DashboardLoading() {
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <div className="h-8 w-48 animate-pulse rounded-lg bg-muted" />
-        <div className="h-4 w-64 animate-pulse rounded bg-muted" />
+      <LoadingHeader eyebrow={false} />
+      <div className="space-y-3" aria-hidden="true">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-11 w-full rounded-xl" />
       </div>
-      <div className="rounded-2xl border bg-card p-6 shadow-sm">
-        <div className="h-4 w-32 animate-pulse rounded bg-muted" />
-        <div className="mt-4 h-11 w-full animate-pulse rounded-xl bg-muted" />
-      </div>
-      <div className="rounded-2xl border bg-card p-6 shadow-sm">
-        <div className="h-4 w-32 animate-pulse rounded bg-muted" />
-        <div className="mt-4 space-y-3">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-5 w-full animate-pulse rounded bg-muted"
-            />
-          ))}
-        </div>
-      </div>
+      <ListSkeleton rows={5} />
     </div>
   );
 }

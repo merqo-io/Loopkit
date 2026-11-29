@@ -8,18 +8,8 @@ import { Plant } from "@/components/plant";
 import { Cup } from "@/components/cup";
 import { Wheel } from "@/components/wheel";
 import { ScratchCard } from "@/components/scratch-card";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-  Button,
-} from "@merqo/ui/primitives";
+import { ConfirmDialog, EmptyState } from "@merqo/ui";
+import { Button } from "@merqo/ui/primitives";
 
 const READY_CARD = "rounded-xl border border-gold bg-gold/10 p-4";
 const PLAIN_CARD = "rounded-xl border bg-muted/40 p-4";
@@ -78,21 +68,13 @@ function RedemptionControl({
   );
 }
 
-function EmptyState() {
+function CounterEmptyState() {
   return (
-    <div
-      data-state="empty"
-      className="flex min-h-52 flex-col items-center justify-center rounded-xl border border-dashed bg-muted/20 p-6 text-center"
-    >
-      <div aria-hidden className="mb-3 flex gap-1.5 opacity-30">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <span key={i} className="size-2.5 rounded-full bg-muted-foreground" />
-        ))}
-      </div>
-      <p className="text-sm text-muted-foreground">
-        No customer yet. Scan a card, add a new customer, or enter a number to
-        begin.
-      </p>
+    <div data-state="empty">
+      <EmptyState
+        title="No customer yet"
+        description="Scan a card, add a new customer, or enter a number to begin."
+      />
     </div>
   );
 }
@@ -102,13 +84,12 @@ type ActiveCardProps = {
   stampsRequired: number;
   rewardText: string;
   pointsRedemptionMode?: "catalog" | "offset";
-  pending: boolean;
   redeemOpen: boolean;
   onRedeemOpenChange: (open: boolean) => void;
   regenOpen: boolean;
   onRegenOpenChange: (open: boolean) => void;
-  onConfirmRedeemPlant: () => void;
-  onConfirmRegenerate: () => void;
+  onConfirmRedeemPlant: () => Promise<void>;
+  onConfirmRegenerate: () => Promise<void>;
   onOffsetApplied: (card: StampCard, dollars: number) => void;
   onRedeemed: (card: StampCard) => void;
 };
@@ -118,7 +99,7 @@ type ActiveCardProps = {
 // block is the original serve-customer.tsx markup, moved not rewritten.
 export function ActiveCard(props: ActiveCardProps) {
   const { result } = props;
-  if (result === null) return <EmptyState />;
+  if (result === null) return <CounterEmptyState />;
 
   return (
     <div className="space-y-4">
@@ -132,11 +113,10 @@ export function ActiveCard(props: ActiveCardProps) {
       {result.mode === "plant" && <PlantBlock {...props} result={result} />}
       {result.mode === "chance" && <ChanceBlock result={result} />}
 
-      <AlertDialog
+      <ConfirmDialog
         open={props.regenOpen}
         onOpenChange={props.onRegenOpenChange}
-      >
-        <AlertDialogTrigger asChild>
+        trigger={
           <Button
             type="button"
             variant="ghost"
@@ -145,32 +125,13 @@ export function ActiveCard(props: ActiveCardProps) {
           >
             Recover card access
           </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Recover card access?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Verify the customer for {result.phone} before continuing. This
-              replaces their saved card code and keeps their progress. The
-              previous code will stop working.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={props.pending}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              disabled={props.pending}
-              onClick={(e) => {
-                e.preventDefault();
-                props.onConfirmRegenerate();
-              }}
-            >
-              {props.pending ? "Recovering…" : "Recover access"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        }
+        title="Recover card access?"
+        description={`Verify the customer for ${result.phone} before continuing. This replaces their saved card code and keeps their progress. The previous code will stop working.`}
+        confirmLabel="Recover access"
+        pendingLabel="Recovering…"
+        onConfirm={props.onConfirmRegenerate}
+      />
     </div>
   );
 }
@@ -209,7 +170,6 @@ function StampBlock({
 function PlantBlock({
   result,
   rewardText,
-  pending,
   redeemOpen,
   onRedeemOpenChange,
   onConfirmRedeemPlant,
@@ -245,34 +205,20 @@ function PlantBlock({
       </div>
       {result.rewardReady && (
         <div className="mt-4">
-          <AlertDialog open={redeemOpen} onOpenChange={onRedeemOpenChange}>
-            <AlertDialogTrigger asChild>
+          <ConfirmDialog
+            open={redeemOpen}
+            onOpenChange={onRedeemOpenChange}
+            trigger={
               <Button variant="outline" size="sm" className="rounded-xl">
                 Redeem
               </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Redeem reward?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Redeem {rewardText} for {result.phone}? Any extra growth
-                  carries over to their next plant.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  disabled={pending}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onConfirmRedeemPlant();
-                  }}
-                >
-                  {pending ? "Redeeming…" : "Redeem"}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+            }
+            title="Redeem reward?"
+            description={`Redeem ${rewardText} for ${result.phone}? Any extra growth carries over to their next plant.`}
+            confirmLabel="Redeem"
+            pendingLabel="Redeeming…"
+            onConfirm={onConfirmRedeemPlant}
+          />
         </div>
       )}
     </div>

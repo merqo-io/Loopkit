@@ -1097,3 +1097,23 @@ describe("SetupForm Pro gating", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("SetupForm preset chips", () => {
+  it("sets the stamp goal by touch and keeps a 44px target on coarse pointers", async () => {
+    const user = userEvent.setup();
+    render(
+      <SetupForm
+        program={null}
+        isEdit={false}
+        replacingId={null}
+        replacingType={null}
+      />,
+    );
+    await goToBasics(user);
+
+    const chip = screen.getByRole("button", { name: "15" });
+    expect(chip).toHaveClass("pointer-coarse:h-11");
+    await user.pointer({ keys: "[TouchA]", target: chip });
+    expect(screen.getByLabelText("Stamps required")).toHaveValue(15);
+  });
+});

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, within, act } from "@testing-library/react";
+import { render, screen, within, act, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const {
@@ -229,5 +229,128 @@ describe("vendor-assisted card recovery", () => {
     expect(
       screen.getByRole("button", { name: "Recover access" }),
     ).toBeEnabled();
+  });
+
+  const stampLookup = {
+    success: true,
+    card: { id: "c1", phone: "+6591234567", stamp_count: 7 },
+    progress: {
+      label: "7 stamps",
+      rewardReady: false,
+      view: { kind: "stamp" },
+    },
+  };
+  const plantView = {
+    kind: "plant",
+    stage: 2,
+    stageName: "Bloom",
+    totalStages: 3,
+    wilting: false,
+    variant: "plant",
+    filled: 3,
+    total: 3,
+  };
+  const plantProgress = { label: "Bloom", rewardReady: true, view: plantView };
+
+  async function openRecover(user: ReturnType<typeof userEvent.setup>) {
+    lookupAction.mockResolvedValue(stampLookup);
+    render(<ServeCustomer {...baseProps} />);
+    await user.type(screen.getByLabelText("Customer phone"), "91234567");
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    await user.click(
+      screen.getByRole("button", { name: "Recover card access" }),
+    );
+  }
+
+  it("keeps the recover dialog open with the error and retries by touch", async () => {
+    const user = userEvent.setup();
+    regenerateCardAction
+      .mockResolvedValueOnce({ success: false, error: "Try again." })
+      .mockResolvedValueOnce({
+        success: true,
+        phone: "+6591234567",
+        card: { id: "c1", phone: "+6591234567", stamp_count: 7 },
+        progress: stampLookup.progress,
+        credential: "replacement-private-code",
+      });
+    await openRecover(user);
+    const confirm = screen.getByRole("button", { name: "Recover access" });
+    await user.pointer({ keys: "[TouchA]", target: confirm });
+    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+    expect(await screen.findByText("Try again.")).toBeVisible();
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Recover access" }),
+    });
+    expect(regenerateCardAction).toHaveBeenCalledTimes(2);
+    await waitFor(() =>
+      expect(screen.queryByText("Try again.")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("keeps the plant redeem dialog open with the error and retries", async () => {
+    const user = userEvent.setup();
+    lookupAction.mockResolvedValue({
+      success: true,
+      card: { id: "c1", phone: "+6591234567", stamp_count: 0 },
+      progress: plantProgress,
+    });
+    redeemPlantAction
+      .mockResolvedValueOnce({ success: false, error: "Could not redeem." })
+      .mockResolvedValueOnce({
+        success: true,
+        phone: "+6591234567",
+        progress: { ...plantProgress, rewardReady: false },
+      });
+    render(<ServeCustomer {...baseProps} type="plant" />);
+    await user.type(screen.getByLabelText("Customer phone"), "91234567");
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    await user.click(screen.getByRole("button", { name: "Redeem" }));
+    await user.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Redeem",
+      }),
+    );
+    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+    expect(await screen.findByText("Could not redeem.")).toBeVisible();
+    await user.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", {
+        name: "Redeem",
+      }),
+    );
+    expect(redeemPlantAction).toHaveBeenCalledTimes(2);
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("opens and confirms the plant redeem dialog by touch", async () => {
+    const user = userEvent.setup();
+    lookupAction.mockResolvedValue({
+      success: true,
+      card: { id: "c1", phone: "+6591234567", stamp_count: 0 },
+      progress: plantProgress,
+    });
+    redeemPlantAction.mockResolvedValue({
+      success: true,
+      phone: "+6591234567",
+      progress: { ...plantProgress, rewardReady: false },
+    });
+    render(<ServeCustomer {...baseProps} type="plant" />);
+    await user.type(screen.getByLabelText("Customer phone"), "91234567");
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Redeem" }),
+    });
+    const dialog = await screen.findByRole("alertdialog");
+    await user.pointer({
+      keys: "[TouchA]",
+      target: within(dialog).getByRole("button", { name: "Redeem" }),
+    });
+    await waitFor(() => expect(redeemPlantAction).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
   });
 });

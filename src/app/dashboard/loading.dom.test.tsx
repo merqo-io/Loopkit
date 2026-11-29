@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import DashboardLoading from "./loading";
 
 describe("DashboardLoading", () => {
@@ -10,6 +10,6 @@ describe("DashboardLoading", () => {
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(
       0,
     );
-    expect(container.querySelectorAll(".rounded-2xl")).toHaveLength(2);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading");
   });
 });

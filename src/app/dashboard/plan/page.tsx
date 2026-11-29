@@ -1,5 +1,10 @@
 import { Sparkles } from "lucide-react";
-import { ElevatedCard, PricingLadder, fetchPlanCatalog } from "@merqo/ui";
+import {
+  ElevatedCard,
+  PageHeader,
+  PricingLadder,
+  fetchPlanCatalog,
+} from "@merqo/ui";
 import { requireVendor } from "@/features/auth";
 import { isPro, listPrograms, currentProgram } from "@/lib/program";
 import { getProgramStats } from "@/lib/stats";
@@ -33,22 +38,19 @@ export default async function PlanPage({
 
   return (
     <div className="mx-auto max-w-2xl space-y-7">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            Billing
-          </p>
-          <h1 className="font-display text-3xl font-bold tracking-tight">
-            Plan
-          </h1>
-        </div>
-        <span className="inline-flex items-center gap-1.5">
-          {pro && <Sparkles className="size-3.5 text-primary" />}
-          <Badge variant={pro ? "gold" : "secondary"}>
-            {pro ? TIER_LABEL.pro : TIER_LABEL.free}
-          </Badge>
-        </span>
-      </div>
+      <PageHeader
+        eyebrow="Billing"
+        title="Plan"
+        action={
+          <span className="inline-flex items-center gap-1.5">
+            {pro && <Sparkles className="size-3.5 text-primary" />}
+            <Badge variant={pro ? "gold" : "secondary"}>
+              {pro ? TIER_LABEL.pro : TIER_LABEL.free}
+            </Badge>
+          </span>
+        }
+        className="mb-0"
+      />
 
       {stats && stats.enrolled > 0 && program && (
         <ElevatedCard className="px-5 py-4">
