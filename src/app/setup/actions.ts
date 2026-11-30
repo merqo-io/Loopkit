@@ -19,7 +19,7 @@ import {
 } from "@/lib/program";
 import { resolveFamilyAndStyle } from "@/app/setup/card-type-picker";
 import { createServerClient } from "@/lib/supabase/server";
-import { dollarsToCents } from "@/lib/money";
+import { rewardCostCents } from "@/lib/money";
 import type { Database } from "@/lib/types";
 
 type ProgramUpdate = Database["loopkit"]["Tables"]["programs"]["Update"];
@@ -127,10 +127,7 @@ export async function saveProgramAction(
       ...(data.type === "stamp"
         ? {
             birthday_bonus_enabled: data.birthday_bonus_enabled === "true",
-            reward_cost_cents:
-              data.reward_cost_dollars === undefined
-                ? null
-                : dollarsToCents(data.reward_cost_dollars),
+            reward_cost_cents: rewardCostCents(data.reward_cost_dollars),
           }
         : {}),
     };

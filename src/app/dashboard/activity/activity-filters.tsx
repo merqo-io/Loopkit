@@ -12,7 +12,7 @@ import {
 import { ProgramSwitcher } from "@/app/dashboard/program-switcher";
 
 const TYPE_ALL = "all";
-const FIELD_TRIGGER_CLASS = "h-9 w-full sm:w-40";
+const FIELD_TRIGGER_CLASS = "w-full sm:w-40";
 
 export function ActivityFilters({
   basePath,
@@ -66,7 +66,7 @@ export function ActivityFilters({
           Type
         </Label>
         <Select name="type" defaultValue={type ?? TYPE_ALL}>
-          <SelectTrigger id="activity-type" className="h-9 w-full sm:w-36">
+          <SelectTrigger id="activity-type" className="w-full sm:w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

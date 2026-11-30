@@ -1,4 +1,4 @@
-import { sgtDateKey } from "@/lib/format";
+import { sgDayKey } from "@merqo/ui";
 import { isWonVisit } from "@/lib/metrics";
 import { MS_PER_DAY } from "@/lib/time";
 import type { StatsEvent } from "./stats-types";
@@ -34,13 +34,13 @@ export function bucketVisitsByDay(
 ): { date: string; count: number }[] {
   const countByDay = new Map<string, number>();
   for (const e of activityEvents) {
-    const key = sgtDateKey(e.created_at);
+    const key = sgDayKey(e.created_at);
     countByDay.set(key, (countByDay.get(key) ?? 0) + 1);
   }
 
   const days: { date: string; count: number }[] = [];
   for (let i = 29; i >= 0; i--) {
-    const key = sgtDateKey(new Date(nowMs - i * MS_PER_DAY).toISOString());
+    const key = sgDayKey(new Date(nowMs - i * MS_PER_DAY).toISOString());
     days.push({ date: key, count: countByDay.get(key) ?? 0 });
   }
   return days;
