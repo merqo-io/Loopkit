@@ -18,7 +18,9 @@ export function Footer({ showSignIn = true }: { showSignIn?: boolean }) {
           <Wordmark className="text-xl" />
         </Link>
       }
-      tagline="Loyalty for Singapore’s small vendors."
+      tagline="a Merqo kit"
+      copyright="© 2026 Merqo"
+      layout="compact"
       kitName="loopkit"
       showSignIn={showSignIn}
       faqHref="/faq"
