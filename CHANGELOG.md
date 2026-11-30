@@ -4,9 +4,11 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.5.3] - 2026-12-01
 
 ### Changed
+
+- Landing and dashboard footer uses `@merqo/ui`'s compact single-row layout with the "a Merqo kit" tagline and "© 2026 Merqo" copyright, matching qkit, paykit and printkit.
 
 - Standards sweep: `bucketVisitsByDay` uses `@merqo/ui`'s `sgDayKey` and `visits-bars.tsx` imports `formatShortDate` from `@merqo/ui` directly, so `src/lib/format.ts` is gone. `src/lib/money.ts` now exposes `rewardCostCents`, built on the shared `dollarsToCents` (blank stays null, zero stays 0). The activity filters' select triggers no longer override the shared height, so they are 44px on coarse pointers. The gold health badge, activity icon chip and counter ready card keep their recipes: the first is `StatusBadge` config, the others are an icon chip, a card and text rather than badges.
 
