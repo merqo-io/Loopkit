@@ -84,6 +84,7 @@ export default async function PlanPage({
         <PricingLadder
           catalog={catalog}
           highlight="qkit"
+          notice="Charging starts 1 January 2027."
           showEventPass={false}
         />
       ) : (

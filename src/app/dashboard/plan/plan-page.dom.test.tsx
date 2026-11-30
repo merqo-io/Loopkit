@@ -104,11 +104,11 @@ describe("PlanPage", () => {
     expect(screen.getByText("S$49")).toBeInTheDocument();
   });
 
-  it("shows the pilot notice above the ladder", async () => {
+  it("shows the 2027 charging notice above the ladder", async () => {
     stubFetch(async () => Response.json(catalog));
     await renderPage();
     expect(
-      screen.getByText(/merqo is free during the pilot\./i),
+      screen.getByText("Charging starts 1 January 2027."),
     ).toBeInTheDocument();
   });
 
