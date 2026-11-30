@@ -23,7 +23,7 @@ insert into auth.users(id, instance_id, aud, role, email) values
   ('00620000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'earn-offer-on@test.local'),
   ('00620000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'earn-offer-off@test.local'),
   ('00620000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'earn-offer-default@test.local'),
-  ('00620000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'earn-offer-points@test.local'),
+  ('00620000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'earn-offer-wheel@test.local'),
   ('00620000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'earn-offer-free@test.local');
 insert into loopkit.vendor_entitlements(vendor_id, tier, issued_at) values
   ('00620000-0000-0000-0000-000000000003', 'paid', now()),
@@ -35,7 +35,7 @@ insert into loopkit.programs(id, vendor_id, type, name, stamps_required, reward_
   ('00620000-0000-0000-0000-000000000013', '00620000-0000-0000-0000-000000000003', 'stamp', 'Newer Club', 8, 'Cake', '{}', true, '2026-02-01'),
   ('00620000-0000-0000-0000-000000000014', '00620000-0000-0000-0000-000000000003', 'stamp', 'Oldest Club', 6, 'Free kopi', '{}', true, '2026-01-01'),
   ('00620000-0000-0000-0000-000000000015', '00620000-0000-0000-0000-000000000003', 'stamp', 'Retired Club', 5, 'Old', '{}', false, '2025-12-01'),
-  ('00620000-0000-0000-0000-000000000016', '00620000-0000-0000-0000-000000000004', 'points', 'Points Club', 10, 'Gift', '{}', true, '2026-01-01');
+  ('00620000-0000-0000-0000-000000000016', '00620000-0000-0000-0000-000000000004', 'wheel', 'Wheel Club', 10, 'Gift', '{}', true, '2026-01-01');
 insert into loopkit.programs(id, vendor_id, type, name, stamps_required, reward_text, config, active) values
   ('00620000-0000-0000-0000-000000000017', '00620000-0000-0000-0000-000000000005', 'stamp', 'Free Club', 10, 'Snack', '{}', true);
 insert into merqo.kit_events(vendor_id, kit_name, event_type, event_data) values
@@ -80,7 +80,7 @@ select is(
 select is(
   loopkit.qkit_earn_offer('00620000-0000-0000-0000-000000000004'),
   '{"enabled": false}'::jsonb,
-  'a vendor with only a points program offers nothing'
+  'a vendor with only a non-stamp program offers nothing'
 );
 select is(
   (loopkit.qkit_earn_offer('00620000-0000-0000-0000-000000000002') ? 'stamps_goal'),
