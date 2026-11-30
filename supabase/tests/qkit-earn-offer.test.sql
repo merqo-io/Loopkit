@@ -92,10 +92,11 @@ select is(
   1,
   'a claim works with no config row'
 );
-select is(
-  (loopkit.customer_qkit_earn_claim('00620000-0000-0000-0000-000000000101', '+6591110062', 'Guest', null)->>'stamp_count')::int,
-  1,
-  'repeating the claim for the same order does not stamp again'
+select throws_ok(
+  $$select loopkit.customer_qkit_earn_claim('00620000-0000-0000-0000-000000000101', '+6591110062', 'Guest', null)$$,
+  'P0001',
+  'customer proof required',
+  'repeating the claim without the saved proof does not stamp again'
 );
 select throws_ok(
   $$select loopkit.customer_qkit_earn_claim('00620000-0000-0000-0000-000000000102', '+6591110063', 'Guest', null)$$,
