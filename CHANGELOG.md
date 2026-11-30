@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Reduced-motion checks in `CardShell`, `ScratchCard`, `Wheel` and the setup preview animation use `@merqo/ui`'s `usePrefersReducedMotion`, so they follow live preference changes; the local `src/lib/reduced-motion.ts` is removed.
 - Standards sweep: `bucketVisitsByDay` uses `@merqo/ui`'s `sgDayKey` and `visits-bars.tsx` imports `formatShortDate` from `@merqo/ui` directly, so `src/lib/format.ts` is gone. `src/lib/money.ts` now exposes `rewardCostCents`, built on the shared `dollarsToCents` (blank stays null, zero stays 0). The activity filters' select triggers no longer override the shared height, so they are 44px on coarse pointers. The gold health badge, activity icon chip and counter ready card keep their recipes: the first is `StatusBadge` config, the others are an icon chip, a card and text rather than badges.
 
 - Moved `@merqo/ui` to 0.65.1 (commit `35444a3c`). Vendors signed in on the landing header now see Dashboard spaced evenly beside FAQ and About from the `sm` breakpoint up. `fetchPlanCatalog` now accepts only the flat Event Pass shape `{ price_cents, days }`, which the merqo plans API already serves. No kit source changed.

@@ -1,6 +1,6 @@
 "use client";
 
-import { prefersReducedMotion } from "@/lib/reduced-motion";
+import { usePrefersReducedMotion } from "@merqo/ui";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@merqo/ui/primitives";
@@ -69,7 +69,7 @@ export function Wheel({
   const stage1 = useRef<{ baseAngle: number; startTime: number } | null>(null);
   const wasSpinning = useRef(false);
   const wasLanded = useRef(false);
-  const [reducedMotion] = useState(prefersReducedMotion);
+  const reducedMotion = usePrefersReducedMotion();
   // Latest callback in a ref (not the effect's dependency list) so an
   // inline arrow function passed by the caller doesn't retrigger the whole
   // spin effect on every parent render.

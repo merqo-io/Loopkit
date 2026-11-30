@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  prefersReducedMotion,
-  REDUCED_MOTION_QUERY,
-} from "@/lib/reduced-motion";
-
+import { usePrefersReducedMotion } from "@merqo/ui";
 import { useEffect, useMemo, useState } from "react";
 import { applyVisit, getProgress, type CardLike } from "@/lib/engine";
 import type { EngineEvent, Progress } from "@/lib/engine/types";
@@ -75,15 +71,7 @@ export function usePreviewAnimation(input: PreviewInput): {
     pointsOffsetRate,
   ]);
 
-  const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mql = window.matchMedia(REDUCED_MOTION_QUERY);
-    const onChange = () => setReducedMotion(mql.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
+  const reducedMotion = usePrefersReducedMotion();
 
   const program = useMemo(
     () => buildPreviewProgram(input),
