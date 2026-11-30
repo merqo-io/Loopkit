@@ -1,12 +1,9 @@
-// SGD money helpers. The database stores integer cents
-// (programs.reward_cost_cents and future reward-cost fields); forms collect
-// dollars. Keep the conversion in one place so rounding stays consistent.
-// Display formatting is @merqo/ui's formatMoney.
+import { dollarsToCents } from "@merqo/ui";
 
-export function dollarsToCents(dollars: number): number {
-  return Math.round(dollars * 100);
-}
-
-export function centsToDollars(cents: number): number {
-  return cents / 100;
+// programs.reward_cost_cents stores integer cents while the form collects
+// dollars. Blank stays null (no cost recorded) and is never turned into 0;
+// zero is a real cost and stays 0.
+export function rewardCostCents(dollars: number | undefined): number | null {
+  if (dollars === undefined) return null;
+  return dollarsToCents(dollars);
 }

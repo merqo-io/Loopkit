@@ -83,4 +83,26 @@ describe("ActivityFilters", () => {
     );
     expect(screen.queryByText("Program")).not.toBeInTheDocument();
   });
+
+  it("leaves the select triggers at the shared size so coarse pointers get 44px", () => {
+    render(
+      <ActivityFilters
+        basePath="/dashboard/activity"
+        programs={programs}
+        currentId=""
+        currentP={undefined}
+        type={undefined}
+        from={undefined}
+        to={undefined}
+      />,
+    );
+    const triggers = screen.getAllByRole("combobox");
+    expect(triggers.length).toBeGreaterThan(1);
+    for (const trigger of triggers) {
+      expect(trigger.className).not.toMatch(/(^|\s)h-9(\s|$)/);
+      expect(trigger.className).toContain(
+        "pointer-coarse:data-[size=default]:h-11",
+      );
+    }
+  });
 });
