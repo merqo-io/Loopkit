@@ -35,7 +35,7 @@ insert into loopkit.programs(id, vendor_id, type, name, stamps_required, reward_
   ('00620000-0000-0000-0000-000000000013', '00620000-0000-0000-0000-000000000003', 'stamp', 'Newer Club', 8, 'Cake', '{}', true, '2026-02-01'),
   ('00620000-0000-0000-0000-000000000014', '00620000-0000-0000-0000-000000000003', 'stamp', 'Oldest Club', 6, 'Free kopi', '{}', true, '2026-01-01'),
   ('00620000-0000-0000-0000-000000000015', '00620000-0000-0000-0000-000000000003', 'stamp', 'Retired Club', 5, 'Old', '{}', false, '2025-12-01'),
-  ('00620000-0000-0000-0000-000000000016', '00620000-0000-0000-0000-000000000004', 'points', 'Points Club', 10, 'Gift', '{}', true);
+  ('00620000-0000-0000-0000-000000000016', '00620000-0000-0000-0000-000000000004', 'points', 'Points Club', 10, 'Gift', '{}', true, '2026-01-01');
 insert into loopkit.programs(id, vendor_id, type, name, stamps_required, reward_text, config, active) values
   ('00620000-0000-0000-0000-000000000017', '00620000-0000-0000-0000-000000000005', 'stamp', 'Free Club', 10, 'Snack', '{}', true);
 insert into merqo.kit_events(vendor_id, kit_name, event_type, event_data) values
