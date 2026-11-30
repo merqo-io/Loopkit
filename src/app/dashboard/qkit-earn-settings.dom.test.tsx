@@ -21,17 +21,23 @@ describe("QkitEarnSettings", () => {
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
-  it("does not oversell the qkit stamp as fully automatic", () => {
+  it("says a stamp card shows on every qkit order and is not automatic", () => {
     render(
       <QkitEarnSettings
         programs={[{ id: "p1", name: "Coffee Stamps" }]}
-        current={null}
-        isPro={false}
+        current={{ programId: "p1", enabled: true }}
+        isPro
       />,
     );
-    // The real flow needs the customer to visit /earn and enter their phone
-    // number (see earn-form.tsx) — it's a claim link, not push automation.
+    expect(screen.getByText(/shows on every qkit order/i)).toBeInTheDocument();
+    expect(screen.getByRole("switch")).toBeChecked();
     expect(screen.queryByText(/automatically/i)).not.toBeInTheDocument();
+  });
+
+  it("asks a Pro vendor for a stamp program when there is none", () => {
+    render(<QkitEarnSettings programs={[]} current={null} isPro />);
+    expect(screen.getByText(/create a stamp program/i)).toBeInTheDocument();
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
   it("lets a Pro vendor pick a program and enable it", () => {
@@ -39,15 +45,15 @@ describe("QkitEarnSettings", () => {
       <QkitEarnSettings
         programs={[{ id: "p1", name: "Coffee Stamps" }]}
         current={null}
-        isPro={true}
+        isPro
       />,
     );
     expect(screen.getByRole("combobox")).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole("switch", { name: /earn from qkit orders/i }),
+      screen.getByRole("switch", { name: /show stamp card on qkit orders/i }),
     );
     expect(
-      screen.getByRole("switch", { name: /earn from qkit orders/i }),
+      screen.getByRole("switch", { name: /show stamp card on qkit orders/i }),
     ).toBeChecked();
   });
 });

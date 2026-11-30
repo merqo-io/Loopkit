@@ -40,6 +40,14 @@ export function QkitEarnSettings({
     );
   }
 
+  if (programs.length === 0) {
+    return (
+      <ElevatedCard className="p-4 text-sm text-muted-foreground">
+        Create a stamp program and its stamp card will show on every qkit order.
+      </ElevatedCard>
+    );
+  }
+
   return (
     <FormCard className="space-y-3 p-4" action={save}>
       <div className="flex items-center gap-2">
@@ -47,12 +55,16 @@ export function QkitEarnSettings({
           id="qkit-earn-enabled"
           name="enabled"
           defaultChecked={current?.enabled ?? false}
-          aria-label="Earn from qkit orders"
+          aria-label="Show stamp card on qkit orders"
         />
         <Label htmlFor="qkit-earn-enabled" className="text-sm">
-          Earn from qkit orders
+          Show stamp card on qkit orders
         </Label>
       </div>
+      <p className="text-sm text-muted-foreground">
+        A stamp card shows on every qkit order, and customers enter their phone
+        number to collect the stamp. Turn this off to hide it.
+      </p>
       <Select name="program_id" defaultValue={current?.programId || undefined}>
         <SelectTrigger className="w-full">
           <SelectValue placeholder="Choose a program" />
