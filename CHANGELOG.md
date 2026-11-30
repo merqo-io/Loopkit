@@ -4,6 +4,12 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.0] - 2026-12-01
+
+### Added
+
+- Dashboard account menu has a "Text size" row (A-, 100%, A+) so vendors can scale dashboard text, stored per browser under `loopkit:scale:dashboard`. Moved `@merqo/ui` to 0.67.0 (commit `8d2da3ab`).
+
 ## [0.5.3] - 2026-12-01
 
 ### Changed
