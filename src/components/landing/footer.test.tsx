@@ -11,12 +11,8 @@ describe("Footer", () => {
       "href",
       "/",
     );
-    expect(
-      screen.getByText("Loyalty for Singapore’s small vendors."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("© 2026 loopkit · a Merqo kit"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("a Merqo kit")).toBeInTheDocument();
+    expect(screen.getByText("© 2026 Merqo")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Vendor sign in →" }),
     ).toHaveAttribute("href", "/login");

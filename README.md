@@ -13,7 +13,7 @@ pages with their own title use a `title.template` of "loopkit | %s" (every dashb
 (`src/app/layout.tsx`), the shared family face every Merqo kit now uses —
 see `docs/business/2026-08-13-typography-family-standard.md` in the
 workspace root for why. The landing page is a hero with one switchable stamp card, a three-step scroll journey (`#how`), three FAQ rows and a closing call; its nav shows a Dashboard link and an account menu (labelled with the shared stall name) with Sign out when signed in; its
-footer matches qkit's exactly (single-row wordmark/tagline/copyright/
+footer matches qkit's exactly (compact single-row wordmark, "a Merqo kit" tagline, "© 2026 Merqo" copyright,
 sign-in link, no CTA band above it) and its `BackToTop` button matches
 the cross-kit landing-page parity pass. The landing hero's "In build" badge and waitlist CTA are pinned by
 `src/components/landing/hero.test.tsx`. The landing `StampCard` has no shadow, only its border and `rounded-lg` corners, and carries a visible "Sample" label, per the shared public page rules. The hero kicker reads "loopkit · stamp cards for hawkers and small shops", and the header and hero buttons are at least 44px high for phone taps, and the header Sign in link is at least 44x44. The hero has no entrance animation and the body has no gradient wash. In production, the Supabase auth
