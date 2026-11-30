@@ -21,7 +21,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 
 `customer-search-toolbar.tsx` composes program selection and an accessible native GET search form (`@merqo/ui`'s `SearchField`, uncontrolled with `name="q"` and a touch-sized clear button) for vendor, program and Overview-cohort views. Each caller retains its own queries and list models; search carries `q`, selected `p` and optional `cohort`.
 
-`Badge` comes from `@merqo/ui/primitives`; gold badges use `GOLD_BADGE` from `@/lib/gold-badge`. Server Actions here return `ActionResult` from `@merqo/ui/kit-api`.
+`Badge` comes from `@merqo/ui/primitives`; gold badges use `variant="gold"`. Server Actions here return `ActionResult` from `@merqo/ui/kit-api`.
 
 ## Parent
 
@@ -34,3 +34,5 @@ Each page exports its own `metadata.title`, shown through the root `loopkit | %s
 This folder now imports its shared page and dialog components from `@merqo/ui` (v0.42.1) instead of local copies.
 
 Dates and times on these pages render through `@merqo/ui`'s `formatDate`/`formatDateTime` (Singapore time).
+
+- `loading.tsx` uses `ListSkeleton` from `@merqo/ui`.

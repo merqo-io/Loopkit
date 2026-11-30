@@ -53,4 +53,21 @@ describe("YourPrograms", () => {
     expect(screen.getByText("not enough data")).toBeInTheDocument();
     expect(screen.getByText("61% come back")).toBeInTheDocument();
   });
+
+  it("keeps Edit and Serve at 44px on a coarse pointer", () => {
+    render(
+      <YourPrograms
+        programs={[
+          program({ id: "p1", name: "Stamp Card" }),
+          program({ id: "p2", name: "Sprout Club" }),
+        ]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Edit Stamp Card" })).toHaveClass(
+      "pointer-coarse:size-11",
+    );
+    for (const serve of screen.getAllByRole("link", { name: "Serve" })) {
+      expect(serve).toHaveClass("pointer-coarse:min-h-11");
+    }
+  });
 });

@@ -17,7 +17,7 @@ describe.each([
   it("is busy, announces Loading and shows pulse placeholders", () => {
     const { container } = render(<Loading />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Loading");
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent("Loading");
     expect(container.querySelector("[aria-busy='true']")).not.toBeNull();
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(
       0,

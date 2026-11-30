@@ -12,9 +12,8 @@ import {
   SelectValue,
   Input,
   Label,
-  Button,
 } from "@merqo/ui/primitives";
-import { ElevatedCard } from "@merqo/ui";
+import { AsyncSubmitButton, ElevatedCard } from "@merqo/ui";
 import { CardLinkActions } from "@/app/dashboard/card-link";
 
 type Program = { id: string; name: string };
@@ -90,13 +89,13 @@ export function ReferralsPanel({
             {state.message}
           </p>
         )}
-        <Button
-          type="submit"
-          disabled={pending}
-          className="h-10 w-full rounded-xl text-sm font-semibold"
+        <AsyncSubmitButton
+          pending={pending}
+          pendingChildren="Creating…"
+          className="h-11 w-full rounded-xl text-sm font-semibold"
         >
-          {pending ? "Creating…" : "Create referral link"}
-        </Button>
+          Create referral link
+        </AsyncSubmitButton>
       </FormCard>
 
       {hosts.length === 0 ? (
@@ -125,7 +124,7 @@ export function ReferralsPanel({
               </div>
               <div className="flex items-center gap-3">
                 <div
-                  className="shrink-0 rounded-xl border bg-white p-1.5 [&_svg]:size-16"
+                  className="shrink-0 rounded-xl border bg-paper p-1.5 [&_svg]:size-16"
                   // SVG from qrSvg() over a server-minted token or link, never user text
                   dangerouslySetInnerHTML={{ __html: host.qr }}
                 />

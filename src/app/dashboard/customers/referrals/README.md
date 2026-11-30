@@ -31,7 +31,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
   shop QR uses), and renders a setup prompt instead of the form when the
   vendor has no active program yet. Its "Back to dashboard" nav is
   `@merqo/ui`'s `BackButton`.
-- `referrals-panel.tsx` — client `ReferralsPanel`: the create form
+- `referrals-panel.tsx` — client `ReferralsPanel`: the create form The QR well is `bg-paper`, a light surface in both themes so the code stays scannable in dark mode.
   (`useActionState` + `createReferralHostAction`, a program `Select`, phone
   and optional label `Input`s) above the host list; a freshly created host
   is prepended to local state from the action's own result (comparing
@@ -99,3 +99,5 @@ The panel's `dangerouslySetInnerHTML` is `qrSvg()` output over a server-minted l
 Each page exports its own `metadata.title`, shown through the root `loopkit | %s` template. UI copy is plain: no emoji, no em dashes, no contractions in errors.
 
 This folder now imports its shared page and dialog components from `@merqo/ui` (v0.42.1) instead of local copies.
+
+- `referrals-panel.tsx` submits with the shared `AsyncSubmitButton` (44px on coarse pointers).

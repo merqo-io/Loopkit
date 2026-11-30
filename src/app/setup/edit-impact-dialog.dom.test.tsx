@@ -64,6 +64,9 @@ describe("EditImpactDialog", () => {
       "3 customers have a card on this program.",
     );
     expect(dialog).toHaveTextContent("The goal moves from 8 to 10.");
+    expect(dialog).toHaveAccessibleDescription(
+      /3 customers have a card on this program\./,
+    );
     expect(onSubmit).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "Keep editing" }));
@@ -71,6 +74,28 @@ describe("EditImpactDialog", () => {
 
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     await user.click(screen.getByRole("button", { name: "Save the change" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens and confirms by touch", async () => {
+    const user = userEvent.setup();
+    const { onSubmit } = renderInForm(
+      <EditImpactDialog
+        impactLines={["The goal moves from 8 to 10."]}
+        pending={false}
+        label="Save changes"
+      />,
+    );
+
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Save changes" }),
+    });
+    await screen.findByRole("alertdialog");
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Save the change" }),
+    });
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });

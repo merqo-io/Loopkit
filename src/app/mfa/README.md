@@ -35,3 +35,5 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 ## Connectivity
 
 Needs TOTP enrolment and verification enabled in Supabase Auth.
+
+- `loading.tsx` uses `ListSkeleton` from `@merqo/ui`.

@@ -157,7 +157,7 @@ function StampBasics({
                 type="button"
                 onClick={() => setStampsRequired(n)}
                 className={cn(
-                  "h-7 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+                  "h-7 rounded-lg border px-2.5 text-xs pointer-coarse:h-11 pointer-coarse:min-w-11 font-semibold transition-colors",
                   stampsRequired === n
                     ? "border-primary bg-primary/10 text-primary"
                     : "bg-card text-muted-foreground hover:bg-muted/50",
@@ -243,7 +243,7 @@ function PlantBasics({
               type="button"
               onClick={() => setVisitsToBloom(n)}
               className={cn(
-                "h-7 rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+                "h-7 rounded-lg border px-2.5 text-xs pointer-coarse:h-11 pointer-coarse:min-w-11 font-semibold transition-colors",
                 visitsToBloom === n
                   ? "border-primary bg-primary/10 text-primary"
                   : "bg-card text-muted-foreground hover:bg-muted/50",

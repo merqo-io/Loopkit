@@ -52,7 +52,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
   confirm flow, success/error toasts, phone validation and error mapping.
 - `loading.tsx` — `CustomerDetailLoading`, a static skeleton (`role="status"`, `aria-busy`, sr-only label) mirroring the page layout while the route streams in.
 
-Server Actions here return `ActionResult` from `@merqo/ui/kit-api`. `useAsyncAction` comes from `@merqo/ui`; call sites pass `(fn: () => Promise<void>) => fn()` as the action. `Badge` comes from `@merqo/ui/primitives`; gold badges use `GOLD_BADGE` from `@/lib/gold-badge`.
+Server Actions here return `ActionResult` from `@merqo/ui/kit-api`. `useAsyncAction` comes from `@merqo/ui`; call sites pass `(fn: () => Promise<void>) => fn()` as the action. `Badge` comes from `@merqo/ui/primitives`; gold badges use `variant="gold"`.
 
 ## Parent
 
@@ -65,3 +65,5 @@ Each page exports its own `metadata.title`, shown through the root `loopkit | %s
 This folder now imports its shared page and dialog components from `@merqo/ui` (v0.42.1) instead of local copies.
 
 Dates and times on these pages render through `@merqo/ui`'s `formatDate`/`formatDateTime` (Singapore time).
+
+- `loading.tsx` uses `ListSkeleton` from `@merqo/ui`.
