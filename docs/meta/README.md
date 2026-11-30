@@ -16,7 +16,7 @@ implementation history live in `docs/superpowers/`.
   duplicates, loading states, coverage, and what was fixed, deferred or needs
   an owner decision.
 - `2026-11-30-competitor-gaps.md` files the loopkit section of the 2026-11-30
-  competitor gap analysis: loyalty gaps against Dinggo, Cococart and Take.app,
+  competitor gap analysis: loyalty gaps against Dinggo, Cococart, Take.app, Hawker POS, Rewardly and EPOS,
   where loopkit leads, and one open question. Recorded only; nothing is
   scheduled.
 - `archive/2026-10-08-unused-vouchers/` preserves removed, uncalled voucher
