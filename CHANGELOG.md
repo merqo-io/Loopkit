@@ -4,11 +4,23 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.1] - 2026-12-01
 
 ### Changed
 
 - The loopkit stamp now shows on every qkit order by default. Migration `0071` adds `qkit_earn_resolve_program`: a Pro vendor with no `qkit_earn_config` row offers its oldest active stamp program (free vendors still have to opt in, as before), an explicit `enabled = false` stays off, and `qkit_earn_offer` also returns `reward_label`, `stamps_goal` and `stamps_per_order`. The `/earn` claim uses the same resolution. The dashboard qkit setting shows as on by default for Pro vendors and says a stamp card shows on every qkit order. Saving the setting stays Pro-only.
+
+## [0.6.0] - 2026-12-01
+
+### Added
+
+- Dashboard account menu has a "Text size" row (A-, 100%, A+) so vendors can scale dashboard text, stored per browser under `loopkit:scale:dashboard`. Moved `@merqo/ui` to 0.67.0 (commit `8d2da3ab`).
+
+## [0.5.3] - 2026-12-01
+
+### Changed
+
+- Landing and dashboard footer uses `@merqo/ui`'s compact single-row layout with the "a Merqo kit" tagline and "© 2026 Merqo" copyright, matching qkit, paykit and printkit.
 
 - Standards sweep: `bucketVisitsByDay` uses `@merqo/ui`'s `sgDayKey` and `visits-bars.tsx` imports `formatShortDate` from `@merqo/ui` directly, so `src/lib/format.ts` is gone. `src/lib/money.ts` now exposes `rewardCostCents`, built on the shared `dollarsToCents` (blank stays null, zero stays 0). The activity filters' select triggers no longer override the shared height, so they are 44px on coarse pointers. The gold health badge, activity icon chip and counter ready card keep their recipes: the first is `StatusBadge` config, the others are an icon chip, a card and text rather than badges.
 

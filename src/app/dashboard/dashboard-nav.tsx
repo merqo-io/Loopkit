@@ -52,6 +52,7 @@ export function DashboardNav({
 
   return (
     <SharedDashboardNav
+      textSizeKey="loopkit:scale:dashboard"
       wordmark={
         <a
           href="/dashboard"
