@@ -312,6 +312,7 @@ describe("ProgramCardStatus points catalog mode", () => {
               id: "v1",
               rewardText: "Free drink",
               expiresAt: null,
+              codeIssued: false,
               qr: "<svg>mock</svg>",
             },
           ],

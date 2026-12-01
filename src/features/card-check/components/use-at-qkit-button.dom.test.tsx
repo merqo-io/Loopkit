@@ -56,4 +56,19 @@ describe("UseAtQkitButton", () => {
     await waitFor(() => expect(spendMock).toHaveBeenCalled());
     expect(screen.queryByText(/^LK-/)).not.toBeInTheDocument();
   });
+
+  it("shows the code again for a voucher that already issued one, with no confirm step", async () => {
+    spendMock.mockResolvedValue({ success: true, code: "LK-SAME0001" });
+    const user = userEvent.setup();
+    render(
+      <UseAtQkitButton
+        vendorId="v1"
+        phone="+6591234567"
+        voucherId="r1"
+        issued
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Show code" }));
+    expect(await screen.findByText("LK-SAME0001")).toBeInTheDocument();
+  });
 });

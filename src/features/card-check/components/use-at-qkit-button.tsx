@@ -10,10 +10,12 @@ export function UseAtQkitButton({
   vendorId,
   phone,
   voucherId,
+  issued = false,
 }: {
   vendorId: string;
   phone: string;
   voucherId: string;
+  issued?: boolean;
 }) {
   const [code, setCode] = useState<string | null>(null);
 
@@ -61,6 +63,22 @@ export function UseAtQkitButton({
           Copy code
         </Button>
       </div>
+    );
+  }
+
+  if (issued) {
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="rounded-xl"
+        onClick={() =>
+          void confirm().catch((e: Error) => toast.error(e.message))
+        }
+      >
+        Show code
+      </Button>
     );
   }
 

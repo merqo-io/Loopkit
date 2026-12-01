@@ -55,7 +55,18 @@ select throws_ok($$select loopkit.customer_use_voucher_at_qkit('00720000-0000-00
 select set_config('test.code1',loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32),'00720000-0000-0000-0000-000000000101'),true);
 select matches(current_setting('test.code1'),'^LK-[A-Z0-9]{8}$','happy path returns an LK- code');
 select is(loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32),'00720000-0000-0000-0000-000000000101'),current_setting('test.code1'),'retry returns the same code');
+select is(
+  (select (c->'active_vouchers'->0->>'qkit_code_issued')::boolean from jsonb_array_elements(loopkit.customer_join('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32))->'cards') c where c->>'program_id'='00720000-0000-0000-0000-000000000010'),
+  true,'a spent voucher stays on the card list flagged as issued');
+select is(
+  (select jsonb_array_length(c->'active_vouchers') from jsonb_array_elements(loopkit.customer_join('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32))->'cards') c where c->>'program_id'='00720000-0000-0000-0000-000000000010'),
+  3,'unspent vouchers of any program type are listed too');
 reset role;
+update loopkit.vendor_notify_settings set qkit_code_kind=null,qkit_code_value=null where vendor_id='00720000-0000-0000-0000-000000000001';
+set local role service_role;
+select is(loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32),'00720000-0000-0000-0000-000000000101'),current_setting('test.code1'),'showing the code again works after the vendor clears the setting');
+reset role;
+update loopkit.vendor_notify_settings set qkit_code_kind='percent',qkit_code_value=15 where vendor_id='00720000-0000-0000-0000-000000000001';
 select is((select status from loopkit.reward_vouchers where id='00720000-0000-0000-0000-000000000101'),'redeemed','voucher is redeemed');
 select is((select count(*) from qkit.test_codes where source_ref='loopkit:00720000-0000-0000-0000-000000000101'),1::bigint,'retry did not mint a second code');
 select is((select value from qkit.test_codes where source_ref='loopkit:00720000-0000-0000-0000-000000000101'),15::numeric,'code carries the vendor value');

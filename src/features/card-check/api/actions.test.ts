@@ -435,6 +435,36 @@ describe("setCustomerBirthdayAction", () => {
 describe("checkStatusAction surfaces active_vouchers", () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it("flags a voucher already spent for a qkit code", async () => {
+    rpcMock.mockResolvedValue({
+      data: {
+        cards: [
+          {
+            ...baseRow,
+            active_vouchers: [
+              {
+                id: "00550000-0000-4000-8000-000000000002",
+                voucher_token: "c".repeat(32),
+                reward_text: "Free coffee",
+                expires_at: null,
+                qkit_code_issued: true,
+              },
+            ],
+          },
+        ],
+      },
+      error: null,
+    });
+    const result = await checkStatusAction(
+      STATUS_IDLE,
+      formData({
+        phone: "91234567",
+        vendor: "00550000-0000-4000-8000-000000000001",
+      }),
+    );
+    expect(result.cards?.[0].activeVouchers[0].codeIssued).toBe(true);
+  });
+
   it("renders each active voucher's own QR", async () => {
     rpcMock.mockResolvedValue({
       data: {

@@ -156,21 +156,31 @@ export function ProgramCardStatus({
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Your rewards
           </p>
-          {[...card.activeVouchers, ...freshVouchers].map((v) => (
+          {[
+            ...card.activeVouchers,
+            ...freshVouchers.map((v) => ({ ...v, codeIssued: false })),
+          ].map((v) => (
             <div
               key={v.id}
               className="flex flex-col items-center gap-1.5 rounded-xl border p-2"
             >
               <p className="text-xs font-medium">{v.rewardText}</p>
-              <div
-                className="w-full max-w-[120px] rounded-lg border bg-paper p-2 [&_svg]:h-auto [&_svg]:w-full"
-                // SVG from qrSvg() over a server-minted token or link, never user text
-                dangerouslySetInnerHTML={{ __html: v.qr }}
-              />
+              {v.codeIssued ? (
+                <p className="text-xs text-muted-foreground">
+                  qkit code issued
+                </p>
+              ) : (
+                <div
+                  className="w-full max-w-[120px] rounded-lg border bg-paper p-2 [&_svg]:h-auto [&_svg]:w-full"
+                  // SVG from qrSvg() over a server-minted token or link, never user text
+                  dangerouslySetInnerHTML={{ __html: v.qr }}
+                />
+              )}
               <UseAtQkitButton
                 vendorId={vendorId}
                 phone={phone}
                 voucherId={v.id}
+                issued={v.codeIssued}
               />
             </div>
           ))}
