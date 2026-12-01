@@ -4,7 +4,7 @@ import { getVendorProfile } from "@/lib/vendor";
 import { createServerClient } from "@/lib/supabase/server";
 import { getOrCreateVendorProfile } from "@/lib/merqo-vendor-profile";
 import { ProfileForm } from "@/app/dashboard/profile/profile-form";
-import { listPrograms, isPro } from "@/lib/program";
+import { listPrograms } from "@/lib/program";
 import { QkitEarnSettings } from "@/app/dashboard/qkit-earn-settings";
 import { QkitRewardCodeSettings } from "@/app/dashboard/qkit-reward-code-settings";
 import { CustomerNotifySettings } from "@/app/dashboard/customer-notify-settings";
@@ -19,10 +19,9 @@ export default async function ProfilePage() {
   const profile = await getVendorProfile();
 
   const supabase = await createServerClient();
-  const [programs, pro, qkitEarnConfigResult, notifySettingsResult] =
+  const [programs, qkitEarnConfigResult, notifySettingsResult] =
     await Promise.all([
       listPrograms(),
-      isPro(),
       supabase
         .from("qkit_earn_config")
         .select("program_id, enabled")
@@ -40,9 +39,9 @@ export default async function ProfilePage() {
   const qkitPrograms = programs.filter(
     (prog) => prog.type === "stamp" && prog.active,
   );
-  // Mirrors qkit_earn_resolve_program: with no saved row a Pro vendor's oldest
-  // active stamp program is already on.
-  const defaultProgram = pro ? qkitPrograms[0] : undefined;
+  // Mirrors qkit_earn_resolve_program: with no saved row the oldest active
+  // stamp program is already on.
+  const defaultProgram = qkitPrograms[0];
   let qkitCurrent: { programId: string; enabled: boolean } | null = null;
   if (qkitEarnConfig) {
     qkitCurrent = {
@@ -102,7 +101,6 @@ export default async function ProfilePage() {
               name: prog.name,
             }))}
             current={qkitCurrent}
-            isPro={pro}
           />
         </div>
         <div>

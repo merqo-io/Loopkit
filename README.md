@@ -390,8 +390,8 @@ flips it from a switch there (`src/app/dashboard/customer-notify-settings.tsx`,
 under RLS (`for all` own-row policy, not service-role-only). See
 `docs/superpowers/specs/2026-08-16-customer-notify-vendor-toggle-design.md`.
 
-Separately, every Pro vendor with a stamp program shows it on qkit orders by default and can switch it off
-(migration `0071`; a vendor with no `qkit_earn_config` row offers its oldest active stamp program)
+Separately, every vendor with a stamp program (Free or Pro) shows it on qkit orders by default and can switch it off
+(migrations `0071`, `0072`; a vendor with no `qkit_earn_config` row offers its oldest active stamp program)
 so customers can earn a stamp from a completed
 qkit order (`src/app/dashboard/qkit-earn-settings.tsx`) — this is a pull-model
 claim link, not push automation: qkit shows a stamp card on the
