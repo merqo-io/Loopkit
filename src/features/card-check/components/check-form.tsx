@@ -144,13 +144,14 @@ export function CheckForm({
             Showing{" "}
             <span className="font-medium text-foreground">{state.phone}</span>
           </p>
-          <button
+          <Button
             type="button"
+            variant="link"
             onClick={() => setEditingRequested(true)}
-            className="shrink-0 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+            className="min-h-11 shrink-0 px-2 text-xs font-semibold"
           >
             Not you? Change number
-          </button>
+          </Button>
         </div>
       )}
 

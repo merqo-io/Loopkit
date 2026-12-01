@@ -494,6 +494,7 @@ must also add a DNC Registry check, as set out in
   (`security.yml`) — bump the
   relevant floor there when a new advisory lands rather than waiting on
   the upstream package to update.
+- cross-spawn is pinned to 7.1.2 via `pnpm-workspace.yaml` overrides (GHSA-ghv9-86vm-4v8m).
 
 See `AGENTS.md` for engineering rules and skills. `AGENTS.md` is kept under 200 lines because it loads into every agent session; the reference material it points to is `docs/FILE-LAYOUT.md`, `docs/DATA-MODEL.md`, `docs/meta/ai-harness-reference.md` and `docs/meta/templatecentral-adoption-log.md`.
 
@@ -549,3 +550,5 @@ The AI harness follows templateCentral 7.2.2: hook commands are anchored on the 
 Vendor-facing plan-limit copy states what the plan includes and never asks the vendor to upgrade or pay; locked features say they are not available yet, with no link to the plan page.
 
 Route loading skeletons come from `@merqo/ui` (`ListSkeleton`, `StatTileSkeleton`, `DataTableSkeleton`) under `components/loading-header.tsx`. The counter and setup edit-impact dialogs use the shared `ConfirmDialog`, and the counter empty state uses `EmptyState`. The login and reset-password forms stay local because their zod and React Hook Form validation, wordmark shell and reset-sent notice are not covered by the shared forms. Touch targets on setup chips and overview program links reach 44px on coarse pointers, and visit bars are tappable.
+
+Customer-facing selects and buttons (`birthday-field.tsx`, `check-form.tsx`, dashboard `scan-button.tsx`) use the shared `@merqo/ui` Select and Button primitives with 44px touch targets. `/c` without a shop link shows a next-step message and a link home.

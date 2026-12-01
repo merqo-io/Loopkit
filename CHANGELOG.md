@@ -4,6 +4,18 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.2] - 2026-12-01
+
+### Security
+
+- cross-spawn is pinned to 7.1.2 via pnpm-workspace.yaml overrides to clear GHSA-ghv9-86vm-4v8m.
+
+## [0.6.1] - 2026-12-01
+
+### Changed
+
+- Birthday picker, "Change number" and the scan buttons now use the shared Select and Button primitives with 44px touch targets. `/c` opened without a shop link now explains where to get one and links home.
+
 ## [0.6.0] - 2026-12-01
 
 ### Added

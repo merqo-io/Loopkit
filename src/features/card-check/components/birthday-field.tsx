@@ -3,7 +3,15 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { setCustomerBirthdayAction } from "../api/card-actions";
-import { Button, Label } from "@merqo/ui/primitives";
+import {
+  Button,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@merqo/ui/primitives";
 
 const MONTHS = [
   "January",
@@ -68,33 +76,34 @@ export function BirthdayField({
         Birthday (optional)
       </Label>
       <div className="flex gap-2">
-        <select
-          id="birthday-month"
-          aria-label="Birth month"
-          value={month}
-          onChange={(e) => setMonth(e.target.value)}
-          className="h-10 flex-1 rounded-lg border bg-background px-2 text-sm"
-        >
-          <option value="">Month</option>
-          {MONTHS.map((m, i) => (
-            <option key={m} value={i + 1}>
-              {m}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Birth day"
-          value={day}
-          onChange={(e) => setDay(e.target.value)}
-          className="h-10 w-20 rounded-lg border bg-background px-2 text-sm"
-        >
-          <option value="">Day</option>
-          {DAYS.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
+        <Select value={month} onValueChange={setMonth}>
+          <SelectTrigger
+            id="birthday-month"
+            aria-label="Birth month"
+            className="h-11 flex-1"
+          >
+            <SelectValue placeholder="Month" />
+          </SelectTrigger>
+          <SelectContent>
+            {MONTHS.map((m, i) => (
+              <SelectItem key={m} value={String(i + 1)}>
+                {m}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={day} onValueChange={setDay}>
+          <SelectTrigger aria-label="Birth day" className="h-11 w-24">
+            <SelectValue placeholder="Day" />
+          </SelectTrigger>
+          <SelectContent>
+            {DAYS.map((d) => (
+              <SelectItem key={d} value={String(d)}>
+                {d}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <Button
         type="button"
@@ -102,7 +111,7 @@ export function BirthdayField({
         size="sm"
         disabled={!month || !day || pending}
         onClick={save}
-        className="rounded-lg"
+        className="min-h-11 rounded-lg"
       >
         {pending ? "Saving…" : "Save"}
       </Button>
