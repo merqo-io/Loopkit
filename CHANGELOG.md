@@ -4,6 +4,13 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.0] - 2026-12-02
+
+### Changed
+
+- Updated `@merqo/ui` to v0.68.0. In the account menu, Text size is now a "Text size · 100%" submenu with a preset list (75% to 200%) under a new Preferences heading, replacing the inline A-/A+ buttons.
+- Documented the shared storage and media-query helper move in the root and card-check component READMEs.
+
 ## [0.6.4] - 2026-12-01
 
 ### Changed
