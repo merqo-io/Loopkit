@@ -485,6 +485,7 @@ must also add a DNC Registry check, as set out in
 - Plans/specs: `docs/superpowers/`
 - Nonce coverage: `src/app/nonce-routes.test.ts` pins that `/auth/callback`, `/auth/confirm` and `/auth/confirm/verify` get a CSP nonce
 - Release history: `CHANGELOG.md` (latest release 0.4.2)
+- Card animation reduced-motion checks (`CardShell`, `ScratchCard`, `Wheel`, setup preview) use `@merqo/ui`'s `usePrefersReducedMotion`; there is no local helper
 - Dashboard nav: Counter, Customers (with a Referrals link strip), Activity, Stats; Settings lives in Profile and Programs in the account menu (see `CHANGELOG.md`)
 - Dependency security overrides (force-patched transitive CVEs, each
   scoped/commented with its advisory ID, e.g. browserslist

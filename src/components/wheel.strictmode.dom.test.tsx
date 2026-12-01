@@ -18,7 +18,11 @@ it("settles once after StrictMode cancels the initial frame", () => {
   });
   vi.stubGlobal("cancelAnimationFrame", (id: number) => frames.delete(id));
   vi.spyOn(performance, "now").mockImplementation(() => now);
-  window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+  window.matchMedia = vi.fn().mockReturnValue({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  });
   const settled = vi.fn();
   render(
     <StrictMode>

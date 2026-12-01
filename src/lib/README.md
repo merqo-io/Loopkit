@@ -132,7 +132,7 @@ page + action to validate the `next` redirect target.
 
 ## Reuse and ownership
 
-`reduced-motion.ts` reads a client-safe preference snapshot; preview animation owns its live subscription. `time.ts` owns hour/day constants so domain reporting and expiry helpers do not depend on UI class utilities; `utils.ts` re-exports the constants for compatibility.
+`time.ts` owns hour/day constants so domain reporting and expiry helpers do not depend on UI class utilities; `utils.ts` re-exports the constants for compatibility.
 
 `customer-proof-actions.ts` returns `ActionResult` from `@merqo/ui/kit-api`.
 

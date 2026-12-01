@@ -1,6 +1,6 @@
 "use client";
 
-import { prefersReducedMotion } from "@/lib/reduced-motion";
+import { usePrefersReducedMotion } from "@merqo/ui";
 
 import {
   useCallback,
@@ -21,7 +21,7 @@ export function CardShell({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [reducedMotion] = useState(prefersReducedMotion);
+  const reducedMotion = usePrefersReducedMotion();
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
   const handlePointerMove = useCallback(
