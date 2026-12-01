@@ -14,6 +14,9 @@ export default defineConfig({
   test: {
     globals: true,
     maxWorkers: 2,
+    // jsdom form tests pass in under a second on a quiet machine but exceed the
+    // 5s default when the pre-push gate shares a loaded host.
+    testTimeout: 30000,
     environment: "node",
     // @merqo/ui entries import extensionless `next/server`, which Node's ESM
     // loader rejects; inlining lets Vite resolve it.
