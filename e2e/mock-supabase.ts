@@ -8,11 +8,19 @@ const USER_EMAIL = "e2e-vendor@merqo.test";
 const OBJECT_ACCEPT = "application/vnd.pgrst.object+json";
 
 export type MockFixtures = {
-  /** Rows PostgREST returns per table; a table not listed is empty. */
-  tables?: Record<string, unknown[]>;
-  /** JSON an RPC returns; an RPC not listed returns null. */
+  /**
+   * Rows PostgREST returns per table; a table not listed is empty. A function
+   * is read on every request, so a spec can serve rows its RPCs have changed.
+   */
+  tables?: Record<string, unknown[] | (() => unknown[])>;
+  /**
+   * JSON an RPC returns; an RPC not listed returns null. A function receives
+   * the RPC's JSON arguments and may keep state between calls.
+   */
   rpc?: Record<string, unknown>;
 };
+
+type RpcHandler = (args: Record<string, unknown>) => unknown;
 
 function base64url(value: unknown): string {
   return Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -83,26 +91,66 @@ function readRows(
     : send(406, { code: "PGRST116", message: "no single row" });
 }
 
-function handleRest(
+async function readJson(
+  req: IncomingMessage,
+): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(chunk as Buffer);
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+  } catch {
+    return {};
+  }
+}
+
+// The app pages through tables until an empty page, by offset or by a keyset
+// cursor (`id.gt.X`, or `updated_at`/`id` descending via an `or` filter), so
+// honour all three or a non-empty table would be re-served forever.
+function selectRows(all: unknown[], url: URL): unknown[] {
+  const { searchParams } = url;
+  const idAfter = searchParams.get("id")?.match(/^gt\.(.+)$/)?.[1];
+  const before = searchParams
+    .get("or")
+    ?.match(
+      /^\(updated_at\.lt\.([^,]+),and\(updated_at\.eq\.[^,]+,id\.lt\.([^)]+)\)\)$/,
+    );
+  const keyed = all.filter((row) => {
+    const { id, updated_at } = row as { id?: unknown; updated_at?: unknown };
+    if (idAfter !== undefined && String(id) <= idAfter) return false;
+    if (!before) return true;
+    const stamp = String(updated_at);
+    return stamp < before[1] || (stamp === before[1] && String(id) < before[2]);
+  });
+  const offset = Number(searchParams.get("offset") ?? 0);
+  const limit = searchParams.get("limit");
+  return keyed.slice(
+    offset,
+    limit === null ? undefined : offset + Number(limit),
+  );
+}
+
+async function handleRest(
   req: IncomingMessage,
   pathname: string,
   fixtures: MockFixtures,
   send: Send,
 ) {
   const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(pathname);
-  if (rpc) return send(200, fixtures.rpc?.[rpc[1]] ?? null);
+  if (rpc) {
+    const result = fixtures.rpc?.[rpc[1]];
+    if (typeof result !== "function") return send(200, result ?? null);
+    return send(200, (result as RpcHandler)(await readJson(req)) ?? null);
+  }
 
   const table = /^\/rest\/v1\/([^/]+)$/.exec(pathname)?.[1];
   if (!table) return send(404, { message: "not mocked" });
   if (req.method !== "GET" && req.method !== "HEAD") {
     return send(204, undefined);
   }
-  return readRows(
-    req.method,
-    req.headers.accept,
-    fixtures.tables?.[table] ?? [],
-    send,
-  );
+  const source = fixtures.tables?.[table] ?? [];
+  const all = typeof source === "function" ? source() : source;
+  const rows = selectRows(all, new URL(req.url ?? "/", "https://mock.invalid"));
+  return readRows(req.method, req.headers.accept, rows, send);
 }
 
 export function startSupabaseMock(fixtures: MockFixtures = {}): Server {

@@ -4,7 +4,13 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.6.1] - 2026-12-01
+## [0.6.2] - 2026-12-01
+
+### Added
+
+- Playwright core-flow e2e: a vendor creates a stamp card program, a customer joins from the shop link with a phone number and a birthday, and the vendor stamps that card at the counter and sees the count update. The Supabase stand-in now keeps state across requests (table functions, RPC handlers).
+
+- 2026-12-01
 
 ### Changed
 
