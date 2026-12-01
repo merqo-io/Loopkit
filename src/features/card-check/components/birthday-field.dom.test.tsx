@@ -11,6 +11,15 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { BirthdayField } from "./birthday-field";
 
+async function pick(
+  user: ReturnType<typeof userEvent.setup>,
+  label: string,
+  option: string,
+) {
+  await user.click(screen.getByRole("combobox", { name: label }));
+  await user.click(await screen.findByRole("option", { name: option }));
+}
+
 describe("BirthdayField", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -22,10 +31,10 @@ describe("BirthdayField", () => {
 
     expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
 
-    await user.selectOptions(screen.getByLabelText("Birth month"), "6");
+    await pick(user, "Birth month", "June");
     expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
 
-    await user.selectOptions(screen.getByLabelText("Birth day"), "15");
+    await pick(user, "Birth day", "15");
     expect(screen.getByRole("button", { name: /save/i })).toBeEnabled();
   });
 
@@ -34,8 +43,8 @@ describe("BirthdayField", () => {
     const user = userEvent.setup();
     render(<BirthdayField vendorId="v1" phone="+6591234567" />);
 
-    await user.selectOptions(screen.getByLabelText("Birth month"), "6");
-    await user.selectOptions(screen.getByLabelText("Birth day"), "15");
+    await pick(user, "Birth month", "June");
+    await pick(user, "Birth day", "15");
     await user.click(screen.getByRole("button", { name: /save/i }));
 
     await waitFor(() => {
@@ -53,8 +62,8 @@ describe("BirthdayField", () => {
     const user = userEvent.setup();
     render(<BirthdayField vendorId="v1" phone="+6591234567" />);
 
-    await user.selectOptions(screen.getByLabelText("Birth month"), "6");
-    await user.selectOptions(screen.getByLabelText("Birth day"), "15");
+    await pick(user, "Birth month", "June");
+    await pick(user, "Birth day", "15");
     await user.click(screen.getByRole("button", { name: /save/i }));
 
     expect(await screen.findByText("Birthday saved.")).toBeInTheDocument();
@@ -72,13 +81,15 @@ describe("BirthdayField", () => {
     const user = userEvent.setup();
     render(<BirthdayField vendorId="v1" phone="+6591234567" />);
 
-    await user.selectOptions(screen.getByLabelText("Birth month"), "6");
-    await user.selectOptions(screen.getByLabelText("Birth day"), "15");
+    await pick(user, "Birth month", "June");
+    await pick(user, "Birth day", "15");
     await user.click(screen.getByRole("button", { name: /save/i }));
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith("Something went wrong.");
     });
-    expect(screen.getByRole("button", { name: /save/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: /save/i }),
+    ).toBeInTheDocument();
   });
 });

@@ -22,3 +22,5 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 Every `dangerouslySetInnerHTML` here is `qrSvg()` output over a server-minted token.
 
 Customer-facing copy has no emoji or contractions.
+
+`birthday-field.tsx` uses the shared Select for month and day (44px triggers) and `check-form.tsx` renders "Change number" with the shared `Button`.
