@@ -4,6 +4,12 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.6] - 2026-12-02
+
+### Changed
+
+- Card-check components README now describes the shared `useMediaQuery` and stored-value helpers used by `program-card-status.tsx`.
+
 ## [0.6.5] - 2026-12-02
 
 ### Changed
