@@ -13,7 +13,7 @@ qkit earn-config, and push-provisions a vendor onto loopkit.
 - `vendor-activity/` — `GET` endpoint resolving one vendor's programs,
   cards, and stamp/redeem activity by email, for merqo's cross-kit
   `/admin/vendors/[email]` detail view.
-- `vendor-provision/` — `POST` endpoint that creates a free-tier `vendors` row (and a default "Starter" stamp program) for a vendor id the Merqo hub is one-click-activating on loopkit.
+- `vendor-provision/` — `POST` endpoint that creates a free-tier `vendors` row (and a default "Stamp card" stamp program) for a vendor id the Merqo hub is one-click-activating on loopkit.
 - `vendor-status/`
 
 ## Connectivity

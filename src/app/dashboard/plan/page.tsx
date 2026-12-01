@@ -13,7 +13,12 @@ import { Badge } from "@merqo/ui/primitives";
 
 // merqo-ui's tierLabel lives in a client-only module and crashes when called
 // from a Server Component, so this page keeps its own copy of the labels.
-const TIER_LABEL = { free: "Free", starter: "Starter", pro: "Pro" } as const;
+const TIER_LABEL = { free: "Free", pro: "Pro" } as const;
+
+// The ladder only accepts "qkit" or "all_access" as a highlight and the
+// catalog has no loopkit-only plan; the qkit plan includes full loopkit, so
+// a Pro vendor sits on that entry. Loopkit's own wire tier is "paid".
+const PAID_SLUG = "qkit";
 
 export const metadata = { title: "Plan" };
 
@@ -77,13 +82,20 @@ export default async function PlanPage({
         {pro
           ? "You're on Pro, unlimited loyalty programs are unlocked. "
           : "You're on Free, with one active loyalty program. "}
-        Change plan from your Merqo account.
+        Change plan from your{" "}
+        <a
+          href={`${merqoBaseUrl()}/dashboard`}
+          className="underline underline-offset-4"
+        >
+          Merqo account
+        </a>
+        .
       </ElevatedCard>
 
       {catalog ? (
         <PricingLadder
           catalog={catalog}
-          highlight="qkit"
+          highlight={PAID_SLUG}
           notice="Charging starts 1 January 2027."
           showEventPass={false}
         />

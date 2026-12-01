@@ -81,5 +81,6 @@ exception.
 - `0068_drop_vendor_pro.sql`: drops `loopkit.vendor_pro`. Apply `0066` to `0068` together.
 - `0069_drop_pricing.sql`: drops `loopkit.pricing`; merqo owns plans and pricing.
 - `0070_drop_upgrade_requests.sql`: drops `loopkit.upgrade_requests`; the upgrade inbox is gone.
+- `0073_default_program_name.sql`: `provision_default_program` now names the seeded program "Stamp card" instead of "Starter" (retired tier name); existing programs are not renamed.
 
 Prepared audit migrations require database validation and rollout review before deployment.

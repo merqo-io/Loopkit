@@ -6,6 +6,10 @@ const isoDate = z.string().datetime({ offset: true });
  * Wire contract for merqo's entitlement push (POST /api/merqo/entitlement).
  * Copied verbatim from merqo's `src/lib/entitlements/contract.ts`; keep the
  * two in step.
+ *
+ * "starter" is a retired tier still accepted on the wire so deploy order
+ * across repos does not matter; it is normalised to the Pro path (the same
+ * as qkit) before the per-kit check, so it never lands as Free.
  */
 export const entitlementPayloadSchema = z
   .object({
@@ -18,6 +22,11 @@ export const entitlementPayloadSchema = z
     valid_until: isoDate.nullable(),
     issued_at: isoDate,
   })
+  .transform((p) =>
+    p.tier === "starter"
+      ? { ...p, tier: p.kit === "qkit" ? ("qkit" as const) : ("paid" as const) }
+      : p,
+  )
   .refine(
     (p) =>
       p.kit === "qkit"
