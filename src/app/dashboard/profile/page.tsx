@@ -34,6 +34,21 @@ export default async function ProfilePage() {
         .maybeSingle(),
     ]);
   const qkitEarnConfig = qkitEarnConfigResult.data;
+  const qkitPrograms = programs.filter(
+    (prog) => prog.type === "stamp" && prog.active,
+  );
+  // Mirrors qkit_earn_resolve_program: with no saved row a Pro vendor's oldest
+  // active stamp program is already on.
+  const defaultProgram = pro ? qkitPrograms[0] : undefined;
+  let qkitCurrent: { programId: string; enabled: boolean } | null = null;
+  if (qkitEarnConfig) {
+    qkitCurrent = {
+      programId: qkitEarnConfig.program_id,
+      enabled: qkitEarnConfig.enabled,
+    };
+  } else if (defaultProgram) {
+    qkitCurrent = { programId: defaultProgram.id, enabled: true };
+  }
   const notifySettings = notifySettingsResult.data;
   // Same cross-schema, degrade-to-empty-on-failure pattern as /setup's page
   // (src/app/setup/page.tsx) — social links are a nice-to-have, not worth
@@ -79,17 +94,11 @@ export default async function ProfilePage() {
             qkit integration
           </h2>
           <QkitEarnSettings
-            programs={programs
-              .filter((prog) => prog.type === "stamp")
-              .map((prog) => ({ id: prog.id, name: prog.name }))}
-            current={
-              qkitEarnConfig
-                ? {
-                    programId: qkitEarnConfig.program_id,
-                    enabled: qkitEarnConfig.enabled,
-                  }
-                : null
-            }
+            programs={qkitPrograms.map((prog) => ({
+              id: prog.id,
+              name: prog.name,
+            }))}
+            current={qkitCurrent}
             isPro={pro}
           />
         </div>
