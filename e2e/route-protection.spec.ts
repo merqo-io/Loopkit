@@ -27,9 +27,11 @@ test.describe("public flows without a valid link", () => {
     page,
   }) => {
     await page.goto("/c");
+    await expect(page.getByText(/needs a shop.s loyalty link/)).toBeVisible();
     await expect(
-      page.getByText("Ask the shop for their loyalty link."),
+      page.getByRole("link", { name: "Back to home" }),
     ).toBeVisible();
+    await expect(page.getByRole("textbox")).toHaveCount(0);
   });
 
   test("/earn without ?order= shows a missing-reference message", async ({
