@@ -1,0 +1,71 @@
+begin;
+select no_plan();
+
+-- CI has no qkit schema; stand in for the real function with the same idempotent contract.
+create schema if not exists qkit;
+create table if not exists qkit.test_codes (source_ref text primary key, code text not null, kind text, value numeric);
+create or replace function qkit.issue_reward_code(
+  p_vendor uuid, p_kind text, p_value numeric, p_expires_at timestamptz default null, p_source_ref text default null
+) returns text language plpgsql as $$
+declare v_code text;
+begin
+  select code into v_code from qkit.test_codes where source_ref = p_source_ref;
+  if v_code is null then
+    v_code := 'LK-' || upper(substr(md5(random()::text), 1, 8));
+    insert into qkit.test_codes values (p_source_ref, v_code, p_kind, p_value);
+  end if;
+  return v_code;
+end;
+$$;
+
+select ok(not has_function_privilege('anon','loopkit.customer_use_voucher_at_qkit(uuid,text,text,uuid)','execute'),'anon cannot spend a voucher at qkit');
+select ok(not has_function_privilege('authenticated','loopkit.customer_use_voucher_at_qkit(uuid,text,text,uuid)','execute'),'a vendor session cannot spend a voucher at qkit');
+select ok(has_function_privilege('service_role','loopkit.customer_use_voucher_at_qkit(uuid,text,text,uuid)','execute'),'the service proxy can spend a voucher at qkit');
+
+insert into auth.users(id,instance_id,aud,role,email) values
+('00720000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','qkit-code-a@test.local'),
+('00720000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000000','authenticated','authenticated','qkit-code-b@test.local');
+insert into loopkit.programs(id,vendor_id,type,name,stamps_required,reward_text,config,active) values
+('00720000-0000-0000-0000-000000000010','00720000-0000-0000-0000-000000000001','stamp','Code A',10,'Coffee','{}',true),
+('00720000-0000-0000-0000-000000000020','00720000-0000-0000-0000-000000000002','stamp','Code B',10,'Coffee','{}',true);
+insert into loopkit.cards(id,program_id,phone,stamp_count,card_token) values
+('00720000-0000-0000-0000-000000000011','00720000-0000-0000-0000-000000000010','+6591110072',0,repeat('a',32)),
+('00720000-0000-0000-0000-000000000012','00720000-0000-0000-0000-000000000010','+6592220072',0,repeat('b',32)),
+('00720000-0000-0000-0000-000000000021','00720000-0000-0000-0000-000000000020','+6591110072',0,repeat('c',32));
+insert into loopkit.reward_vouchers(id,card_id,program_id,reward_text) values
+('00720000-0000-0000-0000-000000000101','00720000-0000-0000-0000-000000000011','00720000-0000-0000-0000-000000000010','Coffee'),
+('00720000-0000-0000-0000-000000000102','00720000-0000-0000-0000-000000000011','00720000-0000-0000-0000-000000000010','Coffee'),
+('00720000-0000-0000-0000-000000000103','00720000-0000-0000-0000-000000000011','00720000-0000-0000-0000-000000000010','Coffee');
+
+set local role service_role;
+select throws_ok($$select loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32),'00720000-0000-0000-0000-000000000101')$$,'P0001','qkit_code_not_configured','missing vendor config fails cleanly');
+reset role;
+select is((select status from loopkit.reward_vouchers where id='00720000-0000-0000-0000-000000000101'),'active','a failed attempt leaves the voucher active');
+
+insert into loopkit.vendor_notify_settings(vendor_id,qkit_code_kind,qkit_code_value) values
+('00720000-0000-0000-0000-000000000001','percent',15);
+select throws_ok($$insert into loopkit.vendor_notify_settings(vendor_id,qkit_code_kind,qkit_code_value) values ('00720000-0000-0000-0000-000000000002','percent',150)$$,'23514',null,'percent over 100 is rejected');
+select throws_ok($$insert into loopkit.vendor_notify_settings(vendor_id,qkit_code_kind) values ('00720000-0000-0000-0000-000000000002','fixed')$$,'23514',null,'a kind without a value is rejected');
+
+set local role service_role;
+select throws_ok($$select loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('b',32),'00720000-0000-0000-0000-000000000101')$$,'P0001','customer proof required','wrong card token is denied');
+select throws_ok($$select loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6592220072',repeat('b',32),'00720000-0000-0000-0000-000000000101')$$,'P0001','not authorized','another customer cannot spend this voucher');
+select throws_ok($$select loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000002','+6591110072',repeat('c',32),'00720000-0000-0000-0000-000000000101')$$,'P0001','not authorized','another vendor cannot spend this voucher');
+
+select set_config('test.code1',loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32),'00720000-0000-0000-0000-000000000101'),true);
+select matches(current_setting('test.code1'),'^LK-[A-Z0-9]{8}$','happy path returns an LK- code');
+select is(loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32),'00720000-0000-0000-0000-000000000101'),current_setting('test.code1'),'retry returns the same code');
+reset role;
+select is((select status from loopkit.reward_vouchers where id='00720000-0000-0000-0000-000000000101'),'redeemed','voucher is redeemed');
+select is((select count(*) from qkit.test_codes where source_ref='loopkit:00720000-0000-0000-0000-000000000101'),1::bigint,'retry did not mint a second code');
+select is((select value from qkit.test_codes where source_ref='loopkit:00720000-0000-0000-0000-000000000101'),15::numeric,'code carries the vendor value');
+
+update loopkit.reward_vouchers set status='redeemed',redeemed_at=now() where id='00720000-0000-0000-0000-000000000102';
+update loopkit.reward_vouchers set expires_at=now()-interval '1 day' where id='00720000-0000-0000-0000-000000000103';
+set local role service_role;
+select throws_ok($$select loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32),'00720000-0000-0000-0000-000000000102')$$,'P0001','already_redeemed','a voucher the vendor already redeemed cannot mint a code');
+select throws_ok($$select loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32),'00720000-0000-0000-0000-000000000103')$$,'P0001','expired','an expired voucher cannot mint a code');
+reset role;
+
+select * from finish();
+rollback;

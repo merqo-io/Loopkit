@@ -24,3 +24,5 @@ Every `dangerouslySetInnerHTML` here is `qrSvg()` output over a server-minted to
 Customer-facing copy has no emoji or contractions.
 
 `birthday-field.tsx` uses the shared Select for month and day (44px triggers) and `check-form.tsx` renders "Change number" with the shared `Button`.
+
+`use-at-qkit-button.tsx` is the "Use at qkit checkout" control on each voucher: it confirms, calls `spendVoucherAtQkitAction`, then shows the one-time `LK-` code with a copy button; `use-at-qkit-button.dom.test.tsx` covers it.

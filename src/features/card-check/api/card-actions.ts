@@ -93,6 +93,52 @@ async function setCustomerBirthdayActionImpl(
   return { success: true };
 }
 
+async function spendVoucherAtQkitActionImpl(
+  formData: FormData,
+): Promise<ActionResult<{ code: string }>> {
+  const normalized = normalizePhone(String(formData.get("phone") ?? ""));
+  if (!normalized.ok) {
+    return { success: false, error: "Enter a valid Singapore phone number." };
+  }
+  const voucherId = String(formData.get("voucher") ?? "");
+  if (!z.uuid().safeParse(voucherId).success) {
+    return { success: false, error: "Missing reward." };
+  }
+  const vendorId = String(formData.get("vendor") ?? "");
+  if (!vendorIdSchema.safeParse(vendorId).success)
+    return { success: false, error: "Missing shop." };
+  const proof = await readCustomerProof(vendorId);
+  if (!proof)
+    return {
+      success: false,
+      error: "Use your saved card code or ask the shop to recover your card.",
+    };
+
+  const supabase = await createServiceClient();
+  const { data: code, error } = await supabase.rpc(
+    "customer_use_voucher_at_qkit",
+    {
+      p_vendor: vendorId,
+      p_phone: normalized.phone,
+      p_token: proof,
+      p_voucher: voucherId,
+    },
+  );
+  if (error || !code) {
+    const messages: Record<string, string> = {
+      qkit_code_not_configured: "This shop has not set up qkit reward codes.",
+      already_redeemed: "This reward has already been used.",
+      expired: "This reward has expired.",
+    };
+    return {
+      success: false,
+      error:
+        messages[error?.message ?? ""] ?? "Something went wrong. Try again.",
+    };
+  }
+  return { success: true, code };
+}
+
 async function selectPointsRewardActionImpl(
   formData: FormData,
 ): Promise<
@@ -182,5 +228,15 @@ export async function selectPointsRewardAction(
       success: false,
       error: "Could not redeem your reward. Try again.",
     };
+  }
+}
+
+export async function spendVoucherAtQkitAction(
+  formData: FormData,
+): Promise<ActionResult<{ code: string }>> {
+  try {
+    return await spendVoucherAtQkitActionImpl(formData);
+  } catch {
+    return { success: false, error: "Something went wrong. Try again." };
   }
 }

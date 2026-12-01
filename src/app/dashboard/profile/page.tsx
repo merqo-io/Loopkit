@@ -6,6 +6,7 @@ import { getOrCreateVendorProfile } from "@/lib/merqo-vendor-profile";
 import { ProfileForm } from "@/app/dashboard/profile/profile-form";
 import { listPrograms, isPro } from "@/lib/program";
 import { QkitEarnSettings } from "@/app/dashboard/qkit-earn-settings";
+import { QkitRewardCodeSettings } from "@/app/dashboard/qkit-reward-code-settings";
 import { CustomerNotifySettings } from "@/app/dashboard/customer-notify-settings";
 import type { SocialLinks } from "@/lib/types";
 
@@ -29,7 +30,9 @@ export default async function ProfilePage() {
         .maybeSingle(),
       supabase
         .from("vendor_notify_settings")
-        .select("customer_telegram_notify_enabled")
+        .select(
+          "customer_telegram_notify_enabled, qkit_code_kind, qkit_code_value",
+        )
         .eq("vendor_id", user.id)
         .maybeSingle(),
     ]);
@@ -100,6 +103,22 @@ export default async function ProfilePage() {
             }))}
             current={qkitCurrent}
             isPro={pro}
+          />
+        </div>
+        <div>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            qkit reward code
+          </h2>
+          <QkitRewardCodeSettings
+            current={
+              notifySettings?.qkit_code_kind &&
+              notifySettings.qkit_code_value !== null
+                ? {
+                    kind: notifySettings.qkit_code_kind as "percent" | "fixed",
+                    value: notifySettings.qkit_code_value,
+                  }
+                : null
+            }
           />
         </div>
         <div>

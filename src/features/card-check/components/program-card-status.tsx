@@ -7,6 +7,7 @@ import { regenerateCardAction } from "../api/card-actions";
 import type { CardStatus } from "../types";
 
 import { PointsCatalogPicker } from "./points-catalog-picker";
+import { UseAtQkitButton } from "./use-at-qkit-button";
 
 import { CardShell } from "@/components/card-shell";
 import {
@@ -165,6 +166,11 @@ export function ProgramCardStatus({
                 className="w-full max-w-[120px] rounded-lg border bg-paper p-2 [&_svg]:h-auto [&_svg]:w-full"
                 // SVG from qrSvg() over a server-minted token or link, never user text
                 dangerouslySetInnerHTML={{ __html: v.qr }}
+              />
+              <UseAtQkitButton
+                vendorId={vendorId}
+                phone={phone}
+                voucherId={v.id}
               />
             </div>
           ))}

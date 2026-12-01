@@ -45,6 +45,7 @@ import { checkStatusAction } from "./check-status-action";
 import {
   setCustomerBirthdayAction,
   selectPointsRewardAction,
+  spendVoucherAtQkitAction,
   regenerateCardAction,
 } from "./card-actions";
 import {
@@ -1101,5 +1102,60 @@ describe("eraseMyDataAction", () => {
     );
     expect(res).toEqual({ success: false, error: "Too many tries." });
     expect(rpcMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("spendVoucherAtQkitAction", () => {
+  const vendor = "00550000-0000-4000-8000-000000000001";
+  const voucher = "00550000-0000-4000-8000-000000000101";
+  const fields = { vendor, voucher, phone: "91234567" };
+
+  beforeEach(() => rpcMock.mockReset());
+
+  it("returns the code from the RPC with the saved proof", async () => {
+    rpcMock.mockResolvedValue({ data: "LK-ABCD1234", error: null });
+    const res = await spendVoucherAtQkitAction(formData(fields));
+    expect(res).toEqual({ success: true, code: "LK-ABCD1234" });
+    expect(rpcMock).toHaveBeenCalledWith("customer_use_voucher_at_qkit", {
+      p_vendor: vendor,
+      p_phone: "+6591234567",
+      p_token: "a".repeat(32),
+      p_voucher: voucher,
+    });
+  });
+
+  it("asks for a saved card when there is no proof", async () => {
+    readProof.mockResolvedValueOnce(null);
+    const res = await spendVoucherAtQkitAction(formData(fields));
+    expect(res.success).toBe(false);
+    expect(rpcMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects a malformed voucher id", async () => {
+    const res = await spendVoucherAtQkitAction(
+      formData({ ...fields, voucher: "nope" }),
+    );
+    expect(res).toEqual({ success: false, error: "Missing reward." });
+  });
+
+  it("maps an unconfigured shop to a clear message", async () => {
+    rpcMock.mockResolvedValue({
+      data: null,
+      error: { message: "qkit_code_not_configured" },
+    });
+    const res = await spendVoucherAtQkitAction(formData(fields));
+    expect(res).toEqual({
+      success: false,
+      error: "This shop has not set up qkit reward codes.",
+    });
+  });
+
+  it("hides unknown database errors", async () => {
+    rpcMock.mockResolvedValue({ data: null, error: { message: "boom" } });
+    const res = await spendVoucherAtQkitAction(formData(fields));
+    expect(res).toEqual({
+      success: false,
+      error: "Something went wrong. Try again.",
+    });
   });
 });
