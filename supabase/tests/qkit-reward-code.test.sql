@@ -65,7 +65,7 @@ select set_config('test.code1',loopkit.customer_use_voucher_at_qkit('00720000-00
 select matches(current_setting('test.code1'),'^LK-[A-Z0-9]{8}$','happy path returns an LK- code');
 select is(loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32),'00720000-0000-0000-0000-000000000101'),current_setting('test.code1'),'retry returns the same code');
 select is(
-  (select (c->'active_vouchers'->0->>'qkit_code_issued')::boolean from jsonb_array_elements(loopkit.customer_join('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32))->'cards') c where c->>'program_id'='00720000-0000-0000-0000-000000000010'),
+  (select (v->>'qkit_code_issued')::boolean from jsonb_array_elements(loopkit.customer_join('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32))->'cards') c, jsonb_array_elements(c->'active_vouchers') v where c->>'program_id'='00720000-0000-0000-0000-000000000010' and v->>'id'='00720000-0000-0000-0000-000000000101'),
   true,'a spent voucher stays on the card list flagged as issued');
 select is(
   (select jsonb_array_length(c->'active_vouchers') from jsonb_array_elements(loopkit.customer_join('00720000-0000-0000-0000-000000000001','+6591110072',repeat('a',32))->'cards') c where c->>'program_id'='00720000-0000-0000-0000-000000000010'),

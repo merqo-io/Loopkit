@@ -7,8 +7,8 @@ alter table loopkit.vendor_notify_settings
   add column qkit_code_value numeric(10, 2),
   add constraint vendor_notify_settings_qkit_code_check check (
     (qkit_code_kind is null and qkit_code_value is null)
-    or (qkit_code_kind = 'percent' and qkit_code_value between 1 and 100)
-    or (qkit_code_kind = 'fixed' and qkit_code_value > 0)
+    or (qkit_code_kind = 'percent' and qkit_code_value is not null and qkit_code_value between 1 and 100)
+    or (qkit_code_kind = 'fixed' and qkit_code_value is not null and qkit_code_value > 0)
   );
 
 -- Set once a code exists for the voucher so a retry can tell its own earlier
