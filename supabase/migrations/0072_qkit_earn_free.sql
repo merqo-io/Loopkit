@@ -1,6 +1,4 @@
--- qkit-order stamps are Free: with no qkit_earn_config row, any vendor's oldest
--- active stamp program is offered, not only a Pro vendor's. Only the is_pro
--- check from 0071 is removed.
+-- With no config row, the oldest active stamp program is offered on any plan.
 create or replace function loopkit.qkit_earn_resolve_program(p_vendor uuid)
 returns uuid
 language sql
