@@ -83,14 +83,15 @@ export function ScanButton({
   return (
     <>
       {variant === "link" && (
-        <button
+        <Button
           type="button"
+          variant="link"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="min-h-11 gap-1.5 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
         >
           <Camera className="size-3.5" />
           {label}
-        </button>
+        </Button>
       )}
       {variant === "button" && (
         <Button
@@ -104,10 +105,11 @@ export function ScanButton({
         </Button>
       )}
       {variant === "hero" && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={() => setOpen(true)}
-          className="group relative flex min-h-52 w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-8 text-center outline-none transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:min-h-64"
+          className="group relative flex h-auto min-h-52 w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-8 text-center whitespace-normal hover:border-primary hover:bg-primary/10 sm:min-h-64"
         >
           <span
             aria-hidden
@@ -118,7 +120,7 @@ export function ScanButton({
           {sublabel && (
             <span className="text-sm text-muted-foreground">{sublabel}</span>
           )}
-        </button>
+        </Button>
       )}
       {open && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-scrim p-5">

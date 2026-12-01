@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Button } from "@merqo/ui/primitives";
 import { CustomerShell } from "@/components/customer-shell";
 import { createServerClient } from "@/lib/supabase/server";
 import { CheckForm } from "@/features/card-check";
@@ -50,9 +52,15 @@ export default async function CheckPage({ searchParams }: CheckPageProps) {
         {v ? (
           <CheckForm vendorId={v} referralCode={ref} shopName={shopName} />
         ) : (
-          <p className="text-sm text-muted-foreground">
-            Ask the shop for their loyalty link.
-          </p>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              This page needs a shop&apos;s loyalty link. Scan the QR code at
+              the counter again, or open the card link the shop sent you.
+            </p>
+            <Button asChild className="h-11 w-full rounded-xl font-semibold">
+              <Link href="/">Back to home</Link>
+            </Button>
+          </div>
         )}
       </div>
     </CustomerShell>
