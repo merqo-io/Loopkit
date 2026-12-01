@@ -390,9 +390,11 @@ flips it from a switch there (`src/app/dashboard/customer-notify-settings.tsx`,
 under RLS (`for all` own-row policy, not service-role-only). See
 `docs/superpowers/specs/2026-08-16-customer-notify-vendor-toggle-design.md`.
 
-Separately, a Pro vendor can let customers earn a stamp from a completed
+Separately, every Pro vendor with a stamp program shows it on qkit orders by default and can switch it off
+(migration `0071`; a vendor with no `qkit_earn_config` row offers its oldest active stamp program)
+so customers can earn a stamp from a completed
 qkit order (`src/app/dashboard/qkit-earn-settings.tsx`) — this is a pull-model
-claim link, not push automation: qkit shows an "Earn a stamp" link on the
+claim link, not push automation: qkit shows a stamp card on the
 customer's order page, which sends them to loopkit's own `/earn?order=...`
 page to enter their phone number and claim it (`src/app/earn/`). Existing customers must also supply their saved card token, directly or through the HttpOnly proof cookie; the shop assists with lost-card recovery. This is a claim flow rather than
 the stamp being awarded automatically the moment the qkit order completes.
