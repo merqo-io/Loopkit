@@ -20,25 +20,11 @@ type Program = { id: string; name: string };
 export function QkitEarnSettings({
   programs,
   current,
-  isPro,
 }: {
   programs: Program[];
   current: { programId: string; enabled: boolean } | null;
-  isPro: boolean;
 }) {
   const { pending, save } = useSaveSettings(saveQkitEarnConfigAction);
-
-  if (!isPro) {
-    return (
-      <ElevatedCard className="space-y-3 p-4 text-sm text-muted-foreground">
-        <p>
-          Let customers claim a stamp after completing a qkit order, they get a
-          link on their order page and enter their phone number to collect it.
-        </p>
-        <p className="font-medium">Qkit stamp earning is not available yet.</p>
-      </ElevatedCard>
-    );
-  }
 
   if (programs.length === 0) {
     return (

@@ -14,14 +14,14 @@ describe("RememberProgram", () => {
   it("writes the program id on mount and renders nothing", () => {
     const { container } = render(<RememberProgram id="p7" />);
     expect(container).toBeEmptyDOMElement();
-    expect(localStorage.getItem(KEY)).toBe("p7");
+    expect(localStorage.getItem(KEY)).toBe('"p7"');
   });
 
   it("updates the stored value when the id changes", () => {
     const { rerender } = render(<RememberProgram id="p7" />);
-    expect(localStorage.getItem(KEY)).toBe("p7");
+    expect(localStorage.getItem(KEY)).toBe('"p7"');
     rerender(<RememberProgram id="p9" />);
-    expect(localStorage.getItem(KEY)).toBe("p9");
+    expect(localStorage.getItem(KEY)).toBe('"p9"');
   });
 
   it("does not crash when setItem throws", () => {
