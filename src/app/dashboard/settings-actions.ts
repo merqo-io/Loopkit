@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { requireVendor } from "@/features/auth";
-import { isPro } from "@/lib/program";
 import { createServerClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@merqo/ui/kit-api";
 
@@ -12,19 +11,11 @@ export type QkitEarnConfigResult = ActionResult<{
 }>;
 
 // Vendor-owned setting: which stamp program (if any) earns a stamp when a
-// customer completes a qkit order. Pro-gated, same tier check as the
-// program-count limit (isPro from @/lib/program).
+// customer completes a qkit order. Free for every vendor.
 export async function saveQkitEarnConfigAction(
   formData: FormData,
 ): Promise<QkitEarnConfigResult> {
   const { user } = await requireVendor();
-  const pro = await isPro();
-  if (!pro) {
-    return {
-      success: false,
-      error: "Qkit stamp earning is not available yet.",
-    };
-  }
 
   const enabled = formData.get("enabled") === "on";
   const programId = String(formData.get("program_id") ?? "");
