@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import { readStored } from "@merqo/ui";
 import { PlusCircle } from "lucide-react";
 
 const LAST_USED_KEY = "loopkit:last-counter-program";
@@ -12,11 +13,7 @@ const subscribe = (onChange: () => void) => {
 };
 
 function readLastUsed(): string | null {
-  try {
-    return window.localStorage.getItem(LAST_USED_KEY);
-  } catch {
-    return null;
-  }
+  return readStored(LAST_USED_KEY, (v) => (typeof v === "string" ? v : null));
 }
 
 // The "Serve a customer" button. Routes to the Counter for the last program
