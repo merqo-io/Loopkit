@@ -19,7 +19,6 @@ vi.mock("@/lib/program", () => ({
     { id: "p1", name: "Coffee Stamps", type: "stamp", active: true },
     { id: "p2", name: "Lucky Wheel", type: "wheel" },
   ]),
-  isPro: vi.fn(async () => true),
 }));
 const qkitMaybeSingle = vi.fn(
   async (): Promise<{
@@ -49,14 +48,12 @@ vi.mock("@/app/dashboard/qkit-earn-settings", () => ({
   QkitEarnSettings: (props: {
     programs: { id: string; name: string }[];
     current: { programId: string; enabled: boolean } | null;
-    isPro: boolean;
   }) => (
     <div data-testid="qkit-earn-settings">
       {props.programs.map((p) => p.name).join(",")} / current:
       {props.current
         ? `${props.current.programId}:${String(props.current.enabled)}`
         : "none"}{" "}
-      / pro:{String(props.isPro)}
     </div>
   ),
 }));
@@ -129,17 +126,6 @@ describe("ProfilePage", () => {
     );
     expect(screen.getByTestId("customer-notify-settings")).toHaveTextContent(
       "current:false",
-    );
-  });
-
-  it("does not default the qkit stamp on for a non-Pro vendor", async () => {
-    const { isPro } = await import("@/lib/program");
-    vi.mocked(isPro).mockResolvedValueOnce(false);
-
-    render(await ProfilePage());
-
-    expect(screen.getByTestId("qkit-earn-settings")).toHaveTextContent(
-      "current:none / pro:false",
     );
   });
 
