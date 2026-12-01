@@ -494,6 +494,7 @@ must also add a DNC Registry check, as set out in
   (`security.yml`) — bump the
   relevant floor there when a new advisory lands rather than waiting on
   the upstream package to update.
+- cross-spawn is pinned to 7.1.2 via `pnpm-workspace.yaml` overrides (GHSA-ghv9-86vm-4v8m).
 
 See `AGENTS.md` for engineering rules and skills. `AGENTS.md` is kept under 200 lines because it loads into every agent session; the reference material it points to is `docs/FILE-LAYOUT.md`, `docs/DATA-MODEL.md`, `docs/meta/ai-harness-reference.md` and `docs/meta/templatecentral-adoption-log.md`.
 
