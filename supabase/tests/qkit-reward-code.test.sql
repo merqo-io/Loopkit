@@ -1,22 +1,30 @@
 begin;
 select no_plan();
 
--- CI has no qkit schema; stand in for the real function with the same idempotent contract.
+-- CI has no qkit schema; stand in for qkit 0129's idempotent function only when the real one is absent.
 create schema if not exists qkit;
-create table if not exists qkit.test_codes (source_ref text primary key, code text not null, kind text, value numeric);
-create or replace function qkit.issue_reward_code(
-  p_vendor uuid, p_kind text, p_value numeric, p_expires_at timestamptz default null, p_source_ref text default null
-) returns text language plpgsql as $$
-declare v_code text;
+create table if not exists qkit.test_codes (source_ref text primary key, code text not null, kind text, value numeric, expires_at timestamptz);
+do $stub$
 begin
-  select code into v_code from qkit.test_codes where source_ref = p_source_ref;
-  if v_code is null then
-    v_code := 'LK-' || upper(substr(md5(random()::text), 1, 8));
-    insert into qkit.test_codes values (p_source_ref, v_code, p_kind, p_value);
+  if to_regprocedure('qkit.issue_reward_code(uuid,text,numeric,timestamptz,text)') is null then
+    create function qkit.issue_reward_code(
+      p_vendor uuid, p_kind text, p_value numeric, p_expires_at timestamptz default null, p_source_ref text default null
+    ) returns text language plpgsql as $f$
+    declare v_code text;
+    begin
+      select code into v_code from qkit.test_codes where source_ref = p_source_ref;
+      if v_code is not null then return v_code; end if;
+      if p_kind not in ('percent', 'fixed') then raise exception 'invalid kind'; end if;
+      if p_kind = 'percent' and (p_value < 1 or p_value > 100) then raise exception 'invalid percent'; end if;
+      if p_kind = 'fixed' and p_value <= 0 then raise exception 'invalid value'; end if;
+      v_code := 'LK-' || upper(substr(md5(random()::text), 1, 8));
+      insert into qkit.test_codes values (p_source_ref, v_code, p_kind, p_value, p_expires_at);
+      return v_code;
+    end;
+    $f$;
   end if;
-  return v_code;
-end;
-$$;
+end
+$stub$;
 
 select ok(not has_function_privilege('anon','loopkit.customer_use_voucher_at_qkit(uuid,text,text,uuid)','execute'),'anon cannot spend a voucher at qkit');
 select ok(not has_function_privilege('authenticated','loopkit.customer_use_voucher_at_qkit(uuid,text,text,uuid)','execute'),'a vendor session cannot spend a voucher at qkit');
@@ -47,6 +55,7 @@ insert into loopkit.vendor_notify_settings(vendor_id,qkit_code_kind,qkit_code_va
 select throws_ok($$insert into loopkit.vendor_notify_settings(vendor_id,qkit_code_kind,qkit_code_value) values ('00720000-0000-0000-0000-000000000002','percent',150)$$,'23514',null,'percent over 100 is rejected');
 select throws_ok($$insert into loopkit.vendor_notify_settings(vendor_id,qkit_code_kind) values ('00720000-0000-0000-0000-000000000002','fixed')$$,'23514',null,'a kind without a value is rejected');
 
+update loopkit.reward_vouchers set expires_at='2099-01-01 00:00:00+00' where id='00720000-0000-0000-0000-000000000101';
 set local role service_role;
 select throws_ok($$select loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6591110072',repeat('b',32),'00720000-0000-0000-0000-000000000101')$$,'P0001','customer proof required','wrong card token is denied');
 select throws_ok($$select loopkit.customer_use_voucher_at_qkit('00720000-0000-0000-0000-000000000001','+6592220072',repeat('b',32),'00720000-0000-0000-0000-000000000101')$$,'P0001','not authorized','another customer cannot spend this voucher');
@@ -70,6 +79,7 @@ update loopkit.vendor_notify_settings set qkit_code_kind='percent',qkit_code_val
 select is((select status from loopkit.reward_vouchers where id='00720000-0000-0000-0000-000000000101'),'redeemed','voucher is redeemed');
 select is((select count(*) from qkit.test_codes where source_ref='loopkit:00720000-0000-0000-0000-000000000101'),1::bigint,'retry did not mint a second code');
 select is((select value from qkit.test_codes where source_ref='loopkit:00720000-0000-0000-0000-000000000101'),15::numeric,'code carries the vendor value');
+select is((select expires_at from qkit.test_codes where source_ref='loopkit:00720000-0000-0000-0000-000000000101'),'2099-01-01 00:00:00+00'::timestamptz,'code expires with the voucher');
 
 update loopkit.reward_vouchers set status='redeemed',redeemed_at=now() where id='00720000-0000-0000-0000-000000000102';
 update loopkit.reward_vouchers set expires_at=now()-interval '1 day' where id='00720000-0000-0000-0000-000000000103';

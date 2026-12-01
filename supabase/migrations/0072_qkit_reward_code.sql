@@ -59,9 +59,10 @@ begin
       where id = v_voucher.id;
   end if;
 
-  -- Placeholders are ignored on a repeat call: qkit finds the code by source_ref.
+  -- On a repeat call the vendor setting may be cleared, so the coalesce placeholders only pass qkit's
+  -- argument checks; they are safe because qkit looks up source_ref before inserting and ignores them.
   return qkit.issue_reward_code(
-    p_vendor, coalesce(v_kind, 'fixed'), coalesce(v_value, 1), null, 'loopkit:' || v_voucher.id::text
+    p_vendor, coalesce(v_kind, 'fixed'), coalesce(v_value, 1), v_voucher.expires_at, 'loopkit:' || v_voucher.id::text
   );
 end;
 $$;

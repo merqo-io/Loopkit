@@ -84,11 +84,11 @@ const qkitRewardCodeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("none") }),
   z.object({
     kind: z.literal("percent"),
-    value: z.coerce.number().min(1).max(100),
+    value: z.coerce.number().min(1).max(100).multipleOf(0.01),
   }),
   z.object({
     kind: z.literal("fixed"),
-    value: z.coerce.number().gt(0).max(100000),
+    value: z.coerce.number().gt(0).max(100000).multipleOf(0.01),
   }),
 ]);
 
