@@ -35,7 +35,6 @@ describe.each(["notify", "earn"] as const)(
             <QkitEarnSettings
               programs={[{ id: "p1", name: "Coffee" }]}
               current={{ programId: "p1", enabled: true }}
-              isPro
             />,
           );
     }

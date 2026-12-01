@@ -70,12 +70,12 @@ select is(
 select is(
   loopkit.qkit_earn_offer('00620000-0000-0000-0000-000000000003'),
   '{"enabled": true, "program_name": "Oldest Club", "reward_label": "Free kopi", "stamps_goal": 6, "stamps_per_order": 1}'::jsonb,
-  'a Pro vendor with no config row defaults on with the oldest active stamp program'
+  'a vendor with no config row defaults on with the oldest active stamp program'
 );
 select is(
   loopkit.qkit_earn_offer('00620000-0000-0000-0000-000000000005'),
-  '{"enabled": false}'::jsonb,
-  'a non-Pro vendor with no config row offers nothing'
+  '{"enabled": true, "program_name": "Free Club", "reward_label": "Snack", "stamps_goal": 10, "stamps_per_order": 1}'::jsonb,
+  'a free vendor with no config row defaults on with its stamp program'
 );
 select is(
   loopkit.qkit_earn_offer('00620000-0000-0000-0000-000000000004'),
@@ -104,11 +104,10 @@ select throws_ok(
   'not configured',
   'a vendor who turned earning off cannot be claimed against'
 );
-select throws_ok(
-  $$select loopkit.customer_qkit_earn_claim('00620000-0000-0000-0000-000000000103', '+6591110064', 'Guest', null)$$,
-  'P0001',
-  'not configured',
-  'a non-Pro vendor with no config row cannot be claimed against'
+select is(
+  (loopkit.customer_qkit_earn_claim('00620000-0000-0000-0000-000000000103', '+6591110064', 'Guest', null)->>'stamp_count')::int,
+  1,
+  'a free vendor with no config row can be claimed against'
 );
 reset role;
 select is(
@@ -118,8 +117,8 @@ select is(
 );
 select is(
   (select count(*) from loopkit.qkit_earn_events),
-  1::bigint,
-  'reading offers writes nothing and the order is claimed once'
+  2::bigint,
+  'reading offers writes nothing and each order is claimed once'
 );
 
 select * from finish();

@@ -47,3 +47,5 @@ profile-form.errors test pins the "Could not save" and "do not match" copy.
 This folder now imports its shared page and dialog components from `@merqo/ui` (v0.42.1) instead of local copies.
 
 - `loading.tsx` uses `ListSkeleton` from `@merqo/ui`.
+
+The qkit stamp setting is free for every vendor and defaults to the oldest active stamp program; the page no longer reads the plan.

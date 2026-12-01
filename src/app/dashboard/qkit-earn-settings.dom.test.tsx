@@ -8,25 +8,11 @@ vi.mock("./settings-actions", () => ({
 }));
 
 describe("QkitEarnSettings", () => {
-  it("shows a not-available note instead of the form when not Pro", () => {
-    render(
-      <QkitEarnSettings
-        programs={[{ id: "p1", name: "Coffee Stamps" }]}
-        current={null}
-        isPro={false}
-      />,
-    );
-    expect(screen.getByText(/not available yet/i)).toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-  });
-
   it("says a stamp card shows on every qkit order and is not automatic", () => {
     render(
       <QkitEarnSettings
         programs={[{ id: "p1", name: "Coffee Stamps" }]}
         current={{ programId: "p1", enabled: true }}
-        isPro
       />,
     );
     expect(screen.getByText(/shows on every qkit order/i)).toBeInTheDocument();
@@ -34,18 +20,17 @@ describe("QkitEarnSettings", () => {
     expect(screen.queryByText(/automatically/i)).not.toBeInTheDocument();
   });
 
-  it("asks a Pro vendor for a stamp program when there is none", () => {
-    render(<QkitEarnSettings programs={[]} current={null} isPro />);
+  it("asks a vendor for a stamp program when there is none", () => {
+    render(<QkitEarnSettings programs={[]} current={null} />);
     expect(screen.getByText(/create a stamp program/i)).toBeInTheDocument();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
-  it("lets a Pro vendor pick a program and enable it", () => {
+  it("lets any vendor pick a program and enable it", () => {
     render(
       <QkitEarnSettings
         programs={[{ id: "p1", name: "Coffee Stamps" }]}
         current={null}
-        isPro
       />,
     );
     expect(screen.getByRole("combobox")).toBeInTheDocument();
