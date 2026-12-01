@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMediaQuery } from "@merqo/ui";
 import { VisitsBars } from "../visits-bars";
 import type { TrendBar } from "@/app/dashboard/dashboard-view";
 
@@ -15,15 +15,7 @@ export function VisitsTrend({
   bars14: TrendBar[];
   deltaVsLastWeek: number;
 }) {
-  const [wide, setWide] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia(WIDE);
-    const sync = () => setWide(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
+  const wide = useMediaQuery(WIDE);
 
   const bars = wide ? bars14 : bars7;
   const priorCount = wide ? bars14.length - 7 : 0;

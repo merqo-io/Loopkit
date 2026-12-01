@@ -19,7 +19,7 @@ import {
   AlertDialogTitle,
   Button,
 } from "@merqo/ui/primitives";
-import { ConfirmDialog } from "@merqo/ui";
+import { ConfirmDialog, readStored, writeStored } from "@merqo/ui";
 
 // One customer's progress card for a single program, at the vendor-level
 // /c page. Each instance owns its own regenerate-dialog state — necessary
@@ -47,12 +47,7 @@ export function ProgramCardStatus({
   useEffect(() => {
     if (card.active || !card.replacedByName) return;
     const key = `loopkit:seen-replaced:${card.programId}`;
-    let dismissed = false;
-    try {
-      dismissed = localStorage.getItem(key) !== null;
-    } catch {
-      // Storage is optional for the notice.
-    }
+    const dismissed = readStored(key) !== null;
     if (!dismissed) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable on the client after mount
       setNoticeOpen(true);
@@ -61,11 +56,7 @@ export function ProgramCardStatus({
   }, [card.programId]);
 
   function dismissNotice() {
-    try {
-      localStorage.setItem(`loopkit:seen-replaced:${card.programId}`, "1");
-    } catch {
-      // Dismissing the notice also works when storage is unavailable.
-    }
+    writeStored(`loopkit:seen-replaced:${card.programId}`, 1);
     setNoticeOpen(false);
   }
 

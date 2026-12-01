@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe("ServeCta", () => {
   it("targets the stored program when it is one the vendor owns", () => {
-    window.localStorage.setItem(KEY, "p2");
+    window.localStorage.setItem(KEY, JSON.stringify("p2"));
     render(<ServeCta defaultProgramId="p1" programIds={["p1", "p2"]} />);
     expect(
       screen.getByRole("link", { name: /serve a customer/i }),
@@ -20,7 +20,15 @@ describe("ServeCta", () => {
   });
 
   it("falls back to the default when the stored id is not owned", () => {
-    window.localStorage.setItem(KEY, "gone");
+    window.localStorage.setItem(KEY, JSON.stringify("gone"));
+    render(<ServeCta defaultProgramId="p1" programIds={["p1", "p2"]} />);
+    expect(
+      screen.getByRole("link", { name: /serve a customer/i }),
+    ).toHaveAttribute("href", "/dashboard/counter?p=p1");
+  });
+
+  it("falls back to the default for a legacy raw-string value until the Counter rewrites it", () => {
+    window.localStorage.setItem(KEY, "p2");
     render(<ServeCta defaultProgramId="p1" programIds={["p1", "p2"]} />);
     expect(
       screen.getByRole("link", { name: /serve a customer/i }),
