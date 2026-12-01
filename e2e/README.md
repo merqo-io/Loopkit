@@ -17,3 +17,5 @@ Playwright end-to-end smoke tests — runnable with only `pnpm dev` +
 [loopkit](../README.md)
 
 - `csp.spec.ts`: in CI (production build) `/login` serves a nonce CSP with nonced scripts and no violations, and `/` keeps the static policy.
+
+`route-protection.spec.ts` checks that `/c` without `?v=` shows the next-step message and a link home, and no form.
