@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatShortDate } from "@/lib/format";
+import { formatShortDate } from "@merqo/ui";
 
 export function VisitsBars({
   data,

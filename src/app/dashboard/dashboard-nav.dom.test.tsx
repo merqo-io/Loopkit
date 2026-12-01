@@ -102,7 +102,7 @@ describe("DashboardNav", () => {
     );
   });
 
-  it("account menu has Switch products, Profile, Plan, Get help, Feedback, Programs, Theme, then Sign out, in order", async () => {
+  it("account menu has Switch products, Profile, Plan, Get help, Feedback, Programs, Theme, Text size, then Sign out, in order", async () => {
     const user = userEvent.setup();
     render(<DashboardNav {...baseProps} />);
     await user.click(screen.getByRole("button", { name: /account menu/i }));
@@ -115,8 +115,12 @@ describe("DashboardNav", () => {
       "Feedback",
       "Programs",
       "Theme · System",
+      "A-",
+      "100%",
+      "A+",
       "Sign out",
     ]);
+    expect(screen.getByText("Text size")).toBeInTheDocument();
   });
 
   it("shows the tier badge behind the opened account menu", async () => {

@@ -1,5 +1,7 @@
 # loopkit
 
+Day keys, short dates and dollars-to-cents conversion come from `@merqo/ui` (`sgDayKey`, `formatShortDate`, `dollarsToCents`), not local helpers.
+
 Shared UI is pinned to audited commit `989d934c1cc8d957ff383934debf8ef083b6b6a4`. The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
 
 `DESIGN.md` records loopkit's own public-page design values and links the shared rules, including the stamp card's current edge.
@@ -11,7 +13,7 @@ pages with their own title use a `title.template` of "loopkit | %s" (every dashb
 (`src/app/layout.tsx`), the shared family face every Merqo kit now uses —
 see `docs/business/2026-08-13-typography-family-standard.md` in the
 workspace root for why. The landing page is a hero with one switchable stamp card, a three-step scroll journey (`#how`), three FAQ rows and a closing call; its nav shows a Dashboard link and an account menu (labelled with the shared stall name) with Sign out when signed in; its
-footer matches qkit's exactly (single-row wordmark/tagline/copyright/
+footer matches qkit's exactly (compact single-row wordmark, "a Merqo kit" tagline, "© 2026 Merqo" copyright,
 sign-in link, no CTA band above it) and its `BackToTop` button matches
 the cross-kit landing-page parity pass. The landing hero's "In build" badge and waitlist CTA are pinned by
 `src/components/landing/hero.test.tsx`. The landing `StampCard` has no shadow, only its border and `rounded-lg` corners, and carries a visible "Sample" label, per the shared public page rules. The hero kicker reads "loopkit · stamp cards for hawkers and small shops", and the header and hero buttons are at least 44px high for phone taps, and the header Sign in link is at least 44x44. The hero has no entrance animation and the body has no gradient wash. In production, the Supabase auth
@@ -479,10 +481,11 @@ must also add a DNC Registry check, as set out in
 - Deploy runbook: `docs/DEPLOY.md`, including Staging (`loopkit-staging.merqo.io`,
   previews on the shared staging Supabase project, `scripts/staging-migrate.sh`)
 - Staging sync pushes with the merqo-staging-sync GitHub App token, because a ruleset limits `staging` pushes to that app
-- Source: `github.com/merqo-io/loopkit`; `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the commit tagged `v0.65.0` (`bf2759d9`); `pnpm-workspace.yaml` allows its build for that commit only
+- Source: `github.com/merqo-io/loopkit`; `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the commit tagged `v0.67.0` (`8d2da3ab`); `pnpm-workspace.yaml` allows its build for that commit only
 - Plans/specs: `docs/superpowers/`
 - Nonce coverage: `src/app/nonce-routes.test.ts` pins that `/auth/callback`, `/auth/confirm` and `/auth/confirm/verify` get a CSP nonce
 - Release history: `CHANGELOG.md` (latest release 0.4.2)
+- Card animation reduced-motion checks (`CardShell`, `ScratchCard`, `Wheel`, setup preview) use `@merqo/ui`'s `usePrefersReducedMotion`; there is no local helper
 - Dashboard nav: Counter, Customers (with a Referrals link strip), Activity, Stats; Settings lives in Profile and Programs in the account menu (see `CHANGELOG.md`)
 - Dependency security overrides (force-patched transitive CVEs, each
   scoped/commented with its advisory ID, e.g. browserslist

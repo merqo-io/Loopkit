@@ -4,9 +4,21 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-01
+
+### Added
+
+- Dashboard account menu has a "Text size" row (A-, 100%, A+) so vendors can scale dashboard text, stored per browser under `loopkit:scale:dashboard`. Moved `@merqo/ui` to 0.67.0 (commit `8d2da3ab`).
+
+## [0.5.3] - 2026-12-01
 
 ### Changed
+
+- Reduced-motion checks in `CardShell`, `ScratchCard`, `Wheel` and the setup preview animation use `@merqo/ui`'s `usePrefersReducedMotion`, so they follow live preference changes; the local `src/lib/reduced-motion.ts` is removed.
+- Landing and dashboard footer uses `@merqo/ui`'s compact single-row layout with the "a Merqo kit" tagline and "© 2026 Merqo" copyright, matching qkit, paykit and printkit.
+- Standards sweep: `bucketVisitsByDay` uses `@merqo/ui`'s `sgDayKey` and `visits-bars.tsx` imports `formatShortDate` from `@merqo/ui` directly, so `src/lib/format.ts` is gone. `src/lib/money.ts` now exposes `rewardCostCents`, built on the shared `dollarsToCents` (blank stays null, zero stays 0). The activity filters' select triggers no longer override the shared height, so they are 44px on coarse pointers. The gold health badge, activity icon chip and counter ready card keep their recipes: the first is `StatusBadge` config, the others are an icon chip, a card and text rather than badges.
+
+- Moved `@merqo/ui` to 0.65.1 (commit `35444a3c`). Vendors signed in on the landing header now see Dashboard spaced evenly beside FAQ and About from the `sm` breakpoint up. `fetchPlanCatalog` now accepts only the flat Event Pass shape `{ price_cents, days }`, which the merqo plans API already serves. No kit source changed.
 
 - Moved `@merqo/ui` to 0.65.0 (commit `bf2759d9`). The Pro card on `/dashboard/plan` shows the founders "X of 20 spots left" block (`FoundersSpots`) from merqo's `/api/plans` `founders` field. 0.65.0 removes `PricingLadder`'s `founders` prop and the `FoundersOffer` type; loopkit used neither, so nothing else changes.
 - Moved `@merqo/ui` to 0.64.1 (commit `855c2fd4`). 0.64.0 adds the 2027 pricing exports (`PricingLadder`, tiers and the catalog parser); 0.64.1 makes `authErrorMessage` match rate-limit and network messages on word boundaries. No exports were removed. The `/dashboard/plan` ladder passes `notice="Charging starts 1 January 2027."` because 0.64.x no longer shows the pilot notice by default; the plan page test now asserts that notice.

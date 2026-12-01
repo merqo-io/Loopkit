@@ -52,7 +52,7 @@ const catalog = {
       kits: ["qkit", "loopkit"],
     },
   ],
-  event_pass: { per_cup_cents: 20, min_cents: 500, cap_cents: 5000, days: 1 },
+  event_pass: { price_cents: 500, days: 1 },
 };
 
 function stubFetch(impl: () => Promise<Response>) {

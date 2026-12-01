@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo } from "react";
 import { cn } from "@merqo/ui/primitives";
-import { prefersReducedMotion } from "@/lib/reduced-motion";
+import { usePrefersReducedMotion } from "@merqo/ui";
 import type { ScratchCoverStyle } from "@/lib/engine/chance";
 import { COVER_STYLES, makeStrokes } from "./scratch-card-cover";
 import { ScratchCardOverlay } from "./scratch-card-overlay";
@@ -40,7 +40,7 @@ export function ScratchCard({
   const visual = COVER_STYLES[coverStyle];
 
   const autoManaged = scratching === undefined;
-  const [reducedMotion] = useState(prefersReducedMotion);
+  const reducedMotion = usePrefersReducedMotion();
   const { autoRevealed, autoScratching, commitRef } = useScratchAutoReveal({
     autoManaged,
     revealed,
