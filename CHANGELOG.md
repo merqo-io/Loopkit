@@ -4,6 +4,16 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.1] - 2026-12-03
+
+### Changed
+
+- The Rules step puts every optional control (head start, card and reward expiry, carry-over, birthday bonus, reward cost) in one "More options (you can change these later)" disclosure, closed when creating a card and open when editing, changing type or prepping a replacement. It opens by itself if a field inside fails validation.
+- Plain copy for head start, card expiry, carry-over and reward cost; the reward-expiry hint now says it counts from the day the reward is earned.
+- Rules Back and Create sit in the bottom-pinned action bar on phones, with the standard button size.
+- Reward cost is only shown when editing a card, since the create, change-type and prep flows never saved it.
+- Head-start percentage field and points-to-cash fields use the default input size and describe their unit suffix to screen readers; Rules errors are announced as an alert.
+
 ## [0.9.0] - 2026-12-03
 
 ### Added

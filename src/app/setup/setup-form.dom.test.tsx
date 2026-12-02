@@ -102,7 +102,9 @@ describe("SetupForm live preview", () => {
         replacingType={null}
       />,
     );
-    await user.click(screen.getByLabelText(/give new customers a head start/i));
+    await user.click(
+      screen.getByLabelText(/give new customers free stamps to start/i),
+    );
     expect(screen.getAllByText("2/10 stamps")[0]).toBeInTheDocument();
   });
 
@@ -745,11 +747,13 @@ describe("SetupForm type picker", () => {
     await user.type(screen.getByLabelText("Reward"), "Free kopi");
     await goToRules(user);
     expect(
-      screen.queryByLabelText("Head start amount"),
+      screen.queryByLabelText("Head start (% of the card)"),
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByLabelText(/give new customers a head start/i));
-    const percentInput = screen.getByLabelText("Head start amount");
+    await user.click(
+      screen.getByLabelText(/give new customers free stamps to start/i),
+    );
+    const percentInput = screen.getByLabelText("Head start (% of the card)");
     expect(percentInput).toHaveValue(20);
 
     await user.clear(percentInput);
@@ -808,7 +812,7 @@ describe("SetupForm create-flow step wizard", () => {
     await user.type(screen.getByLabelText("Card name"), "Coffee card");
     expect(screen.queryByRole("status")).toBeNull();
     await user.click(next);
-    expect(screen.getByLabelText(/reward expires after/i)).toBeVisible();
+    expect(screen.getByText(/^more options/i)).toBeVisible();
   });
 
   it("going Back from Basics to Type preserves the entered card name", async () => {
@@ -958,7 +962,7 @@ describe("SetupForm reward cost field", () => {
       />,
     );
     expect(
-      screen.getByLabelText("Reward cost (SGD, optional)"),
+      screen.getByLabelText("What one reward costs you (SGD, optional)"),
     ).toBeInTheDocument();
   });
 
@@ -971,9 +975,9 @@ describe("SetupForm reward cost field", () => {
         replacingType={null}
       />,
     );
-    expect(screen.getByLabelText("Reward cost (SGD, optional)")).toHaveValue(
-      "1.50",
-    );
+    expect(
+      screen.getByLabelText("What one reward costs you (SGD, optional)"),
+    ).toHaveValue("1.50");
   });
 
   it("submits reward_cost_dollars on save", async () => {
@@ -987,7 +991,7 @@ describe("SetupForm reward cost field", () => {
       />,
     );
     await user.type(
-      screen.getByLabelText("Reward cost (SGD, optional)"),
+      screen.getByLabelText("What one reward costs you (SGD, optional)"),
       "2.4",
     );
     await user.click(screen.getByRole("button", { name: "Save changes" }));
