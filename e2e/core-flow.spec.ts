@@ -7,7 +7,7 @@ const SUPABASE_URL =
 const USER_ID = "6df824a1-9da2-4608-ad13-2400a9114ec0";
 const PROGRAM_ID = "0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d";
 const CARD_ID = "1c2d3e4f-5061-4b7c-9d8e-0f1a2b3c4d5e";
-const CARD_TOKEN = "e2e-fixture-card-token";
+const CARD_TOKEN = "0".repeat(31) + "1";
 // Singapore mobile: normalizePhone stores it as +65 followed by the 8 digits.
 const PHONE_INPUT = "9123 4567";
 const PHONE_E164 = "+6591234567";
