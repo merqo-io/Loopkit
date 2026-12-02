@@ -13,7 +13,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 - `stamp-actions.ts` — server actions that change a card: `stampAction` (`add_stamp`, `rewardReady` via `getProgress` so every type's engine decides), `adjustStampAction` (manual `±` correction with a required reason via `loopkit.adjust_stamp`, free-tier), `recordVisitAction` (engine play path for Lucky Tap/Sprout with a server-side roll and `record_visit_checked`), `redeemPlantAction` and `regenerateCardAction` (credential rotation that keeps progress)
 - `lookup-actions.ts` — read-only server actions: `resolveTokenAction` (scanned token to a `kind: "card" | "voucher"` result, falling back to `voucher_by_token` on a card miss) and `lookupAction` (a card's per-type progress by phone, no visit recorded)
 - `redeem-actions.ts` — server actions that redeem: `redeemAction` (resets a full card, then alerts the vendor on Telegram and the customer when `vendor_notify_settings` allows it; a missing row means on and notify failures never change the result), `redeemVoucherAction` (catalog-mode Points Club voucher via `redeem_voucher_by_token`, mapping `already_redeemed`/`expired` to friendly copy) and `applyPointsOffsetAction` (offset-mode points deduction returning the dollar figure)
-- `settings-actions.ts` — vendor settings actions: `saveQkitEarnConfigAction` (Pro-gated qkit-order earn program) and `saveCustomerNotifySettingsAction` (customer redemption-notify toggle, not Pro-gated), both upserting on `vendor_id`
+- `settings-actions.ts` — vendor settings actions: `saveQkitEarnConfigAction` (qkit-order earn program, Free for every vendor) and `saveCustomerNotifySettingsAction` (customer redemption-notify toggle, not Pro-gated), both upserting on `vendor_id`
 - `activity/`
 - `card-link.tsx` — client `CardLinkActions`: copy-link (`@merqo/ui`'s `CopyButton`, keeping the sonner toasts) and print-QR buttons for the shop QR block
 - `card.ts` — exports the shared `StampCard` type `{ id, phone, stamp_count }` used across actions and form components
@@ -32,8 +32,8 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 - `loading.tsx` — `DashboardLoading` skeleton fallback (pulse placeholders for header and cards) shown while the dashboard route segment streams
 - `page.tsx` — `DashboardPage` server component: `requireVendor` + `applyDueCutovers`, loads programs (redirects to `/setup` on zero), fetches `getVendorStats` / `countExpiredVouchers` / `listActivity(limit 6)` / `getVendorOverviewInputs` / `getVendorProfile` in parallel, wires them through `buildOverviewModel`, and renders the Overview: a head row (greeting + stall name + date + `<ServeCta>`) carrying `data-tour="shop-qr"` (the onboarding tour's step-1 anchor), then `<Briefing>` / `<BaseStrip>` / `<VisitsTrend>` / `<WorthALook>` / `<RecentActivity>` in the main column and `<RewardCostPanel>` / `<YourPrograms>` in a right rail (a `lg:` two-zone grid when the vendor has 2+ programs, one centred `max-w-[46rem]` column otherwise). A zero-enrolled vendor sees just the head row and a "no customers yet" card (`@merqo/ui`'s `ElevatedCard`). No `isPro()` gating (Phase 1 ships ungated)
 - `overview/` — the Overview's presentational components (`briefing`, `base-strip`, `visits-trend`, `worth-a-look`, `recent-activity`, `reward-cost-panel`, `your-programs`), each with a `*.dom.test.tsx`
-- `serve-cta.tsx` — client `ServeCta`: the "Serve a customer" button, links to `/dashboard/counter?p=<id>` for the last program served on this device (reads `localStorage` key `loopkit:last-counter-program` via `useSyncExternalStore`, the Counter writes it), falling back to the server-provided default
-- `serve-cta.dom.test.tsx` — jsdom tests: stored program wins when owned, falls back to the default when the stored id is not owned or `localStorage` throws
+- `serve-cta.tsx` — client `ServeCta`: the "Serve a customer" button, links to `/dashboard/counter?p=<id>` for the last program served on this device (reads `localStorage` key `loopkit:last-counter-program` via `readStored` inside `useSyncExternalStore`, the Counter writes it as JSON; a legacy raw-string value reads as null and falls back until the Counter rewrites it), falling back to the server-provided default
+- `serve-cta.dom.test.tsx` — jsdom tests: stored program wins when owned, falls back to the default when the stored id is not owned, is a legacy raw string, or `localStorage` throws
 - `plan/`
 - `profile/`
 - `program-display.test.ts` — unit tests for `PROGRAM_TYPE_BADGE` and `describeProgram` across every program type
@@ -44,8 +44,8 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 - `referrals/`
 - `points-offset-form.dom.test.tsx` — jsdom tests for `PointsOffsetForm`: input defaults to the card's full balance and Apply calls through, Apply disables once the entered amount exceeds the card's balance
 - `points-offset-form.tsx` — client `PointsOffsetForm`: a small inline apply-points form (not an AlertDialog like `redeem-button.tsx`/`redeem-voucher/`'s confirm screen, since there's a number to pick here) — calls `applyPointsOffsetAction` and reports the updated card plus the dollar figure back to the caller for the vendor to apply manually at their own register
-- `qkit-earn-settings.dom.test.tsx` — jsdom tests for `QkitEarnSettings`: shows upgrade prompt when not Pro (and that its copy never claims the stamp is awarded automatically), lets a Pro vendor pick a program and toggle the switch
-- `qkit-earn-settings.tsx` — client `QkitEarnSettings` form: Pro-gated switch + program picker that calls `saveQkitEarnConfigAction`; the non-Pro upsell copy describes the real claim-link flow (customer taps a link on their qkit order, enters their phone number on `/earn`) rather than overselling it as automatic. Wrapped in `@merqo/ui`'s `ElevatedCard`
+- `qkit-earn-settings.dom.test.tsx` — jsdom tests for `QkitEarnSettings`: the on-by-default switch and its every-qkit-order copy (never claiming the stamp is awarded automatically), the no-stamp-program note, and any vendor picking a program and toggling the switch
+- `qkit-earn-settings.tsx` — client `QkitEarnSettings` form: switch + program picker that calls `saveQkitEarnConfigAction`. Free for every vendor. The stamp card shows on every qkit order by default (migration `0071`), and turning the switch off saves `enabled = false`. With no stamp program it shows a note to create one. Wrapped in `@merqo/ui`'s `ElevatedCard`
 - `redeem-button.dom.test.tsx` — jsdom test asserting `RedeemButton`'s confirm dialog shows the exact stamp count and carryover wording
 - `redeem-button.tsx` — client `RedeemButton`: ConfirmDialog-confirmed redeem control that calls `redeemAction` and reports the reset card back to the caller
 - `redeem-voucher/`
@@ -86,12 +86,12 @@ Each page exports its own `metadata.title`, shown through the root `loopkit | %s
 
 card-link test pins the clipboard-failure copy.
 
-`qkit-earn-settings.tsx` shows the plain line "Qkit stamp earning is not available yet." with no link to non-Pro vendors.
+`qkit-earn-settings.tsx` is Free: the qkit stamp card is on for every vendor with a stamp program until they switch it off.
 
 Dates and times on these pages render through `@merqo/ui`'s `formatDate`/`formatDateTime` (Singapore time).
 
 - Route `loading.tsx` files use `@merqo/ui`'s `ListSkeleton` and `StatTileSkeleton` (each a `role="status"` region with its own sr-only label) under `components/loading-header.tsx`. `visits-bars.tsx` imports `formatShortDate` from `@merqo/ui` (the local `lib/format.ts` re-export is gone). It is a client component (its server caller `stats/visits-chart.tsx` and the client `overview/visits-trend.tsx` import it unchanged): bars are 44px tap targets on coarse pointers in a horizontally scrollable row, and a status line shows the tapped day's date and count, because a `title` never shows on touch. `plan/page.tsx` uses `PageHeader`; `serve-customer.tsx` no longer passes `pending` to `ActiveCard`. `counter/use-serve-customer.ts`'s `confirmRedeemPlant` and `confirmRegenerate` return promises that reject on failure so `ConfirmDialog` stays open with the message inline.
 
-The account menu shows the shared "Text size" row (A-, 100%, A+): `dashboard-nav.tsx` passes `textSizeKey="loopkit:scale:dashboard"` to `SharedDashboardNav` (`@merqo/ui` v0.67.0), so the scale applies to the dashboard only and persists per browser.
+The account menu shows the shared "Text size · 100%" submenu (a preset list under the Preferences label): `dashboard-nav.tsx` passes `textSizeKey="loopkit:scale:dashboard"` to `SharedDashboardNav` (`@merqo/ui` v0.68.0), so the scale applies to the dashboard only and persists per browser.
 
 `scan-button.tsx` renders its link and hero variants with the shared `Button` (44px minimum height) instead of native buttons.

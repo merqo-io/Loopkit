@@ -115,12 +115,10 @@ describe("DashboardNav", () => {
       "Feedback",
       "Programs",
       "Theme · System",
-      "A-",
-      "100%",
-      "A+",
+      "Text size · 100%",
       "Sign out",
     ]);
-    expect(screen.getByText("Text size")).toBeInTheDocument();
+    expect(screen.getByText("Preferences")).toBeInTheDocument();
   });
 
   it("shows the tier badge behind the opened account menu", async () => {

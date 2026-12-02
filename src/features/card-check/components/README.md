@@ -24,3 +24,5 @@ Every `dangerouslySetInnerHTML` here is `qrSvg()` output over a server-minted to
 Customer-facing copy has no emoji or contractions.
 
 `birthday-field.tsx` uses the shared Select for month and day (44px triggers) and `check-form.tsx` renders "Change number" with the shared `Button`.
+
+`program-card-status.tsx` (retired-card notice) uses the shared `readStored`/`writeStored`/`useMediaQuery` helpers from `@merqo/ui` instead of local storage and media-query code, as do the visits trend, remember-program and serve-cta modules elsewhere in this slice.

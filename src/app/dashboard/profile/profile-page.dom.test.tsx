@@ -16,10 +16,9 @@ vi.mock("@/lib/vendor", () => ({
 }));
 vi.mock("@/lib/program", () => ({
   listPrograms: vi.fn(async () => [
-    { id: "p1", name: "Coffee Stamps", type: "stamp" },
+    { id: "p1", name: "Coffee Stamps", type: "stamp", active: true },
     { id: "p2", name: "Lucky Wheel", type: "wheel" },
   ]),
-  isPro: vi.fn(async () => false),
 }));
 const qkitMaybeSingle = vi.fn(
   async (): Promise<{
@@ -49,12 +48,12 @@ vi.mock("@/app/dashboard/qkit-earn-settings", () => ({
   QkitEarnSettings: (props: {
     programs: { id: string; name: string }[];
     current: { programId: string; enabled: boolean } | null;
-    isPro: boolean;
   }) => (
     <div data-testid="qkit-earn-settings">
       {props.programs.map((p) => p.name).join(",")} / current:
-      {props.current ? props.current.programId : "none"} / pro:
-      {String(props.isPro)}
+      {props.current
+        ? `${props.current.programId}:${String(props.current.enabled)}`
+        : "none"}{" "}
     </div>
   ),
 }));
@@ -106,29 +105,39 @@ describe("ProfilePage", () => {
     const qkit = screen.getByTestId("qkit-earn-settings");
     expect(qkit).toHaveTextContent("Coffee Stamps");
     expect(qkit).not.toHaveTextContent("Lucky Wheel");
-    expect(qkit).toHaveTextContent("current:none");
+    expect(qkit).toHaveTextContent("current:p1:true");
     expect(screen.getByTestId("customer-notify-settings")).toHaveTextContent(
       "current:none",
     );
   });
 
-  it("passes saved qkit earn config, Pro state and an explicit notify opt-out through", async () => {
+  it("passes saved qkit earn config and an explicit notify opt-out through", async () => {
     qkitMaybeSingle.mockResolvedValueOnce({
       data: { program_id: "p1", enabled: true },
     });
     notifySettingsMaybeSingle.mockResolvedValueOnce({
       data: { customer_telegram_notify_enabled: false },
     });
-    const { isPro } = await import("@/lib/program");
-    vi.mocked(isPro).mockResolvedValueOnce(true);
 
     render(await ProfilePage());
 
     expect(screen.getByTestId("qkit-earn-settings")).toHaveTextContent(
-      "current:p1 / pro:true",
+      "current:p1:true",
     );
     expect(screen.getByTestId("customer-notify-settings")).toHaveTextContent(
       "current:false",
+    );
+  });
+
+  it("keeps the qkit stamp card off when the saved row says so", async () => {
+    qkitMaybeSingle.mockResolvedValueOnce({
+      data: { program_id: "p1", enabled: false },
+    });
+
+    render(await ProfilePage());
+
+    expect(screen.getByTestId("qkit-earn-settings")).toHaveTextContent(
+      "current:p1:false",
     );
   });
 

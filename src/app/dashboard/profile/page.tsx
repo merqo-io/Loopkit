@@ -4,7 +4,7 @@ import { getVendorProfile } from "@/lib/vendor";
 import { createServerClient } from "@/lib/supabase/server";
 import { getOrCreateVendorProfile } from "@/lib/merqo-vendor-profile";
 import { ProfileForm } from "@/app/dashboard/profile/profile-form";
-import { listPrograms, isPro } from "@/lib/program";
+import { listPrograms } from "@/lib/program";
 import { QkitEarnSettings } from "@/app/dashboard/qkit-earn-settings";
 import { CustomerNotifySettings } from "@/app/dashboard/customer-notify-settings";
 import type { SocialLinks } from "@/lib/types";
@@ -18,10 +18,9 @@ export default async function ProfilePage() {
   const profile = await getVendorProfile();
 
   const supabase = await createServerClient();
-  const [programs, pro, qkitEarnConfigResult, notifySettingsResult] =
+  const [programs, qkitEarnConfigResult, notifySettingsResult] =
     await Promise.all([
       listPrograms(),
-      isPro(),
       supabase
         .from("qkit_earn_config")
         .select("program_id, enabled")
@@ -34,6 +33,21 @@ export default async function ProfilePage() {
         .maybeSingle(),
     ]);
   const qkitEarnConfig = qkitEarnConfigResult.data;
+  const qkitPrograms = programs.filter(
+    (prog) => prog.type === "stamp" && prog.active,
+  );
+  // Mirrors qkit_earn_resolve_program: with no saved row the oldest active
+  // stamp program is already on.
+  const defaultProgram = qkitPrograms[0];
+  let qkitCurrent: { programId: string; enabled: boolean } | null = null;
+  if (qkitEarnConfig) {
+    qkitCurrent = {
+      programId: qkitEarnConfig.program_id,
+      enabled: qkitEarnConfig.enabled,
+    };
+  } else if (defaultProgram) {
+    qkitCurrent = { programId: defaultProgram.id, enabled: true };
+  }
   const notifySettings = notifySettingsResult.data;
   // Same cross-schema, degrade-to-empty-on-failure pattern as /setup's page
   // (src/app/setup/page.tsx) — social links are a nice-to-have, not worth
@@ -79,18 +93,11 @@ export default async function ProfilePage() {
             qkit integration
           </h2>
           <QkitEarnSettings
-            programs={programs
-              .filter((prog) => prog.type === "stamp")
-              .map((prog) => ({ id: prog.id, name: prog.name }))}
-            current={
-              qkitEarnConfig
-                ? {
-                    programId: qkitEarnConfig.program_id,
-                    enabled: qkitEarnConfig.enabled,
-                  }
-                : null
-            }
-            isPro={pro}
+            programs={qkitPrograms.map((prog) => ({
+              id: prog.id,
+              name: prog.name,
+            }))}
+            current={qkitCurrent}
           />
         </div>
         <div>

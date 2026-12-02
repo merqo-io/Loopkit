@@ -16,7 +16,7 @@ fixtures have not yet been executed in this checkout.
 - `customer-capability.test.sql` and `earn-customer-capability.test.sql` exercise
   customer and earn proofs; `retired-rpc-permissions.test.sql` checks retired RPC
   grants.
-- `qkit-earn-offer.test.sql` checks that only the service role can call `qkit_earn_offer`, that it answers enabled, disabled and unknown vendors, and that it exposes no customer data.
+- `qkit-earn-offer.test.sql` checks that only the service role can call `qkit_earn_offer`, that it answers enabled, disabled and unknown vendors with the reward, goal and stamps-per-order keys, that a vendor with no config row, Pro or free, defaults to its oldest active stamp program and can claim, that an explicit off stays off, that a claim with no config row works once per order, and that it exposes no customer data.
 - `reward-rpc.test.sql`, `plant-redemption.test.sql` and
   `plant-redemption-parity.test.sql` exercise reward state and redemption contracts.
 - `anon-abuse-limits.test.sql` covers the `0064` limiter (grants, RLS, window counting) and the 5-per-day referral credit cap, including retry of a reserved guest, the cap resetting, a past window not carrying its count and out-of-range parameters being rejected.
