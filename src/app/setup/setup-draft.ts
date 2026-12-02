@@ -92,16 +92,25 @@ const SUCCESS_LANDING = /^\/(dashboard$|setup\/[^/]+\/edit$)/;
 const ARRIVAL_POLL_MS = 250;
 const ARRIVAL_GIVE_UP_MS = 15_000;
 
+let arrivalTimer: ReturnType<typeof setInterval> | null = null;
+
+// A returning wizard mounts with its own draft, which a stale poll must not wipe.
+export function cancelClearDraftOnArrival(): void {
+  if (arrivalTimer !== null) clearInterval(arrivalTimer);
+  arrivalTimer = null;
+}
+
 export function clearDraftOnArrival(): void {
+  cancelClearDraftOnArrival();
   const startedAt = Date.now();
-  const timer = setInterval(() => {
+  arrivalTimer = setInterval(() => {
     const { pathname, search } = window.location;
     const landed =
       SUCCESS_LANDING.test(pathname) &&
       (pathname !== "/dashboard" || search.includes("p="));
     if (landed) clearDraft();
     if (landed || Date.now() - startedAt > ARRIVAL_GIVE_UP_MS) {
-      clearInterval(timer);
+      cancelClearDraftOnArrival();
     }
   }, ARRIVAL_POLL_MS);
 }

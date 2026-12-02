@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   STEP_SLUGS,
   clearDraft,
+  cancelClearDraftOnArrival,
   clearDraftOnArrival,
   guardStep,
   loadDraft,
@@ -90,6 +91,7 @@ export function useSetupDraft<F extends Record<string, unknown>>({
   // server-rendered markup.
   useEffect(() => {
     if (!enabled) return;
+    cancelClearDraftOnArrival();
     const draft = loadDraft();
     const stored = (draft?.fields ?? {}) as Partial<F>;
     /* eslint-disable react-hooks/set-state-in-effect -- one-time restore of an external (localStorage) snapshot */

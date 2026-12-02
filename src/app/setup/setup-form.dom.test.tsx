@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -29,6 +29,11 @@ vi.mock("next/navigation", () => ({
 
 import { SetupForm } from "@/app/setup/setup-form";
 import type { Program } from "@/lib/program";
+import { cancelClearDraftOnArrival } from "@/app/setup/setup-draft";
+
+afterEach(() => {
+  cancelClearDraftOnArrival();
+});
 
 // Create-flow only: Type/Basics/Rules are step-gated, so most tests below
 // need to advance through them to reach a later step's fields. Edit mode
@@ -1345,8 +1350,12 @@ describe("SetupForm wizard mobile flow", () => {
     await user.click(screen.getByRole("button", { name: "Create card" }));
     view.unmount();
     window.history.replaceState({}, "", "/dashboard?p=abc");
-    await waitFor(() =>
-      expect(window.localStorage.getItem("loopkit:setup-draft:v1")).toBeNull(),
+    await waitFor(
+      () =>
+        expect(
+          window.localStorage.getItem("loopkit:setup-draft:v1"),
+        ).toBeNull(),
+      { timeout: 3000 },
     );
     window.history.replaceState({}, "", "/");
     gate.release?.({});
