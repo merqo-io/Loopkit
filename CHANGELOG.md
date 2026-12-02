@@ -10,6 +10,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Brand display casing: kit names read PascalCase (LoopKit, QKit) and merqo is lowercase in visible copy; `@merqo/ui` repinned to v0.70.0.
 
+## [0.8.4] - 2026-12-03
+
+### Fixed
+
+- The Basics step and the schedule-retirement form use the shared Merqo label, input and button styles. Preset chips and the reward toggle report their pressed state, each prize's odds readout is tied to its weight field, and a retirement error is announced and tied to the date field.
+
+## [0.8.3] - 2026-12-03
+
+### Changed
+
+- A customer stops marketing messages from their card page with a "Stop marketing messages" button and a confirmation, and can turn offers back on there. Each choice is a new row in the consent log.
+- The customer view shows marketing consent as Opted in, Withdrawn or Never asked, with the date.
+- The FAQ says how customers and shops stop marketing messages.
+
 ## [0.8.2] - 2026-12-02
 
 ### Fixed
