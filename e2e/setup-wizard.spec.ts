@@ -111,11 +111,17 @@ test.describe("setup wizard on a phone", () => {
 
     // The pinned bar must not hide the last Basics field once scrolled to it.
     await page.locator("#reward_text").focus();
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const lastField = await page.locator("#reward_text").boundingBox();
-    const bar = await nextRules.boundingBox();
-    expect(lastField && bar).toBeTruthy();
-    expect(lastField!.y + lastField!.height).toBeLessThanOrEqual(bar!.y + 1);
+    // The document scrolls smoothly, so wait for the scroll to settle.
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+    await expect
+      .poll(async () => {
+        const field = await page.locator("#reward_text").boundingBox();
+        const bar = await nextRules.boundingBox();
+        return field && bar ? field.y + field.height <= bar.y + 1 : false;
+      })
+      .toBe(true);
 
     // A mid-wizard reload keeps the step and the typed values.
     await page.reload();

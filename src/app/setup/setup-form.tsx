@@ -241,9 +241,11 @@ export function SetupForm({
         onSubmit={markSubmitted}
         className={cn(
           "space-y-6",
-          // Focus and scrollIntoView stop short of the pinned action bar.
+          // Reserve room for the pinned action bar plus the home-indicator
+          // inset so the last field can scroll fully above it; focus and
+          // scrollIntoView also stop short of it.
           isCreateFlow &&
-            "[&_input]:scroll-mb-28 [&_select]:scroll-mb-28 [&_textarea]:scroll-mb-28 lg:[&_input]:scroll-mb-0",
+            "pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0 [&_input]:scroll-mb-28 [&_select]:scroll-mb-28 [&_textarea]:scroll-mb-28 lg:[&_input]:scroll-mb-0",
         )}
       >
         {program ? <input type="hidden" name="id" value={program.id} /> : null}
