@@ -18,7 +18,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
   render inline (`role="alert"`), with generic copy and the raw error logged.
   The wordmark above the card is a home link with a
   mode-independent tagline ("Loyalty for Singapore's small vendors."),
-  matching qkit's reference login pattern exactly — same two sign-in paths,
+  matching QKit's reference login pattern exactly — same two sign-in paths,
   no third. A 2026-07-11 name+phone onboarding option (anonymous Supabase
   session, no account recovery) was removed 2026-09-01 for this reason —
   see `docs/superpowers/specs/2026-07-11-vendor-phone-onboarding-design.md`.

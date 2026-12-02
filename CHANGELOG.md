@@ -4,6 +4,12 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- Brand display casing: kit names read PascalCase (LoopKit, QKit) and merqo is lowercase in visible copy; `@merqo/ui` repinned to v0.70.0.
+
 ## [0.8.2] - 2026-12-02
 
 ### Fixed
