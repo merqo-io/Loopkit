@@ -10,7 +10,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 ## Contents
 
 - `card-journey.tsx` — `CardJourney` (`#how`): the three-step scroll journey (watch, tap, come back) built from `@merqo/ui` `Journey`/`JourneyStep`/`PhoneFrame`/`PressButton`; scroll is the play head and rewinds, a tap overrides until scroll moves on, and under reduced motion each step shows its finished state with a Replay button
-- `card-screen.tsx` — `CardScreen`, `JoinScreen`, `CounterScreen`: the customer card, join page and vendor counter shown inside phones
+- `card-screen.tsx` — `CardScreen`, `JoinScreen`, `CounterScreen`: the customer card, join page and vendor counter shown inside phones; its stamp labels are sized in rem so the Text size setting scales them
 - `card-labels.ts` — the product strings the mock-ups quote (pinned to app source by `card-labels.test.ts`)
 - `rhythm.ts` — shared container width and section padding
 - `sections.tsx` — `LandingFaq` (three `FaqRows`) and `LandingClosing` (`ClosingCall` with the unchanged pricing line and the auth-aware CTA)
