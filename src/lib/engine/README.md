@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Pure, framework-free core logic for loopkit's reward mechanics — one
+Pure, framework-free core logic for LoopKit's reward mechanics — one
 `Strategy<Config, State>` implementation per program type (stamp, lucky,
 plant/cup, wheel/scratch), dispatched by program `type`.
 

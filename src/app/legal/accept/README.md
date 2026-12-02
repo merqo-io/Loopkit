@@ -25,7 +25,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
   `/api/merqo/legal-accept` on merqo once per doc type (`terms`, `privacy`) —
   bearer-authed with `MERQO_CUSTOMER_SECRET`, `kit_slug: "loopkit"`, each body
   carrying the SHA-256 of that doc's `getLegalDocSource(docType, "loopkit")`
-  (loopkit's own scoped schedule, not the full multi-kit annex) plus
+  (LoopKit's own scoped schedule, not the full multi-kit annex) plus
   `ip`/`user_agent`. Each call is independent, and merqo maps a
   duplicate `(email, doc_type, doc_version)` to a success, so a conflict on
   one doc never blocks the other. On success it primes the local

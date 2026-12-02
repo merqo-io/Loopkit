@@ -10,4 +10,4 @@ Operator scripts run by hand, outside the app.
 
 ## Parent
 
-[loopkit](../README.md)
+[LoopKit](../README.md)

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Second-step sign-in for the loopkit admins. `requireAdmin()` redirects any team
+Second-step sign-in for the LoopKit admins. `requireAdmin()` redirects any team
 session below `aal2` here, so the operator console is never reachable with a
 password alone.
 

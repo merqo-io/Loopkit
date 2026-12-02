@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Redirect-only route. Settings merged into Profile; `/dashboard/settings` sends visitors to `/dashboard/profile#integrations`, where the qkit earn config and the customer-notification toggle now live.
+Redirect-only route. Settings merged into Profile; `/dashboard/settings` sends visitors to `/dashboard/profile#integrations`, where the QKit earn config and the customer-notification toggle now live.
 
 ## Contents
 

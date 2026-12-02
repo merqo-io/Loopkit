@@ -14,7 +14,7 @@ Lost capability recovery requires the owning shop, which rotates credentials whi
 - `types.ts` — shared `CardStatus`/`StatusState` types and the
   `STATUS_IDLE` constant. `CardStatus.activeVouchers` (every program type; empty when none) lists each currently
   active voucher's own id/reward text/expiry/pre-rendered QR.
-  Each voucher also carries `codeIssued`, true once it was spent for a qkit code (shown as "qkit code issued" with a "Show code" button).
+  Each voucher also carries `codeIssued`, true once it was spent for a QKit code (shown as "QKit code issued" with a "Show code" button).
   `MarketingStatus` (`StatusState.marketing`) carries the current consent
   state, the shop name its wording is rendered from and whether a save failed
 

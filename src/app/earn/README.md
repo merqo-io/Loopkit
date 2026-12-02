@@ -1,6 +1,6 @@
 # earn
 
-Customer-facing stamp claims reached through a completed qkit order link.
+Customer-facing stamp claims reached through a completed QKit order link.
 
 - `actions.ts` validates the order UUID, phone, name and optional saved token. It resolves the order's vendor through a service-only RPC, then invokes `customer_qkit_earn_claim`. Existing cards and retries require a current card token scoped to that vendor and phone. A first enrollment returns only a freshly inserted credential; database conflicts require recovery. The action saves proof in the HttpOnly vendor cookie and returns only progress to the form.
 - `actions.ts` runs the phone through `allowAnonymousAction` (per IP and per phone, fail closed) before any RPC.

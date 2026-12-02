@@ -1,12 +1,12 @@
 # File layout
 
-Source map for loopkit, moved out of `AGENTS.md` so it is not loaded into every
+Source map for LoopKit, moved out of `AGENTS.md` so it is not loaded into every
 agent session. Paths are repo-relative.
 
 ```
 src/app/dashboard/      — vendor console (programs, cards, stats)
 src/app/c/              — customer-facing card view (QR entry point)
-src/app/admin/          — Merqo-team admin console
+src/app/admin/          — merqo-team admin console
 src/app/setup/          — vendor onboarding (/setup list, /setup/new, /setup/[programId]/*)
 src/app/login/, auth/   — auth pages
 src/app/api/            — route handlers (merqo metrics, etc.)
