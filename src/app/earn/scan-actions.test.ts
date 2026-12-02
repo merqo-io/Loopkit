@@ -93,6 +93,17 @@ describe("claimScanAction", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
+  it("returns the generic error when the signing secret is missing", async () => {
+    const data = form();
+    vi.stubEnv("STAMP_QR_SECRET", "");
+    const state = await claimScanAction({ status: "idle" }, data);
+    expect(state).toEqual({
+      status: "error",
+      message: "Something went wrong. Please try again.",
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it("refuses a tampered code before any RPC", async () => {
     const [body, sig] = signStampToken(program).split(".");
     const state = await claimScanAction(

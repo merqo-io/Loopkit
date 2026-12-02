@@ -184,6 +184,24 @@ function scanClaimError(message: string): EarnState {
   };
 }
 
+function checkStampToken(
+  token: string,
+):
+  | { ok: true; programId: string; nonce: string }
+  | { ok: false; message: string } {
+  try {
+    const stamp = verifyStampToken(token);
+    if (stamp.ok) return stamp;
+    return { ok: false, message: scanMessages[stamp.reason] };
+  } catch (error) {
+    console.error(
+      "claimScanAction token check failed",
+      (error as Error).message,
+    );
+    return { ok: false, message: "Something went wrong. Please try again." };
+  }
+}
+
 export async function claimScanAction(
   _prev: EarnState,
   formData: FormData,
@@ -199,9 +217,8 @@ export async function claimScanAction(
       status: "error",
       message: "Check the stamp code, name and saved card token.",
     };
-  const stamp = verifyStampToken(input.data.t);
-  if (!stamp.ok)
-    return { status: "error", message: scanMessages[stamp.reason] };
+  const stamp = checkStampToken(input.data.t);
+  if (!stamp.ok) return { status: "error", message: stamp.message };
   const normalized = await admitPhone(input.data.phone);
   if (!normalized.ok) return normalized.state;
   try {

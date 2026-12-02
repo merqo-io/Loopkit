@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
 import { signStampToken, verifyStampToken } from "./stamp-token";
 
 const program = "00560000-0000-4000-8000-000000000010";

@@ -28,6 +28,15 @@ async function scanShopName(
   return { shopName: await getShopName(vendorId.data) };
 }
 
+function safeVerify(token: string): ReturnType<typeof verifyStampToken> {
+  try {
+    return verifyStampToken(token);
+  } catch (error) {
+    console.error("earn page token check failed", (error as Error).message);
+    return { ok: false, reason: "invalid" };
+  }
+}
+
 interface Props {
   searchParams: Promise<{ order?: string; t?: string }>;
 }
@@ -37,7 +46,7 @@ export const revalidate = 0;
 export default async function EarnPage({ searchParams }: Props) {
   const { order, t } = await searchParams;
   if (t && !order) {
-    const stamp = verifyStampToken(t);
+    const stamp = safeVerify(t);
     const shop = stamp.ok ? await scanShopName(stamp.programId) : null;
     if (!stamp.ok || !shop) {
       return (

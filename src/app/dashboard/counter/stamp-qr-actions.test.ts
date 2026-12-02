@@ -16,6 +16,8 @@ vi.mock("@merqo/ui", () => ({
 vi.mock("@/features/auth", () => ({
   requireVendor: vi.fn(async () => ({ user: { id: "vendor-1" } })),
 }));
+const { allowVendor } = vi.hoisted(() => ({ allowVendor: vi.fn() }));
+vi.mock("@/lib/rate-limit", () => ({ allowVendorAction: allowVendor }));
 function chain() {
   const c: Record<string, unknown> = {};
   c.select = () => c;
@@ -34,6 +36,7 @@ const program = "00560000-0000-4000-8000-000000000010";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  allowVendor.mockResolvedValue(true);
   vi.stubEnv("STAMP_QR_SECRET", "s".repeat(40));
   vi.stubEnv("NEXT_PUBLIC_BASE_URL", "https://loopkit.test");
 });
@@ -57,6 +60,13 @@ describe("mintStampQrAction", () => {
   it("refuses a program the vendor does not own or that is inactive", async () => {
     maybeSingle.mockResolvedValue({ data: null });
     expect((await mintStampQrAction(program)).success).toBe(false);
+  });
+
+  it("refuses when the vendor has minted too many codes", async () => {
+    allowVendor.mockResolvedValue(false);
+    expect((await mintStampQrAction(program)).success).toBe(false);
+    expect(allowVendor).toHaveBeenCalledWith("stamp-qr", "vendor-1", 120, 600);
+    expect(maybeSingle).not.toHaveBeenCalled();
   });
 
   it("refuses a malformed program id", async () => {

@@ -7,6 +7,7 @@ import { qrSvg } from "@merqo/ui";
 import type { ActionResult } from "@merqo/ui/kit-api";
 import { requireVendor } from "@/features/auth";
 import { createServerClient } from "@/lib/supabase/server";
+import { allowVendorAction } from "@/lib/rate-limit";
 import { signStampToken, STAMP_TOKEN_TTL_SECONDS } from "@/lib/stamp-token";
 
 export type StampQrResult = ActionResult<{
@@ -17,9 +18,15 @@ export type StampQrResult = ActionResult<{
 export async function mintStampQrAction(
   programId: string,
 ): Promise<StampQrResult> {
-  await requireVendor();
+  const { user } = await requireVendor();
   const id = z.uuid().safeParse(programId);
   if (!id.success) return { success: false, error: "Program not found." };
+  if (!(await allowVendorAction("stamp-qr", user.id, 120, 600))) {
+    return {
+      success: false,
+      error: "Too many codes. Wait a minute and try again.",
+    };
+  }
 
   const supabase = await createServerClient();
   const { data: program } = await supabase
