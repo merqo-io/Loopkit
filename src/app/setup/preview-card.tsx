@@ -20,6 +20,7 @@ export function PreviewCard({
   revealing = false,
   lastChanceResult = null,
   vendorAvatarUrl = null,
+  compact = false,
 }: {
   progress: Progress;
   name: string;
@@ -28,6 +29,7 @@ export function PreviewCard({
   revealing?: boolean;
   lastChanceResult?: { won: boolean } | null;
   vendorAvatarUrl?: string | null;
+  compact?: boolean;
 }) {
   const view = progress.view;
   const isWheel = view.kind === "chance" && view.variant === "wheel";
@@ -53,6 +55,19 @@ export function PreviewCard({
     return () => clearTimeout(timer);
   }, [lastChanceResult]);
 
+  // One-line peek for phones, where the full card would push the form off screen.
+  if (compact) {
+    return (
+      <CardShell>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Customer preview
+        </p>
+        <p className="truncate text-sm font-semibold">{name || "Your card"}</p>
+        <p className="text-sm font-medium tabular-nums">{progress.label}</p>
+      </CardShell>
+    );
+  }
+
   return (
     <CardShell>
       <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -67,7 +82,7 @@ export function PreviewCard({
           onWheelSettled={() => setWheelSettled(true)}
         />
       </div>
-      <p className="font-mono text-sm font-medium">{progress.label}</p>
+      <p className="text-sm font-medium tabular-nums">{progress.label}</p>
       <p className="text-sm text-muted-foreground">
         Reward: {rewardText || "not set yet"}
       </p>

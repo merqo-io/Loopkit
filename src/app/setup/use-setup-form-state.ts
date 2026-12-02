@@ -34,6 +34,7 @@ import {
   type FamilyKey,
   type StyleKey,
 } from "@/app/setup/card-type-picker";
+import { useSetupDraft, useWizardStep } from "@/app/setup/use-setup-draft";
 import { segmentWinPercent, overallWinPercent } from "@/lib/program-config";
 
 type SegmentInput = {
@@ -245,10 +246,84 @@ export function useSetupFormState({
   // vendors already know this form. Fields stay mounted across steps
   // (CSS-hidden, not unmounted) so nothing loses its value on Back/Next.
   const isCreateFlow = !isEdit && !replacingId && !prepping;
-  const [step, setStep] = useState<0 | 1 | 2>(0);
+  const { step, setStep, rawStep, onStep, replaceStepInUrl } =
+    useWizardStep(isCreateFlow);
   const [showAdvanced, setShowAdvanced] = useState(!isCreateFlow);
   const basicsValid = name.trim().length > 0;
+  const [basicsHint, setBasicsHint] = useState(false);
   const stepLabels = ["Type", "Basics", "Rules"] as const;
+
+  // Next never sits disabled without a reason: it explains what is missing
+  // and puts the cursor in the field that needs it.
+  function goToRules() {
+    if (!basicsValid) {
+      setBasicsHint(true);
+      document.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+      return;
+    }
+    setStep(2);
+  }
+  if (basicsHint && basicsValid) setBasicsHint(false);
+
+  const draftFields = {
+    type,
+    variant,
+    name,
+    rewardText,
+    stampsRequired,
+    pointsPerVisit,
+    stampMarkMode,
+    stampMarkPreset,
+    visitsToBloom,
+    winPercent,
+    pityCeiling,
+    scratchCoverStyle,
+    stampStyle,
+    stampColor,
+    pointsRedemptionMode,
+    pointsCatalog,
+    offsetRatePoints,
+    offsetRateDollars,
+    segments,
+    headStart,
+    headStartPercent,
+    birthdayBonusEnabled,
+  };
+  const { markSubmitted } = useSetupDraft({
+    enabled: isCreateFlow,
+    fields: draftFields,
+    setters: {
+      type: setType,
+      variant: setVariant,
+      name: setName,
+      rewardText: setRewardText,
+      stampsRequired: setStampsRequired,
+      pointsPerVisit: setPointsPerVisit,
+      stampMarkMode: setStampMarkMode,
+      stampMarkPreset: setStampMarkPreset,
+      visitsToBloom: setVisitsToBloom,
+      winPercent: setWinPercent,
+      pityCeiling: setPityCeiling,
+      scratchCoverStyle: setScratchCoverStyle,
+      stampStyle: setStampStyle,
+      stampColor: setStampColor,
+      pointsRedemptionMode: setPointsRedemptionMode,
+      pointsCatalog: setPointsCatalog,
+      offsetRatePoints: setOffsetRatePoints,
+      offsetRateDollars: setOffsetRateDollars,
+      segments: setSegments,
+      headStart: setHeadStart,
+      headStartPercent: setHeadStartPercent,
+      birthdayBonusEnabled: setBirthdayBonusEnabled,
+    },
+    step,
+    rawStep,
+    basicsValid,
+    pending,
+    failed: Boolean(state.error),
+    onStep,
+    replaceStepInUrl,
+  });
 
   const resolvedGoal = programGoal(
     type,
@@ -437,6 +512,9 @@ export function useSetupFormState({
     isCreateFlow,
     step,
     setStep,
+    goToRules,
+    basicsHint,
+    markSubmitted,
     showAdvanced,
     setShowAdvanced,
     basicsValid,

@@ -16,6 +16,17 @@ vi.mock("@/app/setup/actions", () => ({
   prepProgramAction: vi.fn().mockResolvedValue({}),
 }));
 
+const { pushMock, replaceMock, searchParamsRef } = vi.hoisted(() => ({
+  pushMock: vi.fn(),
+  replaceMock: vi.fn(),
+  searchParamsRef: { current: new URLSearchParams() },
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: pushMock, replace: replaceMock }),
+  usePathname: () => "/setup/new",
+  useSearchParams: () => searchParamsRef.current,
+}));
+
 import { SetupForm } from "@/app/setup/setup-form";
 import type { Program } from "@/lib/program";
 
@@ -28,6 +39,12 @@ async function goToBasics(user: ReturnType<typeof userEvent.setup>) {
 async function goToRules(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Next: Rules" }));
 }
+
+// The wizard persists a draft and reads ?step=, so each test starts clean.
+beforeEach(() => {
+  window.localStorage.clear();
+  searchParamsRef.current = new URLSearchParams();
+});
 
 const stampProgram: Program = {
   id: "p1",
@@ -760,7 +777,7 @@ describe("SetupForm create-flow step wizard", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("disables Next: Rules until a card name is entered, then enables it", async () => {
+  it("explains and focuses the name field when Next: Rules is pressed without a name", async () => {
     const user = userEvent.setup();
     render(
       <SetupForm
@@ -771,10 +788,19 @@ describe("SetupForm create-flow step wizard", () => {
       />,
     );
     await goToBasics(user);
-    expect(screen.getByRole("button", { name: "Next: Rules" })).toBeDisabled();
+    const next = screen.getByRole("button", { name: "Next: Rules" });
+    expect(next).toBeEnabled();
+
+    await user.click(next);
+    expect(screen.getByRole("status")).toHaveTextContent(/card name/i);
+    expect(next).toHaveAttribute("aria-describedby", "basics-hint");
+    expect(screen.getByLabelText("Card name")).toHaveFocus();
+    expect(screen.queryByLabelText(/reward expires after/i)).not.toBeVisible();
 
     await user.type(screen.getByLabelText("Card name"), "Coffee card");
-    expect(screen.getByRole("button", { name: "Next: Rules" })).toBeEnabled();
+    expect(screen.queryByRole("status")).toBeNull();
+    await user.click(next);
+    expect(screen.getByLabelText(/reward expires after/i)).toBeVisible();
   });
 
   it("going Back from Basics to Type preserves the entered card name", async () => {
@@ -1115,5 +1141,151 @@ describe("SetupForm preset chips", () => {
     expect(chip).toHaveClass("pointer-coarse:h-11");
     await user.pointer({ keys: "[TouchA]", target: chip });
     expect(screen.getByLabelText("Stamps required")).toHaveValue(15);
+  });
+});
+
+describe("SetupForm wizard mobile flow", () => {
+  function renderNew() {
+    return render(
+      <SetupForm
+        program={null}
+        isEdit={false}
+        replacingId={null}
+        replacingType={null}
+      />,
+    );
+  }
+
+  it("shows a preview peek and marks the active step on every step", async () => {
+    const user = userEvent.setup();
+    renderNew();
+    const active = () =>
+      document.querySelector('[aria-current="step"]')?.textContent;
+
+    expect(screen.getAllByText("Customer preview").length).toBeGreaterThan(0);
+    expect(active()).toBe("1. Type");
+    await goToBasics(user);
+    expect(screen.getAllByText("Customer preview").length).toBeGreaterThan(0);
+    expect(active()).toBe("2. Basics");
+    await user.type(screen.getByLabelText("Card name"), "Kopi");
+    await goToRules(user);
+    expect(screen.getAllByText("Customer preview").length).toBeGreaterThan(0);
+    expect(active()).toBe("3. Rules");
+  });
+
+  it("expands the compact preview on demand", async () => {
+    const user = userEvent.setup();
+    renderNew();
+    const toggle = screen.getByRole("button", { name: "Show full preview" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+    expect(
+      screen.getByRole("button", { name: "Hide full preview" }),
+    ).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("pushes ?step= when moving between steps", async () => {
+    const user = userEvent.setup();
+    renderNew();
+    await goToBasics(user);
+    expect(pushMock).toHaveBeenCalledWith("/setup/new?step=basics");
+  });
+
+  it("opens the step named in the URL", async () => {
+    searchParamsRef.current = new URLSearchParams("step=basics");
+    renderNew();
+    expect(screen.getByLabelText("Card name")).toBeVisible();
+  });
+
+  it("falls back to the type step for an invalid ?step=", async () => {
+    searchParamsRef.current = new URLSearchParams("step=bogus");
+    renderNew();
+    expect(screen.getByRole("button", { name: "Next: Basics" })).toBeVisible();
+    await waitFor(() =>
+      expect(replaceMock).toHaveBeenCalledWith("/setup/new?step=type"),
+    );
+  });
+
+  it("sends a rules deep link with no name to basics", async () => {
+    searchParamsRef.current = new URLSearchParams("step=rules");
+    renderNew();
+    await waitFor(() =>
+      expect(replaceMock).toHaveBeenCalledWith("/setup/new?step=basics"),
+    );
+    expect(screen.getByLabelText("Card name")).toBeVisible();
+  });
+
+  it("saves a draft and restores it on the next visit", async () => {
+    const user = userEvent.setup();
+    const first = renderNew();
+    await goToBasics(user);
+    await user.type(screen.getByLabelText("Card name"), "Kopi card");
+    first.unmount();
+
+    searchParamsRef.current = new URLSearchParams("step=basics");
+    renderNew();
+    await waitFor(() =>
+      expect(screen.getByLabelText("Card name")).toHaveValue("Kopi card"),
+    );
+  });
+
+  it("resumes the saved step when the URL has none", async () => {
+    const user = userEvent.setup();
+    const first = renderNew();
+    await goToBasics(user);
+    await user.type(screen.getByLabelText("Card name"), "Kopi card");
+    first.unmount();
+
+    renderNew();
+    await waitFor(() =>
+      expect(screen.getByLabelText("Card name")).toBeVisible(),
+    );
+    expect(replaceMock).toHaveBeenCalledWith("/setup/new?step=basics");
+  });
+
+  it("clears the draft once the card is created", async () => {
+    const user = userEvent.setup();
+    renderNew();
+    await goToBasics(user);
+    await user.type(screen.getByLabelText("Card name"), "Kopi card");
+    await user.type(
+      screen.getByLabelText(/reward/i, { selector: "#reward_text" }),
+      "Free kopi",
+    );
+    await goToRules(user);
+    expect(
+      window.localStorage.getItem("loopkit:setup-draft:v1"),
+    ).not.toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Create card" }));
+    await waitFor(() =>
+      expect(window.localStorage.getItem("loopkit:setup-draft:v1")).toBeNull(),
+    );
+  });
+
+  it("still works when storage throws", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    renderNew();
+    await goToBasics(user);
+    expect(screen.getByLabelText("Card name")).toBeVisible();
+    vi.restoreAllMocks();
+  });
+
+  it("does not keep a draft for the edit flow", async () => {
+    render(
+      <SetupForm
+        program={stampProgram}
+        isEdit
+        replacingId={null}
+        replacingType={null}
+      />,
+    );
+    expect(window.localStorage.getItem("loopkit:setup-draft:v1")).toBeNull();
   });
 });

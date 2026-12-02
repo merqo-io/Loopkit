@@ -4,6 +4,18 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.0] - 2026-12-03
+
+### Added
+
+- New-card wizard works on a phone: a compact customer preview on every step, a bottom-pinned action bar, `?step=` in the URL so refresh and Back stay in the wizard, and a saved draft that survives interruptions and clears once the card is created.
+- "Next: Rules" stays enabled and says what is missing (a card name) instead of sitting silently disabled.
+- Stepper marks the current step for screen readers.
+
+### Changed
+
+- The preview progress count uses tabular numerals instead of a monospace font.
+
 ## [0.8.2] - 2026-12-02
 
 ### Fixed

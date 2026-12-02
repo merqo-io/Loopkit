@@ -1,0 +1,140 @@
+import type { Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test, expect, type Page } from "@playwright/test";
+import { signedInCookie, startSupabaseMock } from "./mock-supabase";
+
+const SUPABASE_URL =
+  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
+const SHOT_DIR =
+  process.env.SETUP_WIZARD_SHOTS ?? join(tmpdir(), "loopkit-setup-wizard");
+const PHONE = { width: 390, height: 844 };
+const DESKTOP = { width: 1280, height: 800 };
+
+async function expectNoHorizontalScroll(page: Page) {
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+async function shot(page: Page, label: string) {
+  await page.screenshot({ path: join(SHOT_DIR, `${label}.png`) });
+}
+
+test.describe("setup wizard on a phone", () => {
+  let server: Server;
+  let listening = false;
+
+  test.beforeAll(async () => {
+    const url = new URL(SUPABASE_URL);
+    server = startSupabaseMock({
+      tables: {
+        programs: () => [],
+        cards: () => [],
+        legal_check_state: () => [
+          {
+            email: "e2e-vendor@merqo.test",
+            checked_at: new Date().toISOString(),
+            is_current: true,
+          },
+        ],
+      },
+      rpc: { check_rate_limit: () => true },
+    });
+    listening = await new Promise<boolean>((resolve) => {
+      server.once("error", () => resolve(false));
+      server.listen(Number(url.port), url.hostname, () => resolve(true));
+    });
+  });
+
+  test.afterAll(async () => {
+    if (listening)
+      await new Promise<void>((done) => server.close(() => done()));
+  });
+
+  test.beforeEach(() => {
+    // Intentional, conditional skip: a real stack already owns the port.
+    test.skip(!listening, "the Supabase stand-in could not bind its port");
+  });
+
+  test("walks every step with the preview and action bar in reach, and survives a reload", async ({
+    context,
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(120_000);
+    const { name, value } = signedInCookie(SUPABASE_URL);
+    await context.addCookies([
+      { name, value, url: baseURL ?? "http://localhost:3000" },
+    ]);
+
+    await page.setViewportSize(PHONE);
+    await page.goto("/setup/new");
+
+    // Step 1: Type.
+    await expect(page).toHaveURL(/step=type/);
+    await expect(
+      page.getByText("Customer preview").filter({ visible: true }).first(),
+    ).toBeVisible();
+    const nextBasics = page.getByRole("button", { name: "Next: Basics" });
+    await expect(nextBasics).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('[aria-current="step"]')).toHaveText("1. Type");
+    await expectNoHorizontalScroll(page);
+    await shot(page, "mobile-1-type");
+
+    // Step 2: Basics. Next is explained, not silently disabled.
+    await nextBasics.click();
+    await expect(page).toHaveURL(/step=basics/);
+    await expect(
+      page.getByText("Customer preview").filter({ visible: true }).first(),
+    ).toBeVisible();
+    const nextRules = page.getByRole("button", { name: "Next: Rules" });
+    await expect(nextRules).toBeInViewport({ ratio: 1 });
+    await nextRules.click();
+    await expect(page.getByRole("status")).toContainText(/card name/i);
+    await expect(page.locator("#name")).toBeFocused();
+    await expectNoHorizontalScroll(page);
+    await shot(page, "mobile-2-basics");
+
+    await page.locator("#name").fill("Kopi card");
+    await page.locator("#reward_text").fill("Free kopi");
+
+    // A mid-wizard reload keeps the step and the typed values.
+    await page.reload();
+    await expect(page).toHaveURL(/step=basics/);
+    await expect(page.locator("#name")).toHaveValue("Kopi card");
+    await expect(page.locator("#reward_text")).toHaveValue("Free kopi");
+
+    // Step 3: Rules.
+    await page.getByRole("button", { name: "Next: Rules" }).click();
+    await expect(page).toHaveURL(/step=rules/);
+    await expect(
+      page.getByText("Customer preview").filter({ visible: true }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Create card" }),
+    ).toBeVisible();
+    await expect(page.locator('[aria-current="step"]')).toHaveText("3. Rules");
+    await expectNoHorizontalScroll(page);
+    await shot(page, "mobile-3-rules");
+
+    // Browser Back returns to the previous step instead of leaving the wizard.
+    await page.goBack();
+    await expect(page).toHaveURL(/step=basics/);
+    await expect(page.locator("#name")).toBeVisible();
+
+    // Desktop keeps the sticky preview column.
+    await page.setViewportSize(DESKTOP);
+    await expect(
+      page.getByText("Customer preview").filter({ visible: true }).first(),
+    ).toBeVisible();
+    await shot(page, "desktop-2-basics");
+    await page.getByRole("button", { name: "Next: Rules" }).click();
+    await shot(page, "desktop-3-rules");
+    await page.goto("/setup/new?step=type");
+    await shot(page, "desktop-1-type");
+  });
+});

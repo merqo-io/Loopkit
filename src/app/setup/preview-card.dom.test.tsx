@@ -24,6 +24,22 @@ describe("PreviewCard", () => {
     expect(screen.getByText("Reward: Free kopi")).toBeInTheDocument();
   });
 
+  it("compact mode shows only the name and progress label", () => {
+    const progress: Progress = {
+      stage: "collecting",
+      label: "2/10 stamps",
+      view: { kind: "dots", filled: 2, total: 10 },
+      rewardReady: false,
+    };
+    const { container } = render(
+      <PreviewCard compact progress={progress} name="" rewardText="Free" />,
+    );
+    expect(screen.getByText("Your card")).toBeInTheDocument();
+    expect(screen.getByText("2/10 stamps")).toHaveClass("tabular-nums");
+    expect(screen.queryByText(/Reward:/)).toBeNull();
+    expect(container.querySelector("svg")).toBeNull();
+  });
+
   it("renders the plant visual for a plant view", () => {
     const progress: Progress = {
       stage: "Sprout",
