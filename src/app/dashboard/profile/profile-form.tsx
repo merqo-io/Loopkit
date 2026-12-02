@@ -288,7 +288,7 @@ export function ProfileForm({
             icon={<IdCard className="size-4" />}
             eyebrow="Just for you"
             title="Display name"
-            description="How loopkit addresses you. Customers never see this."
+            description="How LoopKit addresses you. Customers never see this."
           >
             <div className="space-y-2">
               <Label htmlFor="display-name" className={labelClass}>

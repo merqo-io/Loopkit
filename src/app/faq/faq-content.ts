@@ -5,7 +5,7 @@ export const FAQ_TITLE = "Frequently asked questions";
 
 // States readiness up front: loopkit is built but not yet tried with vendors.
 export const FAQ_INTRO =
-  "loopkit is a stamp and rewards tool for your counter. It is in build, built but not yet tried with vendors.";
+  "LoopKit is a stamp and rewards tool for your counter. It is in build, built but not yet tried with vendors.";
 
 export const FAQ_GROUPS: FaqGroup[] = [
   {
@@ -26,7 +26,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Can I choose the reward?",
-        a: "Yes. You decide the reward, what earns a stamp and how many stamps it takes. Merqo does not set or promise any reward, so you honour what you set up.",
+        a: "Yes. You decide the reward, what earns a stamp and how many stamps it takes. merqo does not set or promise any reward, so you honour what you set up.",
       },
     ],
   },
@@ -58,8 +58,8 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: "Not unless they choose to. Joining never asks for marketing consent, and the opt-in box starts unticked. A customer can stop marketing messages any time from their card page, and you can record an opt-out from their customer page.",
       },
       {
-        q: "Who runs loopkit?",
-        a: "loopkit is part of Merqo, a personal software project built and run by Clarence Lee. Merqo is not a registered company.",
+        q: "Who runs LoopKit?",
+        a: "LoopKit is part of merqo, a personal software project built and run by Clarence Lee. merqo is not a registered company.",
       },
     ],
   },

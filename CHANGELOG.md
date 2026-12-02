@@ -16,6 +16,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The preview progress count uses tabular numerals alongside the monospace font.
 
+## [Unreleased]
+
+### Fixed
+
+- Brand display casing: kit names read PascalCase (LoopKit, QKit) and merqo is lowercase in visible copy; `@merqo/ui` repinned to v0.70.0.
+
 ## [0.8.5] - 2026-12-03
 
 ### Fixed

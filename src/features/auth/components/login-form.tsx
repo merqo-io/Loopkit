@@ -43,7 +43,7 @@ function HomeWordmark({ className }: { className: string }) {
   return (
     <Link
       href="/"
-      aria-label="loopkit home"
+      aria-label="LoopKit home"
       className="inline-block transition-opacity hover:opacity-80"
     >
       <Wordmark className={className} />
@@ -250,8 +250,8 @@ export function LoginForm() {
       title={isSignin ? "Welcome back" : "Create your account"}
       subtitle={
         isSignin
-          ? "Sign in to your loopkit dashboard."
-          : "Set up a loopkit account in seconds."
+          ? "Sign in to your LoopKit dashboard."
+          : "Set up a LoopKit account in seconds."
       }
     >
       <Button
@@ -358,7 +358,7 @@ export function LoginForm() {
       </form>
 
       <p className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">
-        {isSignin ? "New to loopkit? " : "Already have an account? "}
+        {isSignin ? "New to LoopKit? " : "Already have an account? "}
         <button
           type="button"
           className="font-semibold text-primary underline-offset-4 hover:underline"

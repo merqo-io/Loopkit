@@ -29,7 +29,7 @@ export function QkitEarnSettings({
   if (programs.length === 0) {
     return (
       <ElevatedCard className="p-4 text-sm text-muted-foreground">
-        Create a stamp program and its stamp card will show on every qkit order.
+        Create a stamp program and its stamp card will show on every QKit order.
       </ElevatedCard>
     );
   }
@@ -41,14 +41,14 @@ export function QkitEarnSettings({
           id="qkit-earn-enabled"
           name="enabled"
           defaultChecked={current?.enabled ?? false}
-          aria-label="Show stamp card on qkit orders"
+          aria-label="Show stamp card on QKit orders"
         />
         <Label htmlFor="qkit-earn-enabled" className="text-sm">
-          Show stamp card on qkit orders
+          Show stamp card on QKit orders
         </Label>
       </div>
       <p className="text-sm text-muted-foreground">
-        A stamp card shows on every qkit order, and customers enter their phone
+        A stamp card shows on every QKit order, and customers enter their phone
         number to collect the stamp. Turn this off to hide it.
       </p>
       <Select name="program_id" defaultValue={current?.programId || undefined}>

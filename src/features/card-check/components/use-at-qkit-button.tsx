@@ -48,7 +48,7 @@ export function UseAtQkitButton({
     return (
       <div className="flex w-full flex-col items-center gap-1.5">
         <p className="text-xs text-muted-foreground">
-          Enter this code at qkit checkout. It works once.
+          Enter this code at QKit checkout. It works once.
         </p>
         <code className="rounded-lg border bg-paper px-3 py-1.5 font-mono text-sm font-semibold">
           {code}
@@ -84,8 +84,8 @@ export function UseAtQkitButton({
 
   return (
     <ConfirmDialog
-      title="Use at qkit checkout?"
-      description="This uses up the reward and gives you a one-time code to enter when you order on qkit."
+      title="Use at QKit checkout?"
+      description="This uses up the reward and gives you a one-time code to enter when you order on QKit."
       confirmLabel="Get code"
       pendingLabel="Getting code…"
       onConfirm={confirm}
@@ -96,7 +96,7 @@ export function UseAtQkitButton({
           size="sm"
           className="rounded-xl"
         >
-          Use at qkit checkout
+          Use at QKit checkout
         </Button>
       }
     />

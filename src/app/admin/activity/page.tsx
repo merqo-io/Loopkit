@@ -17,7 +17,7 @@ function isRecord(value: Json | null): value is Record<string, Json> {
 function actorLabel(row: AdminAuditRow): string {
   if (row.actor_email) return row.actor_email;
   if (isRecord(row.detail) && row.detail.actor === "merqo_system") {
-    return "Merqo (system)";
+    return "merqo (system)";
   }
   return row.admin_id;
 }

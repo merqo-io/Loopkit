@@ -17,7 +17,7 @@ describe("Hero", () => {
   it("describes the product as stamp cards for hawkers and small shops", () => {
     render(<Hero />);
     expect(
-      screen.getByText("loopkit · stamp cards for hawkers and small shops"),
+      screen.getByText("LoopKit · stamp cards for hawkers and small shops"),
     ).toBeInTheDocument();
   });
 
