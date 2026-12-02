@@ -12,14 +12,14 @@ import { PLAN_HREF, ProMark } from "@/app/setup/pro-teaser";
 import type { SetupFormState } from "@/app/setup/use-setup-form-state";
 
 export const typeLabels = {
-  stamp: "Stamp Card",
-  flame: "Flame Club",
+  stamp: "Stamp card",
+  flame: "Progress card · flame",
   points: "Points card",
-  lucky: "Lucky Tap",
-  plant: "Sprout",
-  cup: "Fill the Cup",
-  wheel: "Spin the Wheel",
-  scratch: "Scratch Card",
+  lucky: "Lucky draw card · tap",
+  plant: "Progress card · plant",
+  cup: "Progress card · cup",
+  wheel: "Lucky draw card · spin the wheel",
+  scratch: "Lucky draw card · scratch",
 } as const;
 
 type PickerController = Pick<
@@ -42,36 +42,34 @@ const tileClass = (active: boolean) =>
 // path first, and can read what Pro adds without being able to pick it.
 function ProFamiliesTeaser({ locked }: { locked: FamilyKey[] }) {
   return (
-    <details className="group rounded-xl border bg-muted/30">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-        <ProMark />
-        Unlock more card types with Pro
-      </summary>
-      <div className="space-y-3 border-t p-3">
-        <div className="space-y-2">
+    <div className="space-y-2">
+      <details className="group rounded-xl border bg-muted/30">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+          <ProMark />
+          Unlock more card types with Pro
+        </summary>
+        <ul className="space-y-2 border-t p-3">
           {locked.map((key) => {
             const family = familyOf(key);
             return (
-              <div
+              <li
                 key={key}
-                role="group"
-                aria-disabled="true"
                 className="flex flex-col gap-0.5 text-muted-foreground"
               >
                 <span className="text-sm font-semibold">{family.label}</span>
                 <span className="text-xs">{family.description}</span>
-              </div>
+              </li>
             );
           })}
-        </div>
-        <Link
-          href={PLAN_HREF}
-          className="text-xs font-medium text-primary underline"
-        >
-          Unlock with Pro
-        </Link>
-      </div>
-    </details>
+        </ul>
+      </details>
+      <Link
+        href={PLAN_HREF}
+        className="inline-block text-xs font-medium text-primary underline"
+      >
+        See Pro
+      </Link>
+    </div>
   );
 }
 

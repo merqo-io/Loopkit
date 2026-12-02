@@ -21,12 +21,12 @@ export type Family = {
 export const FAMILIES: Family[] = [
   {
     key: "stamp",
-    label: "Stamp Card",
+    label: "Stamp card",
     description: "Customers collect stamps for a free item",
     styles: [
       {
         key: "dots",
-        label: "Stamp Card",
+        label: "Stamp card",
         description: "Customers collect stamps for a free item",
       },
     ],
@@ -38,17 +38,17 @@ export const FAMILIES: Family[] = [
     styles: [
       {
         key: "flame",
-        label: "Flame Club",
+        label: "Progress card · flame",
         description: "Build a flame with every visit",
       },
       {
         key: "plant",
-        label: "Sprout",
+        label: "Progress card · plant",
         description: "Grow a plant with every visit",
       },
       {
         key: "cup",
-        label: "Fill the Cup",
+        label: "Progress card · cup",
         description: "Fill a cup with every visit",
       },
     ],
@@ -72,17 +72,17 @@ export const FAMILIES: Family[] = [
     styles: [
       {
         key: "wheel",
-        label: "Spin the Wheel",
+        label: "Lucky draw card · spin the wheel",
         description: "Spin for a prize on every visit",
       },
       {
         key: "scratch",
-        label: "Scratch Card",
+        label: "Lucky draw card · scratch",
         description: "Scratch for a prize on every visit",
       },
       {
         key: "lucky",
-        label: "Lucky Tap",
+        label: "Lucky draw card · tap",
         description: "A chance to win on every visit",
       },
     ],

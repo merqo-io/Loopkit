@@ -379,7 +379,10 @@ export function useSetupFormState(props: SetupFormProps) {
   // Create, change-type and prep flows must never hold a type, stamp style or
   // colour the plan does not include (initial program, restored draft). Adjusted
   // during render so the disallowed value is never painted or submitted; edit
-  // keeps whatever the card already has.
+  // keeps whatever the card already has. Falling back goes through pickStyle,
+  // which deliberately resets every restored numeric rule (goal, win chance,
+  // points) to the fallback type's defaults: values tuned for a locked type
+  // would be meaningless on the free card.
   const fix = entitlementFix({
     isEdit,
     family: currentFamilyAndStyle.family,

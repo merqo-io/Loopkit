@@ -78,11 +78,19 @@ export function SetupStampOptions({
           onValueChange={(v) =>
             v && setStampMarkMode(v as "dot" | "preset" | "photo")
           }
-          className="justify-start"
+          className="w-full flex-wrap justify-start"
         >
-          <ToggleGroupItem value="dot">Plain dot</ToggleGroupItem>
-          <ToggleGroupItem value="preset">Preset icon</ToggleGroupItem>
-          <ToggleGroupItem value="photo" disabled={!vendorAvatarUrl}>
+          <ToggleGroupItem value="dot" className="flex-1">
+            Plain dot
+          </ToggleGroupItem>
+          <ToggleGroupItem value="preset" className="flex-1">
+            Preset icon
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="photo"
+            className="flex-1"
+            disabled={!vendorAvatarUrl}
+          >
             My photo
           </ToggleGroupItem>
         </ToggleGroup>

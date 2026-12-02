@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  render,
+  renderHook,
+  within,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 
@@ -29,6 +36,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { SetupForm } from "@/app/setup/setup-form";
+import { useSetupFormState } from "@/app/setup/use-setup-form-state";
 import type { Program } from "@/lib/program";
 import { cancelClearDraftOnArrival } from "@/app/setup/setup-draft";
 
@@ -244,7 +252,7 @@ describe("SetupForm live preview", () => {
     // plain Stamp Card confirms pickStyle()'s reset without needing to
     // fill in Points card's own Basics/Rules fields at all.
     await user.click(screen.getByRole("button", { name: "Points card" }));
-    await user.click(screen.getByRole("button", { name: "Stamp Card" }));
+    await user.click(screen.getByRole("button", { name: "Stamp card" }));
     await user.click(screen.getByRole("button", { name: "Next: Basics" }));
     await user.type(screen.getByLabelText("Reward"), "Free kopi");
     await user.click(screen.getByRole("button", { name: "Next: Rules" }));
@@ -324,7 +332,7 @@ describe("SetupForm type picker", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: "Stamp Card" }),
+      screen.getByRole("button", { name: "Stamp card" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Progress card" }),
@@ -336,10 +344,12 @@ describe("SetupForm type picker", () => {
       screen.getByRole("button", { name: "Lucky draw card" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Flame Club" }),
+      screen.queryByRole("button", { name: "Progress card · flame" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Spin the Wheel" }),
+      screen.queryByRole("button", {
+        name: "Lucky draw card · spin the wheel",
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -356,11 +366,13 @@ describe("SetupForm type picker", () => {
     await user.click(screen.getByRole("button", { name: "Progress card" }));
 
     expect(
-      screen.getByRole("button", { name: "Flame Club" }),
+      screen.getByRole("button", { name: "Progress card · flame" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sprout" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Fill the Cup" }),
+      screen.getByRole("button", { name: "Progress card · plant" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Progress card · cup" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "← Back" })).toBeInTheDocument();
     expect(
@@ -382,7 +394,7 @@ describe("SetupForm type picker", () => {
     await user.click(screen.getByRole("button", { name: "← Back" }));
 
     expect(
-      screen.getByRole("button", { name: "Stamp Card" }),
+      screen.getByRole("button", { name: "Stamp card" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Progress card" }),
@@ -420,13 +432,13 @@ describe("SetupForm type picker", () => {
     await user.click(screen.getByRole("button", { name: "Lucky draw card" }));
 
     expect(
-      screen.getByRole("button", { name: "Spin the Wheel" }),
+      screen.getByRole("button", { name: "Lucky draw card · spin the wheel" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Scratch Card" }),
+      screen.getByRole("button", { name: "Lucky draw card · scratch" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Lucky Tap" }),
+      screen.getByRole("button", { name: "Lucky draw card · tap" }),
     ).toBeInTheDocument();
   });
 
@@ -444,7 +456,9 @@ describe("SetupForm type picker", () => {
     await user.type(screen.getByLabelText("Reward"), "Free item");
 
     await user.click(screen.getByRole("button", { name: "Progress card" }));
-    await user.click(screen.getByRole("button", { name: "Flame Club" }));
+    await user.click(
+      screen.getByRole("button", { name: "Progress card · flame" }),
+    );
 
     expect(screen.getByLabelText("Card name")).toHaveValue("My card");
     expect(screen.getByLabelText("Reward")).toHaveValue("Free item");
@@ -461,7 +475,9 @@ describe("SetupForm type picker", () => {
       />,
     );
     await user.click(screen.getByRole("button", { name: "Progress card" }));
-    await user.click(screen.getByRole("button", { name: "Flame Club" }));
+    await user.click(
+      screen.getByRole("button", { name: "Progress card · flame" }),
+    );
     await goToBasics(user);
     expect(screen.getByText("Visits for full blaze")).toBeInTheDocument();
 
@@ -578,7 +594,9 @@ describe("SetupForm type picker", () => {
       />,
     );
     await user.click(screen.getByRole("button", { name: "Progress card" }));
-    await user.click(screen.getByRole("button", { name: "Fill the Cup" }));
+    await user.click(
+      screen.getByRole("button", { name: "Progress card · cup" }),
+    );
     await goToBasics(user);
     expect(screen.getByText("Visits to fill")).toBeInTheDocument();
 
@@ -604,7 +622,9 @@ describe("SetupForm type picker", () => {
       />,
     );
     await user.click(screen.getByRole("button", { name: "Progress card" }));
-    await user.click(screen.getByRole("button", { name: "Sprout" }));
+    await user.click(
+      screen.getByRole("button", { name: "Progress card · plant" }),
+    );
     await goToBasics(user);
     expect(screen.getByText("Visits to bloom")).toBeInTheDocument();
 
@@ -630,7 +650,9 @@ describe("SetupForm type picker", () => {
       />,
     );
     await user.click(screen.getByRole("button", { name: "Lucky draw card" }));
-    await user.click(screen.getByRole("button", { name: "Spin the Wheel" }));
+    await user.click(
+      screen.getByRole("button", { name: "Lucky draw card · spin the wheel" }),
+    );
     await goToBasics(user);
 
     expect(screen.getByText("Wheel segments")).toBeInTheDocument();
@@ -668,7 +690,9 @@ describe("SetupForm type picker", () => {
       />,
     );
     await user.click(screen.getByRole("button", { name: "Lucky draw card" }));
-    await user.click(screen.getByRole("button", { name: "Scratch Card" }));
+    await user.click(
+      screen.getByRole("button", { name: "Lucky draw card · scratch" }),
+    );
     await goToBasics(user);
     await user.type(screen.getByLabelText("Card name"), "Lucky scratch");
     await user.type(screen.getByLabelText("Reward"), "Free kopi");
@@ -736,9 +760,9 @@ describe("SetupForm type picker", () => {
         replacingType={null}
       />,
     );
-    expect(screen.getByText("Stamp Card")).toBeInTheDocument();
+    expect(screen.getByText("Stamp card")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Lucky Tap" }),
+      screen.queryByRole("button", { name: "Lucky draw card · tap" }),
     ).not.toBeInTheDocument();
     expect(screen.getAllByText("0/10 stamps")[0]).toBeInTheDocument();
   });
@@ -893,7 +917,9 @@ describe("SetupForm reward expiry field", () => {
       />,
     );
     await user.click(screen.getByRole("button", { name: "Lucky draw card" }));
-    await user.click(screen.getByRole("button", { name: "Lucky Tap" }));
+    await user.click(
+      screen.getByRole("button", { name: "Lucky draw card · tap" }),
+    );
     expect(
       screen.queryByLabelText(/reward expires after/i),
     ).not.toBeInTheDocument();
@@ -1068,22 +1094,28 @@ describe("SetupForm Pro teaser", () => {
       />,
     );
     const selected = screen.getByTestId("selected-card-type");
-    expect(selected).toHaveTextContent("Stamp Card");
+    expect(selected).toHaveTextContent("Stamp card");
     expect(
       screen.queryByRole("button", { name: "Progress card" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Stamp Card" }),
+      screen.queryByRole("button", { name: "Stamp card" }),
     ).not.toBeInTheDocument();
 
+    expect(screen.getByRole("link", { name: "See Pro" })).toHaveAttribute(
+      "href",
+      "/dashboard/plan",
+    );
     await user.click(screen.getByText("Unlock more card types with Pro"));
-    const locked = screen.getByText("Progress card").closest("[aria-disabled]");
-    expect(locked).toHaveAttribute("aria-disabled", "true");
+    expect(
+      within(
+        screen
+          .getByText("Unlock more card types with Pro")
+          .closest("details") as HTMLElement,
+      ).getAllByRole("listitem"),
+    ).toHaveLength(3);
     expect(screen.getByText("Points card")).toBeInTheDocument();
     expect(screen.getByText("Lucky draw card")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Unlock with Pro" }),
-    ).toHaveAttribute("href", "/dashboard/plan");
 
     await user.click(screen.getByText("Progress card"));
     expect(screen.getByTestId("selected-card-type")).toBeInTheDocument();
@@ -1174,6 +1206,26 @@ describe("SetupForm Pro teaser", () => {
     expect(hiddenValue(container, "stamp_style")).toBe("dots");
     expect(hiddenValue(container, "stamp_color")).toBe("");
     expect(screen.getByLabelText("Card name")).toHaveValue("Drafted name");
+  });
+
+  it("settles the entitlement fallback without looping", () => {
+    let renders = 0;
+    const { result, rerender } = renderHook(() => {
+      renders += 1;
+      return useSetupFormState({
+        program: { ...stampProgram, type: "wheel" },
+        isEdit: false,
+        replacingId: "p1",
+        replacingType: "wheel",
+      });
+    });
+    expect(result.current.type).toBe("stamp");
+    expect(result.current.variant).toBe("dots");
+    // A fix that kept re-triggering would keep rendering; once settled, an
+    // unrelated rerender costs exactly one more render.
+    const settled = renders;
+    rerender();
+    expect(renders).toBe(settled + 1);
   });
 
   it("falls back for a change-type form opened on a locked type", () => {

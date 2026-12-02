@@ -156,7 +156,11 @@ export function SetupForm({
             icon={<Tag className="size-4" />}
             eyebrow="Every card needs this"
             title="Choose a card type"
-            description="Pick a family, then a style."
+            description={
+              isEdit
+                ? "Pick a family, then a style."
+                : "Pick a card type. You can fine-tune the look later."
+            }
           >
             <SetupTypePicker
               controller={controller}

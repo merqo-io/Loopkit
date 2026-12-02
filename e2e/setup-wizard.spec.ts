@@ -95,15 +95,16 @@ test.describe("setup wizard on a phone", () => {
     // A free vendor sees the stamp card as chosen and Pro as one collapsed,
     // read-only row.
     await expect(page.getByTestId("selected-card-type")).toContainText(
-      "Stamp Card",
+      "Stamp card",
+    );
+    await expect(page.getByRole("link", { name: "See Pro" })).toHaveAttribute(
+      "href",
+      "/dashboard/plan",
     );
     const teaser = page.getByText("Unlock more card types with Pro");
     await expect(page.getByText("Lucky draw card")).toBeHidden();
     await teaser.click();
     await expect(page.getByText("Lucky draw card")).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Unlock with Pro" }),
-    ).toHaveAttribute("href", "/dashboard/plan");
     await expectNoHorizontalScroll(page);
     await shot(page, "mobile-1-type-open");
     await teaser.click();
@@ -166,6 +167,14 @@ test.describe("setup wizard on a phone", () => {
     await expect(page.locator("#expiry_days")).toBeVisible();
     await expect(page.getByText("Stamp mark")).toBeVisible();
     await expect(page.getByText("More stamp looks with Pro")).toBeVisible();
+    // The mark control must stay inside its card at phone width.
+    const group = page.getByRole("radio", { name: "My photo" });
+    const card = page.locator("details", { hasText: "Stamp mark" }).last();
+    const [gb, cb] = await Promise.all([
+      group.boundingBox(),
+      card.boundingBox(),
+    ]);
+    expect(gb && cb ? gb.x + gb.width <= cb.x + cb.width : false).toBe(true);
     await shot(page, "mobile-3-rules-open");
     await page.locator("#reward_expiry_days").focus();
     await page.evaluate(() =>
