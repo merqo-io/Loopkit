@@ -473,9 +473,9 @@ PDPA marketing consent (migration `0061`) is an append-only
 `loopkit.marketing_consents` log per vendor and customer phone. The latest
 row decides the current state, and no row means not opted in. Customers opt
 in with an unticked checkbox on `/c` or `/earn`; the wording names the shop
-and the channels and is stored with its version. They withdraw from their
-own `/c` card view, and a vendor can record an in-person withdrawal (never an
-opt-in) on the customer detail page. Counter and referral host phones capture
+and the channels and is stored with its version. They withdraw (and re-opt in) from their
+own `/c` card view with a confirmed "Stop marketing messages" button, and a vendor can record an in-person withdrawal (never an
+opt-in) on the customer detail page, which shows Opted in, Withdrawn or Never asked. Counter and referral host phones capture
 no consent. No marketing send exists yet. Any future SMS, voice or fax send
 must also add a DNC Registry check, as set out in
 `docs/superpowers/specs/2026-10-21-pdpa-marketing-consent-design.md`.

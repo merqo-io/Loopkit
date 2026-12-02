@@ -16,6 +16,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The preview progress count uses tabular numerals alongside the monospace font.
 
+## [0.8.3] - 2026-12-03
+
+### Changed
+
+- A customer stops marketing messages from their card page with a "Stop marketing messages" button and a confirmation, and can turn offers back on there. Each choice is a new row in the consent log.
+- The customer view shows marketing consent as Opted in, Withdrawn or Never asked, with the date.
+- The FAQ says how customers and shops stop marketing messages.
+
 ## [0.8.2] - 2026-12-02
 
 ### Fixed
