@@ -292,7 +292,7 @@ pnpm format         # prettier --write
 ```
 src/app/dashboard/     — vendor console (programs, cards, stats; routes have loading skeletons)
 src/app/c/              — customer-facing card view (QR entry point)
-src/app/setup/          — vendor onboarding (one loading skeleton covers the segment): /setup programs list, /setup/new, /setup/[programId]/{edit,migrate,prep,schedule}
+src/app/setup/          — vendor onboarding (one loading skeleton covers the segment): /setup programs list, /setup/new, /setup/[programId]/{edit,migrate,prep,schedule} At the plan's program limit, /setup shows a "More programs with Pro" teaser linking to /dashboard/plan instead of "+ New program", and /setup/new shows a plain wall with a "Back to your cards" button.
 src/app/admin/          — Merqo-team admin console (shares the dashboard layout, page header, stat tiles and empty states; routes have loading skeletons)
 src/app/login/          — auth pages
 src/lib/engine/         — stamp/points/lucky-reward core logic

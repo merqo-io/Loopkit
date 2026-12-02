@@ -129,6 +129,36 @@ describe("/setup (programs list)", () => {
     );
   });
 
+  it("hides + New program and shows the Pro teaser for a free vendor at their limit", async () => {
+    listProgramsMock.mockResolvedValue([program({})]);
+    isProMock.mockResolvedValue(false);
+
+    render(await SetupPage({ searchParams: Promise.resolve({}) }));
+
+    expect(
+      screen.queryByRole("link", { name: /\+ new program/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("More programs with Pro")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See Pro" })).toHaveAttribute(
+      "href",
+      "/dashboard/plan",
+    );
+  });
+
+  it("keeps + New program and omits the teaser for a free vendor under the limit", async () => {
+    listProgramsMock.mockResolvedValue([program({ active: false })]);
+    isProMock.mockResolvedValue(false);
+
+    render(await SetupPage({ searchParams: Promise.resolve({}) }));
+
+    expect(
+      screen.getByRole("link", { name: /\+ new program/i }),
+    ).toHaveAttribute("href", "/setup/new");
+    expect(
+      screen.queryByText("More programs with Pro"),
+    ).not.toBeInTheDocument();
+  });
+
   it("links Prep replacement for a free vendor and Schedule retirement for a Pro vendor with two active programs", async () => {
     listProgramsMock.mockResolvedValue([program({})]);
     isProMock.mockResolvedValue(false);
@@ -210,10 +240,14 @@ describe("/setup/new", () => {
     expect(
       screen.getByRole("link", { name: /manage your programs/i }),
     ).toHaveAttribute("href", "/setup");
+    expect(screen.getByText(/comes with pro/i)).toBeInTheDocument();
     expect(
-      screen.getByText("More programs are not available yet."),
-    ).toBeInTheDocument();
-    expect(document.querySelector('a[href="/dashboard/plan"]')).toBeNull();
+      screen.getByRole("link", { name: "Back to your cards" }),
+    ).toHaveAttribute("href", "/setup");
+    expect(screen.getByRole("link", { name: "See Pro" })).toHaveAttribute(
+      "href",
+      "/dashboard/plan",
+    );
   });
 
   it("shows only the create form (no Manage link) for a first-run vendor", async () => {

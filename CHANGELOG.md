@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Brand display casing: kit names read PascalCase (LoopKit, QKit) and merqo is lowercase in visible copy; `@merqo/ui` repinned to v0.70.0.
 
+## [0.8.5] - 2026-12-03
+
+### Fixed
+
+- Setup no longer offers "+ New program" to vendors at their plan's program limit. A quiet "More programs with Pro" note replaces it, and the direct /setup/new wall now uses plain copy with a "Back to your cards" button.
+
 ## [0.8.4] - 2026-12-03
 
 ### Fixed
