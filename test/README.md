@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Vitest test suite root for loopkit — Server Actions, route handlers, `src/lib`
+Vitest test suite root for LoopKit — Server Actions, route handlers, `src/lib`
 domain logic, components, migration drift guards, and the merqo contract
 check.
 
@@ -29,4 +29,4 @@ snapshot requires synchronization when the consumer changes. `setup.ts` is loade
 
 ## Parent
 
-[loopkit](../README.md)
+[LoopKit](../README.md)

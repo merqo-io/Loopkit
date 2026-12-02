@@ -2,7 +2,7 @@
 
 ## Purpose
 
-GET endpoint reporting platform-wide loopkit metrics to Merqo.
+GET endpoint reporting platform-wide LoopKit metrics to merqo.
 
 ## Contents
 

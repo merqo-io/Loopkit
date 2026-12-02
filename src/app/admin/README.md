@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Merqo-team internal admin console — the gated layout, shared nav, and shared
+merqo-team internal admin console — the gated layout, shared nav, and shared
 figure/badge helpers used by the overview, programs, and vendors screens.
 
 Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`; `src/components/ui/` holds no local primitives.
@@ -11,7 +11,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 
 - `admin-page-header.tsx` — `AdminPageHeader`: the admin pages' title row, a thin wrapper over the `@merqo/ui` `PageHeader` (eyebrow "Internal").
 - `actions.ts`: Server Actions (all admin-only via `requireAdmin()`): `setProgramActive`, `removeCard`, each writing via the service-role client and appending an `admin_audit` row via `recordAudit` (`@/lib/admin-audit`, shared with `vendor-provision/route.ts`).
-- `activity/` — `AdminActivityPage`: read-only viewer over `admin_audit` (`listAdminAudit`, `@/lib/admin-data`), rendered via `@merqo/ui`'s `AuditLogTable` with a `formatAction` map for the real action strings `actions.ts`/`vendor-provision/route.ts` write, and the `detail.actor === "merqo_system"` sentinel surfaced as "Merqo (system)" instead of a raw vendor id.
+- `activity/` — `AdminActivityPage`: read-only viewer over `admin_audit` (`listAdminAudit`, `@/lib/admin-data`), rendered via `@merqo/ui`'s `AuditLogTable` with a `formatAction` map for the real action strings `actions.ts`/`vendor-provision/route.ts` write, and the `detail.actor === "merqo_system"` sentinel surfaced as "merqo (system)" instead of a raw vendor id.
 - `admin-frame.tsx` — `AdminFrame` client wrapper: feeds `usePathname()` and `next/link` to `@merqo/ui`'s `AdminShell` with the Overview/Programs/Vendors/Activity tabs.
 - `health-badge.tsx` — `ProgramHealthBadge`: `ProgramHealth` rendered through `@merqo/ui`'s `StatusBadge`, shared by the programs list and the program detail header.
 - `layout.tsx` — `AdminLayout`: gates every `/admin` route with `requireAdmin()`, passes the wordmark and sign-out server action to `AdminFrame`, which renders the header and tabs.
@@ -40,7 +40,7 @@ Server Actions here return `ActionResult` from `@merqo/ui/kit-api`. `Badge` come
 
 [app](../README.md)
 
-Admin writes patch only the intended owned profile fields and preserve unrelated shared Merqo profile data. Authorization checks precede service-role mutations.
+Admin writes patch only the intended owned profile fields and preserve unrelated shared merqo profile data. Authorization checks precede service-role mutations.
 
 Every page and action is gated by `requireAdmin()`, which needs `aal2`; a password-only session is redirected to `/mfa`. Service-client imports carry an eslint-disable reason.
 

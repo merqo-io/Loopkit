@@ -3,7 +3,7 @@
 ## Purpose
 
 Vitest tests for the `src/app/api/merqo/` route handlers — the HTTP surface
-merqo calls into loopkit over.
+merqo calls into LoopKit over.
 
 ## Contents
 
@@ -20,4 +20,4 @@ merqo calls into loopkit over.
 
 Boundary regressions assert unauthorized and invalid requests cannot create a service client or query privileged tables. Later-page failures are surfaced, not silently converted to partial reports.
 
-The `qkit-earn-config` route test is gone with the route; qkit now reads `loopkit.qkit_earn_offer` over RPC (migration `0062`).
+The `qkit-earn-config` route test is gone with the route; QKit now reads `loopkit.qkit_earn_offer` over RPC (migration `0062`).

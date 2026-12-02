@@ -13,7 +13,7 @@ into richer, generic `{active, plan, status, metrics, lastActivityAt}`. The plan
   a vendor via `listAllUsers()`, 404s if no such user exists, otherwise
   rolls up their programs/cards/stamp events via
   `src/lib/merqo-vendor-activity.ts`'s `computeVendorActivity` and returns
-  the shared contract (`status` is always `null` — loopkit has no
+  the shared contract (`status` is always `null` — LoopKit has no
   per-vendor health concept yet, only program-level).
 
 ## Parent

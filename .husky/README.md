@@ -56,4 +56,4 @@ gate) — one pattern list feeding all three enforcement surfaces.
 
 ## Parent
 
-[loopkit](../README.md)
+[LoopKit](../README.md)

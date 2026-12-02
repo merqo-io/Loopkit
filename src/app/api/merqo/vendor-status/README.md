@@ -2,8 +2,8 @@
 
 ## Purpose
 
-GET endpoint resolving a vendor's status by email for Merqo — used to look
-up whether an email belongs to an active/Pro loopkit vendor.
+GET endpoint resolving a vendor's status by email for merqo — used to look
+up whether an email belongs to an active/Pro LoopKit vendor.
 
 ## Contents
 

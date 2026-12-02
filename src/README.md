@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Application source root for loopkit — the Next.js App Router tree, domain
+Application source root for LoopKit — the Next.js App Router tree, domain
 logic/Supabase clients, shared UI components, shared hooks, and the request
 middleware.
 
@@ -28,6 +28,6 @@ unauthenticated `/dashboard` and `/setup` requests to `/login`, before any
 
 ## Parent
 
-[loopkit](../README.md)
+[LoopKit](../README.md)
 
 `proxy.ts` sets the nonce CSP and, off production, `X-Robots-Tag: noindex`; see `lib/security-headers.ts`.
