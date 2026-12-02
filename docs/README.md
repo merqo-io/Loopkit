@@ -17,3 +17,5 @@ spec/plan development history.
 ## Parent
 
 [loopkit](../README.md)
+
+Deploy notes refer to the default program new vendors receive as "Stamp card".

@@ -82,9 +82,8 @@ describe("PlanPage", () => {
     expect(card).toHaveTextContent("qkit");
     expect(card).not.toHaveTextContent("All-Access");
     expect(screen.queryByText(/event pass/i)).not.toBeInTheDocument();
-    expect(
-      screen.getByText(/change plan from your merqo account/i),
-    ).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: /merqo account/i });
+    expect(link).toHaveAttribute("href", expect.stringMatching(/\/dashboard$/));
   });
 
   it("sends the kit bearer to the plan catalog when the secret is set", async () => {
