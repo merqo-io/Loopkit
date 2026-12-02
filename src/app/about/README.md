@@ -2,8 +2,8 @@
 
 ## Purpose
 
-The public "Why Merqo" page. Content is `@merqo/ui`'s shared `AboutMerqo`
-component (the qkit origin story), not local copy — one source reused by
+The public "Why merqo" page. Content is `@merqo/ui`'s shared `AboutMerqo`
+component (the QKit origin story), not local copy — one source reused by
 merqo and every kit's own `/about` page.
 
 Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`; only `badge`, `alert-dialog`, `avatar`, `dropdown-menu`, `popover`, `table`, `toggle` and `toggle-group` remain in `src/components/ui/`.
@@ -13,11 +13,11 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 - `page.tsx` — `AboutPage`, an async Server Component. Reflects the
   session (same pattern as `page.tsx` at the app root) so `Nav`'s CTA
   reads "Dashboard" and shows the account menu (with Sign out) for a signed-in vendor, and the sign-in links
-  otherwise. Wraps `AboutMerqo kitName="loopkit"` in loopkit's own
-  `Nav`/`Footer`, with a "Back to loopkit" button as `AboutMerqo`'s
+  otherwise. Wraps `AboutMerqo kitName="loopkit"` in LoopKit's own
+  `Nav`/`Footer`, with a "Back to LoopKit" button as `AboutMerqo`'s
   `children`.
 - `page.dom.test.tsx` — covers the story rendering, the "Back to
-  loopkit" CTA's href, and the signed-in-vendor Dashboard CTA.
+  LoopKit" CTA's href, and the signed-in-vendor Dashboard CTA.
 
 ## Connectivity
 

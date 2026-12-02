@@ -48,4 +48,4 @@ This folder now imports its shared page and dialog components from `@merqo/ui` (
 
 - `loading.tsx` uses `ListSkeleton` from `@merqo/ui`.
 
-The qkit stamp setting is free for every vendor and defaults to the oldest active stamp program; the page no longer reads the plan.
+The QKit stamp setting is free for every vendor and defaults to the oldest active stamp program; the page no longer reads the plan.

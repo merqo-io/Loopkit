@@ -55,7 +55,7 @@ output instead of a hand-copied string, so it can't drift from what the
 engine actually computes — see
 `../docs/superpowers/specs/2026-08-25-tour-example-badge-drift-fix-design.md`
 in the workspace root. Migrated onto
-the shared `@merqo/ui` component package (pinned at v0.68.0, commit `5a08fd87`, in `package.json`; email links land on `/auth/confirm`, see `src/app/auth/README.md`): the
+the shared `@merqo/ui` component package (pinned at v0.70.0, commit `670fdb63`, in `package.json`; email links land on `/auth/confirm`, see `src/app/auth/README.md`): the
 dashboard nav/account dropdown, `useAsyncAction`, `InfoTooltip`,
 `ImageUploader`, `DashboardTour`, the landing page's
 sticky header (`LandingNav`, via `src/components/landing/nav.tsx`), and
@@ -485,7 +485,7 @@ must also add a DNC Registry check, as set out in
 - Deploy runbook: `docs/DEPLOY.md`, including Staging (`loopkit-staging.merqo.io`,
   previews on the shared staging Supabase project, `scripts/staging-migrate.sh`)
 - Staging sync pushes with the merqo-staging-sync GitHub App token, because a ruleset limits `staging` pushes to that app
-- Source: `github.com/merqo-io/loopkit`; `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the commit tagged `v0.67.0` (`8d2da3ab`); `pnpm-workspace.yaml` allows its build for that commit only
+- Source: `github.com/merqo-io/loopkit`; `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the commit tagged `v0.70.0` (`670fdb63`); `pnpm-workspace.yaml` allows its build for that commit only
 - Plans/specs: `docs/superpowers/`
 - Nonce coverage: `src/app/nonce-routes.test.ts` pins that `/auth/callback`, `/auth/confirm` and `/auth/confirm/verify` get a CSP nonce
 - Release history: `CHANGELOG.md` (latest release 0.4.2)

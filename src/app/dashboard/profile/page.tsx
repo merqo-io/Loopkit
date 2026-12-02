@@ -79,7 +79,7 @@ export default async function ProfilePage() {
         className="mb-0"
       >
         Your stall name, social links, profile icon, how we address you, your
-        sign-in password, and the tools loopkit connects to. Each section saves
+        sign-in password, and the tools LoopKit connects to. Each section saves
         on its own.
       </PageHeader>
       <ProfileForm
@@ -93,7 +93,7 @@ export default async function ProfilePage() {
       <section id="integrations" className="space-y-8">
         <div>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            qkit integration
+            QKit integration
           </h2>
           <QkitEarnSettings
             programs={qkitPrograms.map((prog) => ({
@@ -105,7 +105,7 @@ export default async function ProfilePage() {
         </div>
         <div>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            qkit reward code
+            QKit reward code
           </h2>
           <QkitRewardCodeSettings
             current={

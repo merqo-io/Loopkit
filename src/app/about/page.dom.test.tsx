@@ -24,17 +24,17 @@ vi.mock("@/lib/supabase/server", () => ({
 import AboutPage from "./page";
 
 describe("AboutPage", () => {
-  it("renders the founder note and a link back to loopkit", async () => {
+  it("renders the founder note and a link back to LoopKit", async () => {
     getUser.mockResolvedValue({ data: { user: null } });
 
     render(await AboutPage());
 
-    expect(screen.getByText("Why Merqo")).toBeInTheDocument();
+    expect(screen.getByText("Why merqo")).toBeInTheDocument();
     expect(
       screen.getByText(/wedding, in the queue for a coffee cart/),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Back to loopkit" }),
+      screen.getByRole("link", { name: "Back to LoopKit" }),
     ).toHaveAttribute("href", "/");
   });
 
