@@ -146,6 +146,7 @@ export type CoreTables = {
       status: string;
       updated_at: string;
       voucher_token: string | null;
+      qkit_code_issued_at: string | null;
     };
     Insert: {
       id?: string;
@@ -158,6 +159,7 @@ export type CoreTables = {
       status?: string;
       updated_at?: string;
       voucher_token?: string | null;
+      qkit_code_issued_at?: string | null;
     };
     Update: {
       id?: string;
@@ -170,6 +172,7 @@ export type CoreTables = {
       status?: string;
       updated_at?: string;
       voucher_token?: string | null;
+      qkit_code_issued_at?: string | null;
     };
     Relationships: [];
   };

@@ -24,6 +24,7 @@ export type CardStatus = {
     id: string;
     rewardText: string;
     expiresAt: string | null;
+    codeIssued: boolean;
     qr: string;
   }[];
 };
