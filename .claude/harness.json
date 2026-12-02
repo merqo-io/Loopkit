@@ -8,7 +8,7 @@
   "richReadme": true,
   "seeded_files": {
     "AGENTS.md": {
-      "origin_hash": "eb921107a858d512b9778f925bbd3a47c71a04bb569d807f10b38417037f955c",
+      "origin_hash": "0ff7c4173834e166903ea2434408c1660c22a8f9371604d0ba6f91c3eaf61b78",
       "path": "AGENTS.md"
     },
     ".claude/settings.json": {
@@ -100,7 +100,7 @@
       "path": ".gitleaks.toml"
     },
     ".github/workflows/ci.yml": {
-      "origin_hash": "c84a211fb37ec23cbe9d83c37c80971f722de3c1d7151b388838ca15537517ed",
+      "origin_hash": "bb626e231a4a872300a034bef0ac9524a35b4eedf190756385f74712a560225e",
       "path": ".github/workflows/ci.yml"
     },
     ".claude/verify-harness.sh": {
