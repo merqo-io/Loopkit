@@ -10,6 +10,8 @@ Customer-facing stamp claims reached through a completed qkit order link.
 - `earn-form.dom.test.tsx` covers rendering, submission, progress and visible errors.
 - `page.tsx` reads the order search parameter and renders the form or incomplete-link copy inside `CustomerShell`. It resolves the shop name (order to vendor via `qkit_earn_vendor`, then `getShopName`) for the greeting and passes it to the form as `shopName` for the consent wording.
 
+- `claimScanAction` (in `actions.ts`) claims one stamp from a counter QR (`/earn?t=<token>`). It verifies the HMAC token (`@/lib/stamp-token`: tampered or expired codes fail before any RPC), applies the same phone limiter, resolves the vendor with `scan_stamp_vendor` (inactive programs refuse), then calls `customer_scan_stamp_claim` with the same card-proof rules as order claims. The database enforces the per-card cooldown and one claim per code; its errors map to friendly messages. `scan-actions.test.ts` covers it. `page.tsx` renders the same `EarnForm` with a `stampToken` for `?t=`.
+
 Migration `0056` closes direct access to the legacy phone-only lookup and commit functions. The guarded SQL wrapper preserves persisted stamp limits and idempotency. Database authorization and conflict regressions are in `supabase/tests/earn-customer-capability.test.sql`; these require a disposable local database.
 
 [app](../README.md)

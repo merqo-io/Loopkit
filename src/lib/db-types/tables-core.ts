@@ -21,6 +21,7 @@ export type CoreTables = {
       head_start_percent: number;
       scheduled_deactivate_at: string | null;
       birthday_bonus_enabled: boolean;
+      scan_cooldown_minutes: number;
       created_at: string;
     };
     Insert: {
@@ -41,6 +42,7 @@ export type CoreTables = {
       head_start_percent?: number;
       scheduled_deactivate_at?: string | null;
       birthday_bonus_enabled?: boolean;
+      scan_cooldown_minutes?: number;
       created_at?: string;
     };
     Update: {
@@ -61,6 +63,7 @@ export type CoreTables = {
       head_start_percent?: number;
       scheduled_deactivate_at?: string | null;
       birthday_bonus_enabled?: boolean;
+      scan_cooldown_minutes?: number;
       created_at?: string;
     };
     Relationships: [];
@@ -116,6 +119,7 @@ export type CoreTables = {
       card_id: string;
       kind: string;
       payload: Json | null;
+      source: string | null;
       created_at: string;
     };
     Insert: {
@@ -123,6 +127,7 @@ export type CoreTables = {
       card_id: string;
       kind: string;
       payload?: Json | null;
+      source?: string | null;
       created_at?: string;
     };
     Update: {
@@ -130,6 +135,7 @@ export type CoreTables = {
       card_id?: string;
       kind?: string;
       payload?: Json | null;
+      source?: string | null;
       created_at?: string;
     };
     Relationships: [];

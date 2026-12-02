@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { claimEarnAction, type EarnState } from "./actions";
+import { claimEarnAction, claimScanAction, type EarnState } from "./actions";
 import {
   AsyncSubmitButton,
   DataCollectionNotice,
@@ -14,15 +14,17 @@ const initialState: EarnState = { status: "idle" };
 
 export function EarnForm({
   orderId,
+  stampToken,
   vendorName,
   shopName,
 }: {
-  orderId: string;
+  orderId?: string;
+  stampToken?: string;
   vendorName?: string;
   shopName: string | null;
 }) {
   const [state, formAction, pending] = useActionState(
-    claimEarnAction,
+    stampToken ? claimScanAction : claimEarnAction,
     initialState,
   );
 
@@ -49,7 +51,11 @@ export function EarnForm({
   return (
     <ElevatedCard className="p-6">
       <form action={formAction} className="space-y-4">
-        <input type="hidden" name="order" value={orderId} />
+        {stampToken ? (
+          <input type="hidden" name="t" value={stampToken} />
+        ) : (
+          <input type="hidden" name="order" value={orderId} />
+        )}
         <p className="text-sm">
           Earn a stamp with {vendorName ?? "this shop"}?
         </p>
