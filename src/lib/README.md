@@ -156,3 +156,5 @@ card updates are not a transactional snapshot across separate HTTP reads.
 `merqo-vendor-activity.ts`'s `computeVendorActivity(isPro, { programs, cards, events }, nowMs)` and `program-config.ts`'s `buildChanceConfig(variant, segments, { pityCeiling, rewardText, scratchCoverStyle })` take grouped arguments. Colour values for the mechanic art live in `tokens/`.
 
 Empty activity cells use "-" and errors spell out "could not".
+
+`merqo-entitlement-contract.ts` normalises the legacy "starter" tier to paid (loopkit) or qkit so such a vendor is never treated as Free.
