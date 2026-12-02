@@ -30,7 +30,7 @@ describe("MarketingConsentPanel", () => {
 
   it("explains that only the customer can opt in", () => {
     render(<MarketingConsentPanel phone={phone} status={null} />);
-    expect(screen.getByText(/Not opted in/)).toBeInTheDocument();
+    expect(screen.getByText(/Never asked/)).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Record opt-out" }),
     ).not.toBeInTheDocument();
@@ -53,7 +53,7 @@ describe("MarketingConsentPanel", () => {
         status={{ granted: false, recordedAt: at, vendorRecorded: false }}
       />,
     );
-    expect(screen.getByText(/^Opted out on/)).toBeInTheDocument();
+    expect(screen.getByText(/^Withdrawn on/)).toBeInTheDocument();
     expect(screen.queryByText(/recorded by you/)).not.toBeInTheDocument();
   });
 
