@@ -49,7 +49,7 @@ export function VisitsBars({
       )}
       {first && last && (
         <div
-          className={`flex justify-between text-[10px] text-muted-foreground ${axisClassName}`}
+          className={`flex justify-between text-[0.625rem] text-muted-foreground ${axisClassName}`}
         >
           <span>{formatShortDate(first.date)}</span>
           <span>{formatShortDate(last.date)}</span>

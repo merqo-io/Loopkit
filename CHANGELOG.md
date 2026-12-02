@@ -4,6 +4,12 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.2] - 2026-12-02
+
+### Fixed
+
+- Visits chart axis labels and the landing card-screen stamp labels are sized in rem, so the Text size setting scales them.
+
 ## [0.8.1] - 2026-12-02
 
 ### Added
