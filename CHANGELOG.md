@@ -4,11 +4,17 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.8.4] - 2026-12-03
+## [0.8.5] - 2026-12-03
 
 ### Fixed
 
 - Setup no longer offers "+ New program" to vendors at their plan's program limit. A quiet "More programs with Pro" note replaces it, and the direct /setup/new wall now uses plain copy with a "Back to your cards" button.
+
+## [0.8.4] - 2026-12-03
+
+### Fixed
+
+- The Basics step and the schedule-retirement form use the shared Merqo label, input and button styles. Preset chips and the reward toggle report their pressed state, each prize's odds readout is tied to its weight field, and a retirement error is announced and tied to the date field.
 
 ## [0.8.3] - 2026-12-03
 
