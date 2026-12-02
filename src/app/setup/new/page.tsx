@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { canCreateProgram, getEntitlement, isPro } from "@/lib/program";
+import { ElevatedCard } from "@merqo/ui";
+import { Button } from "@merqo/ui/primitives";
 import { SetupForm } from "@/app/setup/setup-form";
 import { loadSetupContext } from "@/app/setup/setup-context";
 import { SetupShell } from "@/app/setup/setup-shell";
@@ -23,7 +25,7 @@ function newProgramCopy(firstRun: boolean, view: NewView) {
   }
   return {
     title: "Add a program",
-    description: "You already have a program on the free plan.",
+    description: "Your plan includes one program.",
   };
 }
 
@@ -66,19 +68,20 @@ export default async function NewProgramPage() {
           allowedCustomColor={entitlement.customColor}
         />
       ) : (
-        <div className="rounded-2xl border bg-card shadow-sm">
+        <ElevatedCard>
           <div className="px-7 py-8">
-            <h2 className="text-xl font-bold tracking-tight">
-              Free plan: 1 program
+            <h2 className="font-display text-lg font-semibold tracking-tight">
+              One program on your plan
             </h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              You are on the free plan, which includes one loyalty program.
+              You already have your one program. Running more than one comes
+              with Pro.
             </p>
-            <p className="mt-4 text-sm font-medium">
-              More programs are not available yet.
-            </p>
+            <Button asChild className="mt-4">
+              <Link href="/setup">Back to your cards</Link>
+            </Button>
           </div>
-        </div>
+        </ElevatedCard>
       )}
     </SetupShell>
   );
