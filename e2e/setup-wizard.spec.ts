@@ -142,6 +142,27 @@ test.describe("setup wizard on a phone", () => {
     await expectNoHorizontalScroll(page);
     await shot(page, "mobile-3-rules");
 
+    // Optional rules hide behind a closed disclosure; opening it must leave
+    // the last field clear of the pinned Create bar.
+    const more = page.getByText("More options (you can change these later)");
+    await expect(page.locator("#expiry_days")).toBeHidden();
+    await more.click();
+    await expect(page.locator("#expiry_days")).toBeVisible();
+    await shot(page, "mobile-3-rules-open");
+    await page.locator("#reward_expiry_days").focus();
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+    const create = page.getByRole("button", { name: "Create card" });
+    await expect
+      .poll(async () => {
+        const field = await page.locator("#reward_expiry_days").boundingBox();
+        const bar = await create.boundingBox();
+        return field && bar ? field.y + field.height <= bar.y + 1 : false;
+      })
+      .toBe(true);
+    await more.click();
+
     // Browser Back returns to the previous step instead of leaving the wizard.
     await page.goBack();
     await expect(page).toHaveURL(/step=basics/);
@@ -155,6 +176,8 @@ test.describe("setup wizard on a phone", () => {
     await shot(page, "desktop-2-basics");
     await page.getByRole("button", { name: "Next: Rules" }).click();
     await shot(page, "desktop-3-rules");
+    await more.click();
+    await shot(page, "desktop-3-rules-open");
     await page.goto("/setup/new?step=type");
     await shot(page, "desktop-1-type");
 

@@ -89,7 +89,7 @@ export function SetupPointsFields({
                   })
                 }
                 aria-label="Point cost"
-                className="h-11 w-24 rounded-xl"
+                className="w-24 font-mono"
               />
               <button
                 type="button"
@@ -125,17 +125,29 @@ export function SetupPointsFields({
             value={offsetRatePoints}
             onChange={(e) => setOffsetRatePoints(Number(e.target.value))}
             aria-label="Points"
-            className="h-11 w-24 rounded-xl"
+            aria-describedby="offset_points_unit"
+            className="w-24 font-mono"
           />
-          <span className="text-sm text-muted-foreground">points =</span>
+          <span
+            id="offset_points_unit"
+            className="text-sm text-muted-foreground"
+          >
+            points =
+          </span>
           <MoneyInput
             required
             cents={Math.round(offsetRateDollars * 100)}
             onCommit={(cents) => setOffsetRateDollars((cents ?? 0) / 100)}
             aria-label="Dollars off"
-            className="h-11 w-24 rounded-xl"
+            aria-describedby="offset_dollars_unit"
+            className="w-24 font-mono"
           />
-          <span className="text-sm text-muted-foreground">off</span>
+          <span
+            id="offset_dollars_unit"
+            className="text-sm text-muted-foreground"
+          >
+            off
+          </span>
           <input
             type="hidden"
             name="offset_rate_points"
