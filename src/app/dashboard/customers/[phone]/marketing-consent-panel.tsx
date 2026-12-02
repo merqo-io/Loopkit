@@ -8,12 +8,12 @@ import { withdrawMarketingConsentAction } from "./actions";
 
 function describe(status: MarketingConsentStatus): string {
   if (!status)
-    return "Not opted in. Only the customer can opt in, from your QR.";
+    return "Never asked. Only the customer can opt in, from your QR.";
   const date = formatDate(status.recordedAt);
   if (status.granted) return `Opted in on ${date}.`;
   return status.vendorRecorded
-    ? `Opted out on ${date} (recorded by you).`
-    : `Opted out on ${date}.`;
+    ? `Withdrawn on ${date} (recorded by you).`
+    : `Withdrawn on ${date}.`;
 }
 
 export function MarketingConsentPanel({
