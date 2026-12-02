@@ -4,6 +4,8 @@ import { SetupRulesFields } from "./setup-rules-fields";
 import { SetupPointsFields } from "./setup-points-fields";
 import { SetupBasicsFields } from "./setup-basics-fields";
 
+import { useState } from "react";
+import { StickyActionBar } from "@/app/setup/sticky-action-bar";
 import { useSetupFormState } from "./use-setup-form-state";
 
 import Link from "next/link";
@@ -108,6 +110,9 @@ export function SetupForm({
     isCreateFlow,
     step,
     setStep,
+    goToRules,
+    basicsHint,
+    markSubmitted,
     showAdvanced,
     setShowAdvanced,
     basicsValid,
@@ -120,6 +125,8 @@ export function SetupForm({
     pickFamily,
   } = controller;
 
+  const [previewOpen, setPreviewOpen] = useState(false);
+
   const preview = (
     <PreviewCard
       progress={previewProgress}
@@ -130,6 +137,31 @@ export function SetupForm({
       lastChanceResult={lastChanceResult}
       vendorAvatarUrl={vendorAvatarUrl}
     />
+  );
+
+  const mobilePreview = (
+    <div className="space-y-1 lg:hidden">
+      {previewOpen ? (
+        preview
+      ) : (
+        <PreviewCard
+          compact
+          progress={previewProgress}
+          name={name}
+          rewardText={rewardText}
+          vendorAvatarUrl={vendorAvatarUrl}
+        />
+      )}
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        aria-expanded={previewOpen}
+        onClick={() => setPreviewOpen((open) => !open)}
+      >
+        {previewOpen ? "Hide full preview" : "Show full preview"}
+      </Button>
+    </div>
   );
 
   const typePicker = isEdit ? (
@@ -204,7 +236,18 @@ export function SetupForm({
 
   return (
     <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-      <form action={formAction} className="space-y-6">
+      <form
+        action={formAction}
+        onSubmit={markSubmitted}
+        className={cn(
+          "space-y-6",
+          // Reserve room for the pinned action bar plus the home-indicator
+          // inset so the last field can scroll fully above it; focus and
+          // scrollIntoView also stop short of it.
+          isCreateFlow &&
+            "pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0 [&_input]:scroll-mb-28 [&_select]:scroll-mb-28 [&_textarea]:scroll-mb-28 lg:[&_input]:scroll-mb-0",
+        )}
+      >
         {program ? <input type="hidden" name="id" value={program.id} /> : null}
         {replacingId ? (
           <input type="hidden" name="replacing" value={replacingId} />
@@ -214,12 +257,15 @@ export function SetupForm({
           <input type="hidden" name="variant" value={variant} />
         ) : null}
 
+        {isCreateFlow && mobilePreview}
+
         {isCreateFlow && (
           <ol className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             {stepLabels.map((label, i) => (
               <li key={label} className="flex items-center gap-2">
                 {i > 0 && <span aria-hidden="true">→</span>}
                 <span
+                  aria-current={i === step ? "step" : undefined}
                   className={cn(
                     "rounded-full px-2.5 py-1",
                     i === step
@@ -244,32 +290,44 @@ export function SetupForm({
             description="Pick a family, then a style."
           >
             {typePicker}
-            <div className="lg:hidden">{preview}</div>
+            {!isCreateFlow && <div className="lg:hidden">{preview}</div>}
           </Section>
           {isCreateFlow && (
-            <div className="mt-4 flex justify-end">
+            <StickyActionBar className="justify-end">
               <Button type="button" onClick={() => setStep(1)}>
                 Next: Basics
               </Button>
-            </div>
+            </StickyActionBar>
           )}
         </div>
 
         <div hidden={isCreateFlow && step !== 1}>
           <SetupBasicsFields controller={controller} />
           {isCreateFlow && (
-            <div className="mt-4 flex justify-between">
+            <StickyActionBar>
               <Button type="button" variant="ghost" onClick={() => setStep(0)}>
                 ← Back
               </Button>
+              {!basicsValid ? (
+                <p
+                  id="basics-hint"
+                  role="status"
+                  className={cn(
+                    "text-xs font-medium",
+                    basicsHint ? "text-destructive" : "text-muted-foreground",
+                  )}
+                >
+                  Add a card name to continue.
+                </p>
+              ) : null}
               <Button
                 type="button"
-                disabled={!basicsValid}
-                onClick={() => setStep(2)}
+                aria-describedby={!basicsValid ? "basics-hint" : undefined}
+                onClick={goToRules}
               >
                 Next: Rules
               </Button>
-            </div>
+            </StickyActionBar>
           )}
         </div>
 
