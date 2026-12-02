@@ -44,4 +44,14 @@ describe("entitlementPayloadSchema legacy starter tier", () => {
       }).success,
     ).toBe(false);
   });
+
+  it("rejects starter for an unknown kit", () => {
+    expect(
+      entitlementPayloadSchema.safeParse({
+        ...base,
+        kit: "paykit",
+        tier: "starter",
+      }).success,
+    ).toBe(false);
+  });
 });

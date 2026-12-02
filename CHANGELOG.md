@@ -4,12 +4,43 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.6.2] - 2026-12-01
+## [0.7.1] - 2026-12-02
 
 ### Fixed
 
 - New push-provisioned vendors get a default stamp program named "Stamp card" instead of "Starter" (migration 0073), which read as the retired pricing tier. Existing programs keep their names.
 - The Plan page links "Merqo account" to the Merqo dashboard, and the legacy "starter" entitlement tier is normalised to Pro instead of being rejected for loopkit.
+
+## [0.7.0] - 2026-12-02
+
+### Changed
+
+- Updated `@merqo/ui` to v0.68.0. In the account menu, Text size is now a "Text size · 100%" submenu with a preset list (75% to 200%) under a new Preferences heading, replacing the inline A-/A+ buttons.
+- Documented the shared storage and media-query helper move in the root and card-check component READMEs.
+
+## [0.6.5] - 2026-12-02
+
+### Changed
+
+- Stamps earned from qkit orders are now Free. The dashboard qkit setting no longer asks for Pro, `saveQkitEarnConfigAction` no longer checks the plan, and migration `0072` drops the `is_pro` check from `qkit_earn_resolve_program`, so a free vendor's stamp program shows on every qkit order by default too. The program-count limit and other Pro features are unchanged. Migration `0072` must be applied to hosted staging and prod by hand.
+
+## [0.6.4] - 2026-12-01
+
+### Changed
+
+- The visits trend, the Counter's last-program memory, the "Serve a customer" button and the retired-card notice now use the shared `useMediaQuery` and `readStored`/`writeStored` helpers from `@merqo/ui`. The last-program value is now stored as JSON, so a device with the old raw value uses the default program until the vendor next opens the Counter.
+
+## [0.6.3] - 2026-12-01
+
+### Changed
+
+- The loopkit stamp now shows on every qkit order by default. Migration `0071` adds `qkit_earn_resolve_program`: a Pro vendor with no `qkit_earn_config` row offers its oldest active stamp program (free vendors still have to opt in, as before), an explicit `enabled = false` stays off, and `qkit_earn_offer` also returns `reward_label`, `stamps_goal` and `stamps_per_order`. The `/earn` claim uses the same resolution. The dashboard qkit setting shows as on by default for Pro vendors and says a stamp card shows on every qkit order. Saving the setting stays Pro-only.
+
+## [0.6.2] - 2026-12-01
+
+### Security
+
+- cross-spawn is pinned to 7.1.2 via pnpm-workspace.yaml overrides to clear GHSA-ghv9-86vm-4v8m.
 
 ## [0.6.1] - 2026-12-01
 

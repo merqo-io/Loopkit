@@ -18,7 +18,7 @@ const TIER_LABEL = { free: "Free", pro: "Pro" } as const;
 // The ladder only accepts "qkit" or "all_access" as a highlight and the
 // catalog has no loopkit-only plan; the qkit plan includes full loopkit, so
 // a Pro vendor sits on that entry. Loopkit's own wire tier is "paid".
-const PAID_SLUG = "qkit";
+const LADDER_HIGHLIGHT = "qkit";
 
 export const metadata = { title: "Plan" };
 
@@ -95,7 +95,7 @@ export default async function PlanPage({
       {catalog ? (
         <PricingLadder
           catalog={catalog}
-          highlight={PAID_SLUG}
+          highlight={LADDER_HIGHLIGHT}
           notice="Charging starts 1 January 2027."
           showEventPass={false}
         />

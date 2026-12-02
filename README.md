@@ -2,6 +2,8 @@
 
 Day keys, short dates and dollars-to-cents conversion come from `@merqo/ui` (`sgDayKey`, `formatShortDate`, `dollarsToCents`), not local helpers.
 
+The visits trend, Counter last-program memory, "Serve a customer" button and retired-card notice read and write browser storage and media queries through `@merqo/ui`'s `readStored`/`writeStored`/`useMediaQuery` (see `src/features/card-check/components/README.md`). The account menu's Text size is a Preferences submenu from `@merqo/ui` v0.68.0.
+
 Shared UI is pinned to audited commit `989d934c1cc8d957ff383934debf8ef083b6b6a4`. The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
 
 `DESIGN.md` records loopkit's own public-page design values and links the shared rules, including the stamp card's current edge.
@@ -53,7 +55,7 @@ output instead of a hand-copied string, so it can't drift from what the
 engine actually computes — see
 `../docs/superpowers/specs/2026-08-25-tour-example-badge-drift-fix-design.md`
 in the workspace root. Migrated onto
-the shared `@merqo/ui` component package (pinned at v0.63.0, commit `13c3d3f9`, in `package.json`; email links land on `/auth/confirm`, see `src/app/auth/README.md`): the
+the shared `@merqo/ui` component package (pinned at v0.68.0, commit `5a08fd87`, in `package.json`; email links land on `/auth/confirm`, see `src/app/auth/README.md`): the
 dashboard nav/account dropdown, `useAsyncAction`, `InfoTooltip`,
 `ImageUploader`, `DashboardTour`, the landing page's
 sticky header (`LandingNav`, via `src/components/landing/nav.tsx`), and
@@ -390,9 +392,11 @@ flips it from a switch there (`src/app/dashboard/customer-notify-settings.tsx`,
 under RLS (`for all` own-row policy, not service-role-only). See
 `docs/superpowers/specs/2026-08-16-customer-notify-vendor-toggle-design.md`.
 
-Separately, a Pro vendor can let customers earn a stamp from a completed
+Separately, every vendor with a stamp program (Free or Pro) shows it on qkit orders by default and can switch it off
+(migrations `0071`, `0072`; a vendor with no `qkit_earn_config` row offers its oldest active stamp program)
+so customers can earn a stamp from a completed
 qkit order (`src/app/dashboard/qkit-earn-settings.tsx`) — this is a pull-model
-claim link, not push automation: qkit shows an "Earn a stamp" link on the
+claim link, not push automation: qkit shows a stamp card on the
 customer's order page, which sends them to loopkit's own `/earn?order=...`
 page to enter their phone number and claim it (`src/app/earn/`). Existing customers must also supply their saved card token, directly or through the HttpOnly proof cookie; the shop assists with lost-card recovery. This is a claim flow rather than
 the stamp being awarded automatically the moment the qkit order completes.
@@ -494,6 +498,7 @@ must also add a DNC Registry check, as set out in
   (`security.yml`) — bump the
   relevant floor there when a new advisory lands rather than waiting on
   the upstream package to update.
+- cross-spawn is pinned to 7.1.2 via `pnpm-workspace.yaml` overrides (GHSA-ghv9-86vm-4v8m).
 
 See `AGENTS.md` for engineering rules and skills. `AGENTS.md` is kept under 200 lines because it loads into every agent session; the reference material it points to is `docs/FILE-LAYOUT.md`, `docs/DATA-MODEL.md`, `docs/meta/ai-harness-reference.md` and `docs/meta/templatecentral-adoption-log.md`.
 
