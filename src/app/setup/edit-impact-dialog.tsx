@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { ConfirmDialog } from "@merqo/ui";
 import { Button } from "@merqo/ui/primitives";
 
-const SUBMIT_CLASS = "h-12 w-full rounded-xl text-base font-semibold";
+const SUBMIT_CLASS = "w-full";
 
 export function EditImpactDialog({
   impactLines,
