@@ -41,7 +41,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
   success/error toast paths.
 
 - `marketing-consent-panel.tsx`: `MarketingConsentPanel({phone, status})`:
-  shows the customer's current offers-by-message state (latest
+  shows Opted in, Withdrawn or Never asked for offers by message, with the date (latest
   `loopkit.marketing_consents` row, via `getMarketingConsentStatus`). When
   opted in, a confirmed "Record opt-out" button records a withdrawal the
   customer asked for in person. A vendor can never record an opt-in.

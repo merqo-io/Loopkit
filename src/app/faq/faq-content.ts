@@ -55,7 +55,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       { q: "What does it cost?", a: PRICING_LINE },
       {
         q: "Do customers get marketing messages?",
-        a: "Not unless they choose to. Joining never asks for marketing consent, and the opt-in box starts unticked.",
+        a: "Not unless they choose to. Joining never asks for marketing consent, and the opt-in box starts unticked. A customer can stop marketing messages any time from their card page, and you can record an opt-out from their customer page.",
       },
       {
         q: "Who runs loopkit?",

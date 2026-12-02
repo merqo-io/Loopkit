@@ -10,6 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Per-visit stamp QR for walk-up and cash customers. On the counter, "Stamp QR" shows a full-screen code that refreshes every minute; the customer scans it with their phone camera, opens the earn page, and gets one stamp (joining first if they have no card). Codes are HMAC-signed and valid for 90 seconds, so a screenshot goes stale. Each card can collect one stamp per cooldown (default 60 minutes, vendors pick 5 minutes to 1 day in the Stamp QR screen) and a code stamps a card at most once. Scans are recorded in the stamp ledger with source `scan`. Free for every vendor; paused or archived programs refuse scans. Migration `0075` (`customer_scan_stamp_claim`, `scan_claims`, `programs.scan_cooldown_minutes`). Needs the `STAMP_QR_SECRET` environment variable (32+ random characters).
 
+## [0.8.3] - 2026-12-03
+
+### Changed
+
+- A customer stops marketing messages from their card page with a "Stop marketing messages" button and a confirmation, and can turn offers back on there. Each choice is a new row in the consent log.
+- The customer view shows marketing consent as Opted in, Withdrawn or Never asked, with the date.
+- The FAQ says how customers and shops stop marketing messages.
+
 ## [0.8.2] - 2026-12-02
 
 ### Fixed
