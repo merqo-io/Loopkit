@@ -56,3 +56,6 @@ The program-list Active/Inactive pill is the shared `Badge` (`success` and `mute
 - `edit-impact-dialog.tsx` uses `ConfirmDialog` with the impact lines in its `body` slot; the preset chips in `setup-basics-fields.tsx` are 44px on coarse pointers; `loading.tsx` uses `ListSkeleton`.
 
 - The edit-impact lines are the ConfirmDialog `consequence`, so they sit inside the dialog description that assistive tech announces.
+
+- `setup-basics-fields.tsx` takes its label class from `@merqo/ui`'s `FORM_LABEL_CLASS` and uses `Button`/`Input` with no forced sizing. `PresetChips` renders the 5/10/15 quick picks as `aria-pressed` buttons inside a labelled group, and the Reward/No win toggle reports `aria-pressed`. Each prize's odds readout is the weight input's `aria-describedby`.
+- `schedule-retirement-form.tsx` shows its error through `@merqo/ui`'s `FormError` (`id="retirement-error"`), which the date input references with `aria-invalid` and `aria-describedby`.

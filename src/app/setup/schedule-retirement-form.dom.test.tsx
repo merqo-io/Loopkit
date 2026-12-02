@@ -68,4 +68,24 @@ describe("ScheduleRetirementForm", () => {
     expect(submittedData.get("successor_id")).toBe("p3");
     expect(submittedData.get("id")).toBe("p1");
   });
+
+  it("announces an action error and ties it to the date field", async () => {
+    scheduleMock.mockResolvedValueOnce({ error: "Pick a future date" });
+    const user = userEvent.setup();
+    render(
+      <ScheduleRetirementForm
+        program={{ id: "p1", name: "Old card" } as never}
+        successors={[{ id: "p2", name: "New card" } as never]}
+      />,
+    );
+    await user.type(screen.getByLabelText("Retirement date"), "2020-01-01");
+    await user.click(
+      screen.getByRole("button", { name: "Schedule retirement" }),
+    );
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Pick a future date");
+    expect(
+      screen.getByLabelText("Retirement date"),
+    ).toHaveAccessibleDescription("Pick a future date");
+  });
 });
