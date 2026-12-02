@@ -108,6 +108,7 @@ test.describe("setup wizard on a phone", () => {
     await expectNoHorizontalScroll(page);
     await shot(page, "mobile-1-type-open");
     await teaser.click();
+    await expect(page.getByText("Lucky draw card")).toBeHidden();
 
     // Step 2: Basics. Next is explained, not silently disabled.
     await nextBasics.click();
