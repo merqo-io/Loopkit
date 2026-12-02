@@ -43,6 +43,9 @@ async function goToRules(user: ReturnType<typeof userEvent.setup>) {
 // The wizard persists a draft and reads ?step=, so each test starts clean.
 beforeEach(() => {
   window.localStorage.clear();
+  saveMock.mockReset().mockResolvedValue({});
+  pushMock.mockClear();
+  replaceMock.mockClear();
   searchParamsRef.current = new URLSearchParams();
 });
 
@@ -1275,6 +1278,116 @@ describe("SetupForm wizard mobile flow", () => {
     await goToBasics(user);
     expect(screen.getByLabelText("Card name")).toBeVisible();
     vi.restoreAllMocks();
+  });
+
+  async function fillValidBasics(user: ReturnType<typeof userEvent.setup>) {
+    await goToBasics(user);
+    await user.type(screen.getByLabelText("Card name"), "Kopi card");
+    await user.type(
+      screen.getByLabelText(/reward/i, { selector: "#reward_text" }),
+      "Free kopi",
+    );
+    await goToRules(user);
+  }
+
+  it("drops a malformed draft instead of restoring it", async () => {
+    window.localStorage.setItem(
+      "loopkit:setup-draft:v1",
+      JSON.stringify({ step: 1, fields: { name: 42, segments: "nope" } }),
+    );
+    renderNew();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Next: Basics" }),
+      ).toBeVisible(),
+    );
+    expect(screen.getByLabelText("Card name")).toHaveValue("");
+    expect(
+      window.localStorage.getItem("loopkit:setup-draft:v1") ?? "",
+    ).not.toContain("nope");
+  });
+
+  it("drops a draft that is not JSON", async () => {
+    window.localStorage.setItem("loopkit:setup-draft:v1", "{broken");
+    renderNew();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Next: Basics" }),
+      ).toBeVisible(),
+    );
+  });
+
+  it("keeps the draft when the form unmounts while the save is still pending", async () => {
+    const user = userEvent.setup();
+    const gate: { release?: (value: object) => void } = {};
+    saveMock.mockImplementationOnce(
+      () => new Promise<object>((resolve) => (gate.release = resolve)),
+    );
+    const view = renderNew();
+    await fillValidBasics(user);
+    await user.click(screen.getByRole("button", { name: "Create card" }));
+    view.unmount();
+    expect(
+      window.localStorage.getItem("loopkit:setup-draft:v1"),
+    ).not.toBeNull();
+    // React runs form actions one at a time, so a hung one would block later tests.
+    gate.release?.({});
+  });
+
+  it("clears the draft once the browser lands on the new card", async () => {
+    const user = userEvent.setup();
+    const gate: { release?: (value: object) => void } = {};
+    saveMock.mockImplementationOnce(
+      () => new Promise<object>((resolve) => (gate.release = resolve)),
+    );
+    const view = renderNew();
+    await fillValidBasics(user);
+    await user.click(screen.getByRole("button", { name: "Create card" }));
+    view.unmount();
+    window.history.replaceState({}, "", "/dashboard?p=abc");
+    await waitFor(() =>
+      expect(window.localStorage.getItem("loopkit:setup-draft:v1")).toBeNull(),
+    );
+    window.history.replaceState({}, "", "/");
+    gate.release?.({});
+  });
+
+  it("keeps the draft when the save reports an error", async () => {
+    const user = userEvent.setup();
+    saveMock.mockResolvedValueOnce({ error: "Could not save" });
+    renderNew();
+    await fillValidBasics(user);
+    await user.click(screen.getByRole("button", { name: "Create card" }));
+    await screen.findByText("Could not save");
+    expect(
+      window.localStorage.getItem("loopkit:setup-draft:v1"),
+    ).not.toBeNull();
+  });
+
+  it("opens Rules from a deep link when the saved draft has a name, with no extra redirect", async () => {
+    window.localStorage.setItem(
+      "loopkit:setup-draft:v1",
+      JSON.stringify({ step: 1, fields: { name: "Kopi card" } }),
+    );
+    searchParamsRef.current = new URLSearchParams("step=rules");
+    renderNew();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Create card" })).toBeVisible(),
+    );
+    expect(replaceMock).not.toHaveBeenCalled();
+  });
+
+  it("shows the missing-name hint muted first, then as an error on the field", async () => {
+    const user = userEvent.setup();
+    renderNew();
+    await goToBasics(user);
+    const hint = screen.getByRole("status");
+    expect(hint).toHaveClass("text-muted-foreground");
+    await goToRules(user);
+    expect(hint).toHaveClass("text-destructive");
+    const field = screen.getByLabelText("Card name");
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    expect(field).toHaveAttribute("aria-describedby", "basics-hint");
   });
 
   it("does not keep a draft for the edit flow", async () => {

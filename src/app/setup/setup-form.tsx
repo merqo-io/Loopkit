@@ -236,7 +236,16 @@ export function SetupForm({
 
   return (
     <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-      <form action={formAction} onSubmit={markSubmitted} className="space-y-6">
+      <form
+        action={formAction}
+        onSubmit={markSubmitted}
+        className={cn(
+          "space-y-6",
+          // Focus and scrollIntoView stop short of the pinned action bar.
+          isCreateFlow &&
+            "[&_input]:scroll-mb-28 [&_select]:scroll-mb-28 [&_textarea]:scroll-mb-28 lg:[&_input]:scroll-mb-0",
+        )}
+      >
         {program ? <input type="hidden" name="id" value={program.id} /> : null}
         {replacingId ? (
           <input type="hidden" name="replacing" value={replacingId} />
@@ -297,20 +306,21 @@ export function SetupForm({
               <Button type="button" variant="ghost" onClick={() => setStep(0)}>
                 ← Back
               </Button>
-              {basicsHint && !basicsValid ? (
+              {!basicsValid ? (
                 <p
                   id="basics-hint"
                   role="status"
-                  className="text-xs font-medium text-destructive"
+                  className={cn(
+                    "text-xs font-medium",
+                    basicsHint ? "text-destructive" : "text-muted-foreground",
+                  )}
                 >
                   Add a card name to continue.
                 </p>
               ) : null}
               <Button
                 type="button"
-                aria-describedby={
-                  basicsHint && !basicsValid ? "basics-hint" : undefined
-                }
+                aria-describedby={!basicsValid ? "basics-hint" : undefined}
                 onClick={goToRules}
               >
                 Next: Rules

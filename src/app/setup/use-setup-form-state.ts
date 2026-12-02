@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
   saveProgramAction,
   changeTypeAction,
@@ -264,6 +264,22 @@ export function useSetupFormState({
     setStep(2);
   }
   if (basicsHint && basicsValid) setBasicsHint(false);
+
+  // The name input lives in a shared fields component, so its error state is
+  // applied from here once the vendor has tried to continue without it.
+  useEffect(() => {
+    const input =
+      document.querySelector<HTMLInputElement>('input[name="name"]');
+    if (!input) return;
+    if (basicsHint && !basicsValid) {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "basics-hint");
+      return () => {
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+      };
+    }
+  }, [basicsHint, basicsValid]);
 
   const draftFields = {
     type,

@@ -55,15 +55,30 @@ export function PreviewCard({
     return () => clearTimeout(timer);
   }, [lastChanceResult]);
 
-  // One-line peek for phones, where the full card would push the form off screen.
+  // Half-size peek for phones: the real visual, scaled so the full card does
+  // not push the form off screen.
   if (compact) {
     return (
       <CardShell>
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Customer preview
-        </p>
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Customer preview
+          </p>
+          <p className="font-mono text-sm font-medium tabular-nums">
+            {progress.label}
+          </p>
+        </div>
         <p className="truncate text-sm font-semibold">{name || "Your card"}</p>
-        <p className="text-sm font-medium tabular-nums">{progress.label}</p>
+        <div aria-hidden="true" className="h-[4.5rem] overflow-hidden">
+          <div className="flex h-36 w-[200%] origin-top-left scale-50 items-center justify-center">
+            <ProgressVisual
+              view={view}
+              vendorAvatarUrl={vendorAvatarUrl}
+              revealing={false}
+              onWheelSettled={() => undefined}
+            />
+          </div>
+        </div>
       </CardShell>
     );
   }
@@ -82,7 +97,9 @@ export function PreviewCard({
           onWheelSettled={() => setWheelSettled(true)}
         />
       </div>
-      <p className="text-sm font-medium tabular-nums">{progress.label}</p>
+      <p className="font-mono text-sm font-medium tabular-nums">
+        {progress.label}
+      </p>
       <p className="text-sm text-muted-foreground">
         Reward: {rewardText || "not set yet"}
       </p>

@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   STEP_SLUGS,
   clearDraft,
+  clearDraftOnArrival,
   guardStep,
   loadDraft,
   parseStep,
@@ -82,6 +83,8 @@ export function useSetupDraft<F extends Record<string, unknown>>({
   const [ready, setReady] = useState(!enabled);
   const submitted = useRef(false);
   const failedRef = useRef(false);
+  const pendingRef = useRef(false);
+  const seenStep = useRef(rawStep);
 
   // Restore once after mount: reading storage during render would mismatch the
   // server-rendered markup.
@@ -102,12 +105,15 @@ export function useSetupDraft<F extends Record<string, unknown>>({
     onStep(landed);
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
-    if (rawStep !== STEP_SLUGS[landed]) replaceStepInUrl(landed);
+    if (rawStep !== STEP_SLUGS[landed]) {
+      // The URL-follow effect must not treat our own replace as a Back/Forward.
+      seenStep.current = STEP_SLUGS[landed];
+      replaceStepInUrl(landed);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only restore
   }, []);
 
   // Browser Back/Forward changes ?step=; follow it, keeping Rules gated.
-  const seenStep = useRef(rawStep);
   useEffect(() => {
     if (!enabled || !ready || seenStep.current === rawStep) return;
     seenStep.current = rawStep;
@@ -126,12 +132,18 @@ export function useSetupDraft<F extends Record<string, unknown>>({
   // The create action redirects away on success, so completion shows up as the
   // form unmounting (or its pending state ending) after a submit with no error.
   useEffect(() => {
+    pendingRef.current = pending;
     failedRef.current = failed;
+    if (failed) submitted.current = false;
     if (enabled && submitted.current && !pending && !failed) clearDraft();
   }, [enabled, pending, failed]);
+  // Leaving while the action is in flight is either the success redirect or the
+  // vendor navigating away; only the landing page tells the two apart.
   useEffect(
     () => () => {
-      if (submitted.current && !failedRef.current) clearDraft();
+      if (submitted.current && pendingRef.current && !failedRef.current) {
+        clearDraftOnArrival();
+      }
     },
     [],
   );

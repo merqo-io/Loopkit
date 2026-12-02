@@ -71,6 +71,13 @@ test.describe("setup wizard on a phone", () => {
       { name, value, url: baseURL ?? "http://localhost:3000" },
     ]);
 
+    const problems: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error" || msg.type() === "warning")
+        problems.push(`${msg.type()}: ${msg.text()}`);
+    });
+    page.on("pageerror", (err) => problems.push(`pageerror: ${err.message}`));
+
     await page.setViewportSize(PHONE);
     await page.goto("/setup/new");
 
@@ -101,6 +108,14 @@ test.describe("setup wizard on a phone", () => {
 
     await page.locator("#name").fill("Kopi card");
     await page.locator("#reward_text").fill("Free kopi");
+
+    // The pinned bar must not hide the last Basics field once scrolled to it.
+    await page.locator("#reward_text").focus();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const lastField = await page.locator("#reward_text").boundingBox();
+    const bar = await nextRules.boundingBox();
+    expect(lastField && bar).toBeTruthy();
+    expect(lastField!.y + lastField!.height).toBeLessThanOrEqual(bar!.y + 1);
 
     // A mid-wizard reload keeps the step and the typed values.
     await page.reload();
@@ -136,5 +151,16 @@ test.describe("setup wizard on a phone", () => {
     await shot(page, "desktop-3-rules");
     await page.goto("/setup/new?step=type");
     await shot(page, "desktop-1-type");
+
+    // Hydration or key warnings from the wizard would surface here. The two
+    // filtered messages come from the stand-in (no vendor profile fixture) and
+    // the global smooth-scroll setting, both unrelated to the wizard.
+    expect(
+      problems.filter(
+        (text) =>
+          !text.includes("getVendorProfile") &&
+          !text.includes("scroll-behavior"),
+      ),
+    ).toEqual([]);
   });
 });

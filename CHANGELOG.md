@@ -8,13 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- New-card wizard works on a phone: a compact customer preview on every step, a bottom-pinned action bar, `?step=` in the URL so refresh and Back stay in the wizard, and a saved draft that survives interruptions and clears once the card is created.
+- New-card wizard works on a phone: a compact customer preview on every step, a bottom-pinned action bar, `?step=` in the URL so refresh and Back stay in the wizard, and a saved draft that survives interruptions (invalid drafts are discarded) and clears once the browser lands on the new card.
 - "Next: Rules" stays enabled and says what is missing (a card name) instead of sitting silently disabled.
 - Stepper marks the current step for screen readers.
 
 ### Changed
 
-- The preview progress count uses tabular numerals instead of a monospace font.
+- The preview progress count uses tabular numerals alongside the monospace font.
 
 ## [0.8.2] - 2026-12-02
 
