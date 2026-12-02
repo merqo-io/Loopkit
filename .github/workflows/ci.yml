@@ -5,10 +5,15 @@ on:
     branches: [main, staging]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: check + unit
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -29,6 +34,7 @@ jobs:
   build:
     name: build (next build)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       # next build renders dynamic routes at request time, so real Supabase
       # creds aren't needed — dummy values satisfy the non-null env reads.
@@ -48,6 +54,7 @@ jobs:
   e2e:
     name: e2e (public smoke)
     runs-on: ubuntu-latest
+    timeout-minutes: 13
     env:
       # The smoke only boots the app and hits public routes; the middleware
       # constructs a Supabase client but makes no network call without a
@@ -75,6 +82,7 @@ jobs:
   changelog:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -98,6 +106,7 @@ jobs:
   comment-hygiene:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -139,6 +148,7 @@ jobs:
   readme-freshness:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -177,6 +187,7 @@ jobs:
   db:
     name: db (migrations + pgTAP RLS)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - uses: supabase/setup-cli@ab058987d8d6c725971f6cf9d0b5c98467e30bd1 # v1.7.1
@@ -214,6 +225,7 @@ jobs:
   mutation:
     name: mutation (changed lib)
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     # PRs only, scoped to the src/lib files the PR touches. Advisory: the
     # Stryker config sets break=null, so a low score never fails the check.
     if: github.event_name == 'pull_request'
