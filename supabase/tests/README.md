@@ -40,3 +40,5 @@ RLS or concurrent transaction behavior. Report database execution separately.
 ## Parent
 
 [supabase](../README.md)
+
+`rls.test.sql` asserts the provisioned default program is named "Stamp card".

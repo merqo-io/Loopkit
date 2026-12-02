@@ -12,7 +12,7 @@
 -- Runs in ONE rolled-back transaction with inline fixtures (fixed UUIDs).
 
 begin;
-select plan(87);
+select plan(88);
 
 -- ── Fixtures (created under the default/superuser test role → RLS + grants
 -- are bypassed here, same as inserting via the table owner) ─────────────────
@@ -200,7 +200,7 @@ select ok(
 -- provision_default_program idempotency (migration 0032 fix): keyed on
 -- loopkit.programs existence, not loopkit.vendors, so a vendor who already
 -- has ANY program (e.g. from /setup's create_program path, unrelated to
--- this RPC) never gets a second "Starter" program silently added.
+-- this RPC) never gets a second default program silently added.
 reset role;
 set local role service_role;
 
@@ -219,6 +219,11 @@ select is(
   1,
   'vendor A now has exactly one program');
 
+select is(
+  (select name from loopkit.programs where vendor_id = '00000000-0000-0000-0000-00000000000a'),
+  'Stamp card',
+  'provisioned default program is named Stamp card');
+
 -- Vendor B: simulate an existing program created directly (NOT via this
 -- RPC — standing in for /setup's create_program path), then re-provision.
 insert into loopkit.programs (vendor_id, type, name, stamps_required, reward_text, config, active)
@@ -233,7 +238,7 @@ select is(
 select is(
   (select count(*)::int from loopkit.programs where vendor_id = '00000000-0000-0000-0000-00000000000b'),
   1,
-  'vendor B still has exactly one program (no second Starter program added)');
+  'vendor B still has exactly one program (no second default program added)');
 
 -- provision_default_program TOCTOU fix (migration 0032): a transaction-scoped
 -- advisory lock keyed on p_vendor_id closes the read-then-write race between

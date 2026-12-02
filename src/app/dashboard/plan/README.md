@@ -19,3 +19,5 @@ Vendor billing/plan page at `/dashboard/plan`, shows Free vs. Pro feature compar
 Each page exports its own `metadata.title`, shown through the root `loopkit | %s` template. UI copy is plain: no emoji, no em dashes, no contractions in errors.
 
 - `page.tsx` renders its title row with `PageHeader`; `loading.tsx` uses `ListSkeleton`.
+
+The "Merqo account" line is a link built from `merqoBaseUrl()`, and the pricing ladder highlights the paid slug.
