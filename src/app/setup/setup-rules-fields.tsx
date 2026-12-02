@@ -6,13 +6,17 @@ import { Button, Input, Label, Switch } from "@merqo/ui/primitives";
 import { Section } from "@/components/section";
 import { EditImpactDialog } from "@/app/setup/edit-impact-dialog";
 import { StickyActionBar } from "@/app/setup/sticky-action-bar";
-import { FormError, InfoTooltip, MoneyInput } from "@merqo/ui";
+import {
+  FORM_LABEL_CLASS,
+  FormError,
+  InfoTooltip,
+  MoneyInput,
+} from "@merqo/ui";
 
-import { SlidersHorizontal } from "lucide-react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 
 import type { SetupFormState, SetupFormProps } from "./use-setup-form-state";
-const labelClass =
-  "text-xs font-semibold uppercase tracking-wider text-muted-foreground";
+const labelClass = FORM_LABEL_CLASS;
 
 export function SetupRulesFields({
   controller,
@@ -93,7 +97,11 @@ export function SetupRulesFields({
       icon={<SlidersHorizontal className="size-4" />}
       eyebrow="How it works"
       title="Rules"
-      description="The defaults work for most shops. Open More options to change them."
+      description={
+        isCreateFlow
+          ? "The defaults work for most shops. Open More options to change them."
+          : "Head start, expiry and the other optional settings."
+      }
     >
       {/* Native <details> keeps closed inputs mounted, so the uncontrolled
           expiry fields still submit. */}
@@ -102,8 +110,12 @@ export function SetupRulesFields({
         open={!isCreateFlow}
         className="group rounded-xl border"
       >
-        <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
           More options (you can change these later)
+          <ChevronDown
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+          />
         </summary>
         <div className="space-y-4 border-t p-3">
           {advanced}
@@ -324,7 +336,7 @@ function HeadStartFields({
               value={headStartPercent}
               onChange={(e) => setHeadStartPercent(Number(e.target.value))}
               aria-describedby="head_start_percent_unit"
-              className="w-24 font-mono"
+              className="min-h-11 w-24 font-mono"
             />
             <span
               id="head_start_percent_unit"

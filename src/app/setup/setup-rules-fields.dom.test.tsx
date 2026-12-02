@@ -124,4 +124,32 @@ describe("SetupRulesFields disclosure", () => {
     expect(controller.setStep).toHaveBeenCalledWith(1);
     expect(screen.getByRole("button", { name: "Create card" })).toBeVisible();
   });
+
+  it("removes its invalid listener on unmount", () => {
+    const { container, unmount } = setup();
+    const el = details(container);
+    const remove = vi.spyOn(el, "removeEventListener");
+    unmount();
+    expect(remove).toHaveBeenCalledWith("invalid", expect.any(Function), true);
+  });
+
+  it("hides reward cost in the replace and prep flows", () => {
+    const label = /what one reward costs you/i;
+    const replace = setup({ isCreateFlow: false }, { replacingId: "p0" });
+    expect(screen.queryByLabelText(label)).toBeNull();
+    replace.unmount();
+    setup({ isCreateFlow: false }, { prepping: true });
+    expect(screen.queryByLabelText(label)).toBeNull();
+  });
+
+  it("uses the plant head-start label and a flow-aware description", () => {
+    const plant = setup({ type: "plant" });
+    expect(
+      screen.getByLabelText("Start new customers part-way"),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/open more options/i)).toBeInTheDocument();
+    plant.unmount();
+    setup({ isCreateFlow: false }, { isEdit: true });
+    expect(screen.queryByText(/open more options/i)).toBeNull();
+  });
 });
