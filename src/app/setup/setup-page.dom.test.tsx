@@ -139,6 +139,10 @@ describe("/setup (programs list)", () => {
       screen.queryByRole("link", { name: /\+ new program/i }),
     ).not.toBeInTheDocument();
     expect(screen.getByText("More programs with Pro")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See Pro" })).toHaveAttribute(
+      "href",
+      "/dashboard/plan",
+    );
   });
 
   it("keeps + New program and omits the teaser for a free vendor under the limit", async () => {
@@ -240,7 +244,10 @@ describe("/setup/new", () => {
     expect(
       screen.getByRole("link", { name: "Back to your cards" }),
     ).toHaveAttribute("href", "/setup");
-    expect(document.querySelector('a[href="/dashboard/plan"]')).toBeNull();
+    expect(screen.getByRole("link", { name: "See Pro" })).toHaveAttribute(
+      "href",
+      "/dashboard/plan",
+    );
   });
 
   it("shows only the create form (no Manage link) for a first-run vendor", async () => {

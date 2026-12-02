@@ -155,6 +155,12 @@ export default async function SetupPage({
                 Run several loyalty programs at once, one for each product or
                 promotion.
               </p>
+              <Link
+                href="/dashboard/plan"
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                See Pro
+              </Link>
             </div>
           )}
         </div>

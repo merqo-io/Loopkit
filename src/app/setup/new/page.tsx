@@ -77,9 +77,17 @@ export default async function NewProgramPage() {
               You already have your one program. Running more than one comes
               with Pro.
             </p>
-            <Button asChild className="mt-4">
-              <Link href="/setup">Back to your cards</Link>
-            </Button>
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              <Button asChild>
+                <Link href="/setup">Back to your cards</Link>
+              </Button>
+              <Link
+                href="/dashboard/plan"
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                See Pro
+              </Link>
+            </div>
           </div>
         </ElevatedCard>
       )}
