@@ -21,6 +21,10 @@ vi.mock("@/app/dashboard/lookup-actions", () => ({
   resolveTokenAction: vi.fn(),
 }));
 vi.mock("@/app/dashboard/redeem-actions", () => ({ redeemAction: vi.fn() }));
+vi.mock("@/app/dashboard/counter/stamp-qr-actions", () => ({
+  mintStampQrAction: vi.fn(),
+  saveScanCooldownAction: vi.fn(),
+}));
 
 const { toast, toastSuccess, toastError } = vi.hoisted(() => {
   const success = vi.fn();
