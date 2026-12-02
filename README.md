@@ -510,7 +510,7 @@ See `AGENTS.md` for engineering rules and skills. `AGENTS.md` is kept under 200 
 - `.github/` — CI workflows
 - `.husky/` — git hook scripts (pre-commit/commit-msg/pre-push)
 - `docs/` — deploy runbook, superpowers specs/plans, CONSTITUTION
-- `e2e/` — Playwright end-to-end smoke + signed-out route-protection tests (both run without Supabase provisioning)
+- `e2e/` — Playwright end-to-end smoke, signed-out route-protection and core vendor/customer flow tests (all run without Supabase provisioning)
 - `src/` — application source (App Router pages, lib, components)
 - `supabase/` — SQL migrations and seed data
 - `test/` — Vitest unit/integration tests
