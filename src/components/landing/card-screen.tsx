@@ -36,7 +36,7 @@ export function CardScreen({
             <div
               key={i}
               className={cn(
-                "flex aspect-square items-center justify-center rounded-full border-2 text-[10px]",
+                "flex aspect-square items-center justify-center rounded-full border-2 text-[0.625rem]",
                 stamped
                   ? "border-transparent bg-gold text-gold-foreground"
                   : "border-dashed border-border text-muted-foreground/60",
