@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Per-visit stamp QR for walk-up and cash customers. On the counter, "Stamp QR" shows a full-screen code that refreshes every minute; the customer scans it with their phone camera, opens the earn page, and gets one stamp (joining first if they have no card). Codes are HMAC-signed and valid for 90 seconds, so a screenshot goes stale. Each card can collect one stamp per cooldown (default 60 minutes, vendors pick 5 minutes to 1 day in the Stamp QR screen) and a code stamps a card at most once. Scans are recorded in the stamp ledger with source `scan`. Free for every vendor; paused or archived programs refuse scans. Migration `0075` (`customer_scan_stamp_claim`, `scan_claims`, `programs.scan_cooldown_minutes`). Needs the `STAMP_QR_SECRET` environment variable (32+ random characters).
 
+## [0.8.4] - 2026-12-03
+
+### Fixed
+
+- The Basics step and the schedule-retirement form use the shared Merqo label, input and button styles. Preset chips and the reward toggle report their pressed state, each prize's odds readout is tied to its weight field, and a retirement error is announced and tied to the date field.
+
 ## [0.8.3] - 2026-12-03
 
 ### Changed
