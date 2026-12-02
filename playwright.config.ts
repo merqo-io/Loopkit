@@ -19,13 +19,20 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: /signed-in-smoke/,
+      testIgnore: /signed-in-smoke|core-flow.spec/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "signed-in",
       testMatch: /signed-in-smoke/,
       dependencies: ["chromium"],
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // Binds the same stand-in port, so it waits for the signed-in smoke.
+      name: "core-flow",
+      testMatch: /core-flow.spec/,
+      dependencies: ["signed-in"],
       use: { ...devices["Desktop Chrome"] },
     },
   ],

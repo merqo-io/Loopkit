@@ -304,7 +304,7 @@ src/lib/merqo-customer-notify.ts — notifyCustomerByPhone/notifyVendor: kit →
 src/lib/merqo-vendor-status.ts — reports status/metrics to merqo over HTTP
 src/lib/supabase/       — browser / server / service clients (schema: loopkit)
 src/components/         — wheel, scratch-card, flame-layers, cup, points-bar, stamp-dots, etc.
-supabase/migrations/    — SQL schema + RLS
+supabase/migrations/    — SQL schema + RLS (0074: qkit reward codes)
 ```
 
 Touch devices (@media (pointer: coarse)) get 44px minimum buttons and fields; desktop density is unchanged. See src/app/globals.css.
@@ -510,7 +510,7 @@ See `AGENTS.md` for engineering rules and skills. `AGENTS.md` is kept under 200 
 - `.github/` — CI workflows
 - `.husky/` — git hook scripts (pre-commit/commit-msg/pre-push)
 - `docs/` — deploy runbook, superpowers specs/plans, CONSTITUTION
-- `e2e/` — Playwright end-to-end smoke + signed-out route-protection tests (both run without Supabase provisioning)
+- `e2e/` — Playwright end-to-end smoke, signed-out route-protection and core vendor/customer flow tests (all run without Supabase provisioning)
 - `src/` — application source (App Router pages, lib, components)
 - `supabase/` — SQL migrations and seed data
 - `test/` — Vitest unit/integration tests
@@ -556,3 +556,5 @@ Vendor-facing plan-limit copy states what the plan includes and never asks the v
 Route loading skeletons come from `@merqo/ui` (`ListSkeleton`, `StatTileSkeleton`, `DataTableSkeleton`) under `components/loading-header.tsx`. The counter and setup edit-impact dialogs use the shared `ConfirmDialog`, and the counter empty state uses `EmptyState`. The login and reset-password forms stay local because their zod and React Hook Form validation, wordmark shell and reset-sent notice are not covered by the shared forms. Touch targets on setup chips and overview program links reach 44px on coarse pointers, and visit bars are tappable.
 
 Customer-facing selects and buttons (`birthday-field.tsx`, `check-form.tsx`, dashboard `scan-button.tsx`) use the shared `@merqo/ui` Select and Button primitives with 44px touch targets. `/c` without a shop link shows a next-step message and a link home.
+
+New vendors get a default program named "Stamp card" (migration 0073); the plan page links to the Merqo account and treats the legacy "starter" tier as Pro.

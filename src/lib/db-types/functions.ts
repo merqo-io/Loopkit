@@ -273,6 +273,15 @@ export type DatabaseFunctions = {
     };
     Returns: Database["loopkit"]["Tables"]["reward_vouchers"]["Row"];
   };
+  customer_use_voucher_at_qkit: {
+    Args: {
+      p_vendor: string;
+      p_phone: string;
+      p_token: string;
+      p_voucher: string;
+    };
+    Returns: string;
+  };
   customer_erase: {
     Args: { p_vendor: string; p_phone: string; p_token: string };
     Returns: boolean;

@@ -205,7 +205,7 @@ Do the steps in order: **A (Supabase) → B (Vercel) → C (attach to merqo)**.
    - apply `0032_loopkit_provision_default_program.sql` — adds
      `provision_default_program(p_vendor_id)`, a service-role-only SECURITY
      DEFINER function (never granted to `authenticated`) that seeds a default
-     "Starter" stamp program for a push-provisioned vendor, since
+     "Stamp card" stamp program for a push-provisioned vendor, since
      `create_program` is keyed on the calling session's `auth.uid()` and can't
      run on a vendor's behalf. Advisory-lock-guarded against a double-provision
      race, idempotent on `loopkit.programs`. Backs
