@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireVendor } from "@/features/auth";
 import { createServerClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@merqo/ui/kit-api";
@@ -68,4 +69,47 @@ export async function saveCustomerNotifySettingsAction(
 
   revalidatePath("/dashboard/profile");
   return { success: true, enabled };
+}
+
+const qkitRewardCodeSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("none") }),
+  z.object({
+    kind: z.literal("percent"),
+    value: z.coerce.number().min(1).max(100).multipleOf(0.01),
+  }),
+  z.object({
+    kind: z.literal("fixed"),
+    value: z.coerce.number().gt(0).max(100000).multipleOf(0.01),
+  }),
+]);
+
+// Free for every vendor; "none" clears both columns, which the DB check ties together.
+export async function saveQkitRewardCodeAction(
+  formData: FormData,
+): Promise<ActionResult> {
+  const { user } = await requireVendor();
+  const parsed = qkitRewardCodeSchema.safeParse({
+    kind: formData.get("kind"),
+    value: formData.get("value"),
+  });
+  if (!parsed.success) {
+    return { success: false, error: "Enter a valid value for the code." };
+  }
+
+  const supabase = await createServerClient();
+  const { error } = await supabase.from("vendor_notify_settings").upsert(
+    {
+      vendor_id: user.id,
+      qkit_code_kind: parsed.data.kind === "none" ? null : parsed.data.kind,
+      qkit_code_value: parsed.data.kind === "none" ? null : parsed.data.value,
+    },
+    { onConflict: "vendor_id" },
+  );
+  if (error) {
+    console.error("saveQkitRewardCodeAction failed", error.message);
+    return { success: false, error: "Something went wrong." };
+  }
+
+  revalidatePath("/dashboard/profile");
+  return { success: true };
 }

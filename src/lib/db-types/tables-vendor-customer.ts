@@ -200,16 +200,22 @@ export type VendorCustomerTables = {
     Row: {
       vendor_id: string;
       customer_telegram_notify_enabled: boolean;
+      qkit_code_kind: string | null;
+      qkit_code_value: number | null;
       updated_at: string;
     };
     Insert: {
       vendor_id: string;
       customer_telegram_notify_enabled?: boolean;
+      qkit_code_kind?: string | null;
+      qkit_code_value?: number | null;
       updated_at?: string;
     };
     Update: {
       vendor_id?: string;
       customer_telegram_notify_enabled?: boolean;
+      qkit_code_kind?: string | null;
+      qkit_code_value?: number | null;
       updated_at?: string;
     };
     Relationships: [];

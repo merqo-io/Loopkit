@@ -46,6 +46,7 @@ export const joinPayloadSchema = z.object({
             voucher_token: customerTokenSchema,
             reward_text: z.string(),
             expires_at: z.string().nullable(),
+            qkit_code_issued: z.boolean().optional().default(false),
           }),
         )
         .optional()

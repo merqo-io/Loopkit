@@ -9,6 +9,7 @@ type RawVoucher = {
   voucher_token: string;
   reward_text: string;
   expires_at: string | null;
+  qkit_code_issued?: boolean;
 };
 
 async function buildActiveVouchers(row: VendorJoinRow) {
@@ -20,6 +21,7 @@ async function buildActiveVouchers(row: VendorJoinRow) {
       id: v.id,
       rewardText: v.reward_text,
       expiresAt: v.expires_at,
+      codeIssued: v.qkit_code_issued === true,
       qr: await qrSvg(v.voucher_token),
     })),
   );

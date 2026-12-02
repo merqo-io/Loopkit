@@ -86,3 +86,5 @@ exception.
 - `0073_default_program_name.sql`: `provision_default_program` now names the seeded program "Stamp card" instead of "Starter" (retired tier name); existing programs are not renamed.
 
 Prepared audit migrations require database validation and rollout review before deployment.
+
+- `0074_qkit_reward_code.sql`: adds `qkit_code_kind`/`qkit_code_value` to `vendor_notify_settings` (what a reward code is worth, free for every vendor) and `reward_vouchers.qkit_code_issued_at`. `loopkit.customer_use_voucher_at_qkit(vendor, phone, token, voucher)` (service role only, card-token proof) marks the voucher redeemed and calls `qkit.issue_reward_code` with `loopkit:<voucher id>` in one transaction; a retry (even after the vendor clears the setting) returns the same code. Also redefines `customer_join` so each card carries `active_vouchers` (active ones plus those spent for a qkit code, flagged `qkit_code_issued`). The code expires with the voucher. Deploy order: qkit `0129_discount_codes` (`qkit.issue_reward_code`) must be applied first; it already is on prod and staging. Raises `qkit_code_not_configured` until the vendor sets kind and value.
