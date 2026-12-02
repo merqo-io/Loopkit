@@ -3,65 +3,20 @@ import type { SetupFormProps } from "./use-setup-form-state";
 import { SetupRulesFields } from "./setup-rules-fields";
 import { SetupPointsFields } from "./setup-points-fields";
 import { SetupBasicsFields } from "./setup-basics-fields";
+import { SetupTypePicker } from "./setup-type-picker";
+import { SetupStampOptions } from "./setup-stamp-options";
 
 import { useState } from "react";
 import { StickyActionBar } from "@/app/setup/sticky-action-bar";
 import { useSetupFormState } from "./use-setup-form-state";
-
-import Link from "next/link";
 
 import { Button, cn, ToggleGroup, ToggleGroupItem } from "@merqo/ui/primitives";
 
 import { PreviewCard } from "@/app/setup/preview-card";
 import { Section } from "@/components/section";
 
-import { ColorPicker } from "@/components/color-picker";
-import {
-  Tag,
-  Image as ImageIcon,
-  Gift,
-  Coffee,
-  Star,
-  Heart,
-  Ticket,
-  Palette,
-  Lock,
-} from "lucide-react";
-import type { StampVisualStyle } from "@/components/stamp-dots";
-import { DEFAULT_STAMP_COLOR } from "@/lib/engine/stamp";
+import { Tag, Ticket } from "lucide-react";
 import type { ScratchCoverStyle } from "@/lib/program-config";
-import { FAMILIES, familyOf } from "@/app/setup/card-type-picker";
-
-type TypeOptionValue =
-  | "stamp"
-  | "flame"
-  | "points"
-  | "lucky"
-  | "plant"
-  | "cup"
-  | "wheel"
-  | "scratch";
-
-const typeLabels: Record<TypeOptionValue, string> = {
-  stamp: "Stamp card",
-  flame: "Flame Club",
-  points: "Points Club",
-  lucky: "Lucky Tap",
-  plant: "Sprout",
-  cup: "Fill the Cup",
-  wheel: "Spin the Wheel",
-  scratch: "Scratch Card",
-};
-
-// A locked-option marker, not a Link: every call site already sits inside a button/toggle item.
-function ProBadge() {
-  return (
-    <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/30 bg-primary/5 px-1.5 py-0.5 text-[0.65rem] font-semibold text-primary">
-      <Lock className="size-2.5" />
-      Pro
-    </span>
-  );
-}
 
 export function SetupForm({
   program,
@@ -91,38 +46,22 @@ export function SetupForm({
     formAction,
     type,
     variant,
-    selectedOptionKey,
-    familyStep,
-    setFamilyStep,
-    currentFamilyAndStyle,
     name,
     rewardText,
-    stampMarkMode,
-    setStampMarkMode,
-    stampMarkPreset,
-    setStampMarkPreset,
     scratchCoverStyle,
     setScratchCoverStyle,
-    stampStyle,
-    setStampStyle,
-    stampColor,
-    setStampColor,
     isCreateFlow,
     step,
     setStep,
     goToRules,
     basicsHint,
     markSubmitted,
-    showAdvanced,
-    setShowAdvanced,
     basicsValid,
     stepLabels,
     previewProgress,
     celebrating,
     revealing,
     lastChanceResult,
-    pickStyle,
-    pickFamily,
   } = controller;
 
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -161,76 +100,6 @@ export function SetupForm({
       >
         {previewOpen ? "Hide full preview" : "Show full preview"}
       </Button>
-    </div>
-  );
-
-  const typePicker = isEdit ? (
-    <p className="flex h-11 items-center rounded-xl border bg-muted/40 px-3 text-sm font-semibold text-muted-foreground">
-      {typeLabels[selectedOptionKey]}
-    </p>
-  ) : familyStep === "family" ? (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {FAMILIES.map((family) => (
-        <button
-          key={family.key}
-          type="button"
-          aria-label={family.label}
-          onClick={() => pickFamily(family.key)}
-          className={cn(
-            "flex flex-col items-start gap-0.5 rounded-xl border p-3 text-left transition-colors",
-            currentFamilyAndStyle.family === family.key
-              ? "border-primary bg-primary/10"
-              : "bg-card hover:bg-muted/50",
-          )}
-        >
-          <span className="flex w-full items-center">
-            <span className="text-sm font-semibold">{family.label}</span>
-            {!allowedFamilies.includes(family.key) && <ProBadge />}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {family.description}
-          </span>
-          {family.styles.length > 1 ? (
-            <span className="mt-1 text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground/70">
-              {family.styles.length} styles
-            </span>
-          ) : null}
-        </button>
-      ))}
-    </div>
-  ) : (
-    <div className="space-y-2">
-      <button
-        type="button"
-        onClick={() => setFamilyStep("family")}
-        className="text-xs font-medium text-primary hover:underline"
-      >
-        ← Back
-      </button>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {familyOf(familyStep).styles.map((style) => (
-          <button
-            key={style.key}
-            type="button"
-            aria-label={style.label}
-            onClick={() => pickStyle(style.key)}
-            className={cn(
-              "flex flex-col items-start gap-0.5 rounded-xl border p-3 text-left transition-colors",
-              currentFamilyAndStyle.style === style.key
-                ? "border-primary bg-primary/10"
-                : "bg-card hover:bg-muted/50",
-            )}
-          >
-            <span className="flex w-full items-center">
-              <span className="text-sm font-semibold">{style.label}</span>
-              {!allowedFamilies.includes(familyStep) && <ProBadge />}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {style.description}
-            </span>
-          </button>
-        ))}
-      </div>
     </div>
   );
 
@@ -289,7 +158,11 @@ export function SetupForm({
             title="Choose a card type"
             description="Pick a family, then a style."
           >
-            {typePicker}
+            <SetupTypePicker
+              controller={controller}
+              isEdit={isEdit}
+              allowedFamilies={allowedFamilies}
+            />
             {!isCreateFlow && <div className="lg:hidden">{preview}</div>}
           </Section>
           {isCreateFlow && (
@@ -332,153 +205,6 @@ export function SetupForm({
         </div>
 
         <div hidden={isCreateFlow && step !== 2}>
-          {isCreateFlow &&
-            !showAdvanced &&
-            type === "stamp" &&
-            variant === "dots" && (
-              <button
-                type="button"
-                onClick={() => setShowAdvanced(true)}
-                className="text-xs font-medium text-primary hover:underline"
-              >
-                Show advanced options (stamp mark)
-              </button>
-            )}
-          {(showAdvanced || !isCreateFlow) &&
-            type === "stamp" &&
-            variant === "dots" && (
-              <Section
-                icon={<ImageIcon className="size-4" />}
-                eyebrow="Optional"
-                title="Stamp mark"
-                description="What appears on each stamp instead of a plain dot."
-              >
-                <ToggleGroup
-                  type="single"
-                  variant="outline"
-                  value={stampMarkMode}
-                  onValueChange={(v) =>
-                    v && setStampMarkMode(v as "dot" | "preset" | "photo")
-                  }
-                  className="justify-start"
-                >
-                  <ToggleGroupItem value="dot">Plain dot</ToggleGroupItem>
-                  <ToggleGroupItem value="preset">Preset icon</ToggleGroupItem>
-                  <ToggleGroupItem value="photo" disabled={!vendorAvatarUrl}>
-                    My photo
-                  </ToggleGroupItem>
-                </ToggleGroup>
-                {stampMarkMode === "photo" && !vendorAvatarUrl && (
-                  <p className="text-xs text-muted-foreground">
-                    Add a profile photo first, from your{" "}
-                    <Link href="/dashboard/profile" className="underline">
-                      profile page
-                    </Link>
-                    .
-                  </p>
-                )}
-                {stampMarkMode === "preset" && (
-                  <div className="flex gap-2">
-                    {(
-                      [
-                        ["gift", Gift],
-                        ["coffee", Coffee],
-                        ["star", Star],
-                        ["heart", Heart],
-                      ] as const
-                    ).map(([key, Icon]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setStampMarkPreset(key)}
-                        aria-label={key}
-                        className={cn(
-                          "flex size-11 items-center justify-center rounded-xl border transition-colors",
-                          stampMarkPreset === key
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "bg-card text-muted-foreground hover:bg-muted/50",
-                        )}
-                      >
-                        <Icon className="size-4" />
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <input
-                  type="hidden"
-                  name="stamp_mark_mode"
-                  value={stampMarkMode}
-                />
-                {stampMarkMode === "preset" && (
-                  <input
-                    type="hidden"
-                    name="stamp_mark_preset"
-                    value={stampMarkPreset}
-                  />
-                )}
-              </Section>
-            )}
-
-          {type === "stamp" && variant === "dots" && (
-            <Section
-              icon={<Palette className="size-4" />}
-              title="Stamp style"
-              description="What each stamp looks like, and its accent color."
-            >
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                value={stampStyle}
-                onValueChange={(v) => v && setStampStyle(v as StampVisualStyle)}
-                className="flex-wrap justify-start"
-              >
-                <ToggleGroupItem value="dots">Classic dots</ToggleGroupItem>
-                <ToggleGroupItem value="seal">
-                  Wax seal
-                  {!allowedStampStyles.includes("seal") && (
-                    <Lock className="ml-1 inline size-3" />
-                  )}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="ink">
-                  Ink stamp
-                  {!allowedStampStyles.includes("ink") && (
-                    <Lock className="ml-1 inline size-3" />
-                  )}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="punch">
-                  Punch hole
-                  {!allowedStampStyles.includes("punch") && (
-                    <Lock className="ml-1 inline size-3" />
-                  )}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="charm">
-                  Charm trail
-                  {!allowedStampStyles.includes("charm") && (
-                    <Lock className="ml-1 inline size-3" />
-                  )}
-                </ToggleGroupItem>
-              </ToggleGroup>
-              <div className="flex items-center gap-2">
-                <ColorPicker
-                  label="Stamp color"
-                  value={stampColor ?? DEFAULT_STAMP_COLOR}
-                  onChange={setStampColor}
-                />
-                <span className="text-xs text-muted-foreground">
-                  Accent color, the reward stamp always stays gold.
-                  {!allowedCustomColor &&
-                    " Custom colors are not available yet."}
-                </span>
-              </div>
-              <input type="hidden" name="stamp_style" value={stampStyle} />
-              <input
-                type="hidden"
-                name="stamp_color"
-                value={stampColor ?? ""}
-              />
-            </Section>
-          )}
-
           {type === "stamp" && variant === "points" && (
             <SetupPointsFields controller={controller} />
           )}
@@ -516,6 +242,16 @@ export function SetupForm({
             isEdit={isEdit}
             replacingId={replacingId}
             prepping={prepping}
+            advanced={
+              type === "stamp" && variant === "dots" ? (
+                <SetupStampOptions
+                  controller={controller}
+                  vendorAvatarUrl={vendorAvatarUrl}
+                  allowedStampStyles={allowedStampStyles}
+                  allowedCustomColor={allowedCustomColor}
+                />
+              ) : undefined
+            }
           />
         </div>
       </form>

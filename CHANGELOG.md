@@ -4,6 +4,17 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.2] - 2026-12-03
+
+### Changed
+
+- The Type step shows a free vendor the Stamp Card as the selected choice, with one collapsed "Unlock more card types with Pro" row that lists the Pro cards read-only and links to the plan page. Paid vendors still see every card type as a tile.
+- Locked stamp looks are one "More stamp looks with Pro" line instead of lock-marked chips, and the stamp colour picker is disabled with a matching line when custom colours are not on the plan. Every Pro lock uses one lock-and-"Pro" mark.
+- Switching card type keeps the card name and reward you already typed, including when changing the type of an existing card.
+- Plain card names: Progress card, Points card and Lucky draw card.
+- In the create flow, Stamp mark and Stamp style moved into the Rules step's "More options".
+- A saved draft, or a new or replacement card that names a card type, stamp look or colour the plan does not include, falls back to the Stamp Card, Classic dots and the default colour.
+
 ## [0.9.1] - 2026-12-03
 
 ### Changed

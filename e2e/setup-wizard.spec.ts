@@ -92,6 +92,22 @@ test.describe("setup wizard on a phone", () => {
     await expectNoHorizontalScroll(page);
     await shot(page, "mobile-1-type");
 
+    // A free vendor sees the stamp card as chosen and Pro as one collapsed,
+    // read-only row.
+    await expect(page.getByTestId("selected-card-type")).toContainText(
+      "Stamp Card",
+    );
+    const teaser = page.getByText("Unlock more card types with Pro");
+    await expect(page.getByText("Lucky draw card")).toBeHidden();
+    await teaser.click();
+    await expect(page.getByText("Lucky draw card")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Unlock with Pro" }),
+    ).toHaveAttribute("href", "/dashboard/plan");
+    await expectNoHorizontalScroll(page);
+    await shot(page, "mobile-1-type-open");
+    await teaser.click();
+
     // Step 2: Basics. Next is explained, not silently disabled.
     await nextBasics.click();
     await expect(page).toHaveURL(/step=basics/);
@@ -148,6 +164,8 @@ test.describe("setup wizard on a phone", () => {
     await expect(page.locator("#expiry_days")).toBeHidden();
     await more.click();
     await expect(page.locator("#expiry_days")).toBeVisible();
+    await expect(page.getByText("Stamp mark")).toBeVisible();
+    await expect(page.getByText("More stamp looks with Pro")).toBeVisible();
     await shot(page, "mobile-3-rules-open");
     await page.locator("#reward_expiry_days").focus();
     await page.evaluate(() =>
@@ -180,6 +198,8 @@ test.describe("setup wizard on a phone", () => {
     await shot(page, "desktop-3-rules-open");
     await page.goto("/setup/new?step=type");
     await shot(page, "desktop-1-type");
+    await page.getByText("Unlock more card types with Pro").click();
+    await shot(page, "desktop-1-type-open");
 
     // Hydration or key warnings from the wizard would surface here. The two
     // filtered messages come from the stand-in (no vendor profile fixture) and

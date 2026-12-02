@@ -22,19 +22,19 @@ export const FAMILIES: Family[] = [
   {
     key: "stamp",
     label: "Stamp Card",
-    description: "Collect stamps toward a reward",
+    description: "Customers collect stamps for a free item",
     styles: [
       {
         key: "dots",
         label: "Stamp Card",
-        description: "Collect stamps toward a reward",
+        description: "Customers collect stamps for a free item",
       },
     ],
   },
   {
     key: "growth",
-    label: "Growth",
-    description: "Visible progress that grows or fills with every visit",
+    label: "Progress card",
+    description: "A picture fills up each visit: flame, plant or cup",
     styles: [
       {
         key: "flame",
@@ -55,20 +55,20 @@ export const FAMILIES: Family[] = [
   },
   {
     key: "points",
-    label: "Points Club",
-    description: "Earn points toward a reward",
+    label: "Points card",
+    description: "Customers earn points and swap them for rewards",
     styles: [
       {
         key: "points",
-        label: "Points Club",
+        label: "Points card",
         description: "Earn a set number of points every visit",
       },
     ],
   },
   {
     key: "chance",
-    label: "Chance Card",
-    description: "A random prize on every visit",
+    label: "Lucky draw card",
+    description: "A chance at a prize on every visit",
     styles: [
       {
         key: "wheel",
@@ -93,6 +93,14 @@ export function familyOf(key: FamilyKey): Family {
   const family = FAMILIES.find((f) => f.key === key);
   if (!family) throw new Error(`Unknown family: ${key}`);
   return family;
+}
+
+// A saved draft or an older program can name a family the vendor no longer
+// has; the first allowed family's first style is the safe landing spot.
+export function fallbackStyle(allowedFamilies: FamilyKey[]): StyleKey {
+  const family =
+    FAMILIES.find((f) => allowedFamilies.includes(f.key)) ?? FAMILIES[0];
+  return family.styles[0].key;
 }
 
 export function isSingleStyleFamily(key: FamilyKey): boolean {

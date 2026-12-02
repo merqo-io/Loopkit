@@ -551,7 +551,7 @@ The AI harness follows templateCentral 7.2.2: hook commands are anchored on the 
 
 `eslint.config.mjs` consumes the shared `@merqo/ui/eslint` preset (comment and directive hygiene, size and complexity limits, no colour literals or em dashes in `src`). `eslint.config.test.ts` asserts the key rules stay at `error`. Colour literals are allowed only in `src/lib/brand-icon.tsx`, `src/app/global-error.tsx` and `src/lib/tokens/`. Two baseline blocks list the files over the size or complexity limits; the split-long-files task shrinks them.
 
-Vendor-facing plan-limit copy states what the plan includes and never asks the vendor to upgrade or pay; locked features say they are not available yet, with no link to the plan page.
+Vendor-facing plan-limit copy states what the plan includes. In the setup wizard, Pro-only options are never selectable: the Type step shows the free card as the selected choice plus one collapsed "Unlock more card types with Pro" row, and locked stamp looks and custom colours are one teaser line, each linking to `/dashboard/plan`. The server-side gate error copy still just states what the plan includes.
 
 Route loading skeletons come from `@merqo/ui` (`ListSkeleton`, `StatTileSkeleton`, `DataTableSkeleton`) under `components/loading-header.tsx`. The counter and setup edit-impact dialogs use the shared `ConfirmDialog`, and the counter empty state uses `EmptyState`. The login and reset-password forms stay local because their zod and React Hook Form validation, wordmark shell and reset-sent notice are not covered by the shared forms. Touch targets on setup chips and overview program links reach 44px on coarse pointers, and visit bars are tappable.
 
