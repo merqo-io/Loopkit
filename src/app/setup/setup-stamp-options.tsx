@@ -160,7 +160,7 @@ export function SetupStampOptions({
           </ToggleGroup>
         )}
         {hasLockedStyles && (
-          <ProTeaserLine href="/dashboard/plan">
+          <ProTeaserLine href="/dashboard/plan" LinkComponent={Link}>
             More stamp looks with Pro
           </ProTeaserLine>
         )}
@@ -176,7 +176,7 @@ export function SetupStampOptions({
           </span>
         </div>
         {!allowedCustomColor && (
-          <ProTeaserLine href="/dashboard/plan">
+          <ProTeaserLine href="/dashboard/plan" LinkComponent={Link}>
             Pick your own stamp color with Pro
           </ProTeaserLine>
         )}

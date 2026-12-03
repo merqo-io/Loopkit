@@ -104,6 +104,8 @@ export function SetupTypePicker({
         </button>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {familyOf(familyStep).styles.map((style) => (
+            // Selected classes are applied by hand: `selected` would add
+            // aria-pressed, which these tiles never had.
             <ChoiceTile
               key={style.key}
               aria-label={style.label}
