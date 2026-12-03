@@ -19,3 +19,5 @@ spec/plan development history.
 [LoopKit](../README.md)
 
 Deploy notes refer to the default program new vendors receive as "Stamp card".
+
+Governance files (`AGENTS.md`, `DESIGN.md`, `docs/CONSTITUTION.md`) follow the same casing convention.
