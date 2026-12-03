@@ -7,10 +7,10 @@ import { SetupTypePicker } from "./setup-type-picker";
 import { SetupStampOptions } from "./setup-stamp-options";
 
 import { useState } from "react";
-import { StickyActionBar } from "@/app/setup/sticky-action-bar";
 import { useSetupFormState } from "./use-setup-form-state";
 
 import { Button, cn, ToggleGroup, ToggleGroupItem } from "@merqo/ui/primitives";
+import { Stepper, StickyActionBar } from "@merqo/ui";
 
 import { PreviewCard } from "@/app/setup/preview-card";
 import { Section } from "@/components/section";
@@ -128,28 +128,7 @@ export function SetupForm({
 
         {isCreateFlow && mobilePreview}
 
-        {isCreateFlow && (
-          <ol className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            {stepLabels.map((label, i) => (
-              <li key={label} className="flex items-center gap-2">
-                {i > 0 && <span aria-hidden="true">→</span>}
-                <span
-                  aria-current={i === step ? "step" : undefined}
-                  className={cn(
-                    "rounded-full px-2.5 py-1",
-                    i === step
-                      ? "bg-primary/10 text-primary"
-                      : i < step
-                        ? "text-foreground"
-                        : "",
-                  )}
-                >
-                  {i + 1}. {label}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
+        {isCreateFlow && <Stepper steps={stepLabels} current={step} />}
 
         <div hidden={isCreateFlow && step !== 0}>
           <Section

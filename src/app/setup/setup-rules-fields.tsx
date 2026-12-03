@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Input, Label, Switch } from "@merqo/ui/primitives";
+import { Button, Input, Label } from "@merqo/ui/primitives";
 
 import { Section } from "@/components/section";
 import { EditImpactDialog } from "@/app/setup/edit-impact-dialog";
-import { StickyActionBar } from "@/app/setup/sticky-action-bar";
 import {
   FORM_LABEL_CLASS,
   FormError,
   InfoTooltip,
   MoneyInput,
+  StickyActionBar,
+  ToggleRow,
 } from "@merqo/ui";
 
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
@@ -123,56 +124,37 @@ export function SetupRulesFields({
           <HeadStartFields controller={controller} />
 
           {isEdit && type === "stamp" && (
-            <div className="flex items-start gap-3 rounded-xl border bg-muted/40 p-3">
-              <Switch
+            <>
+              <ToggleRow
                 id="birthday_bonus_enabled_checkbox"
                 checked={birthdayBonusEnabled}
                 onCheckedChange={setBirthdayBonusEnabled}
-                className="mt-0.5"
+                label="Give a bonus stamp on a customer's birthday"
+                description="Customers can add their birthday on their card page. One extra stamp is granted the next time they visit on or after it, once per year."
               />
-              <label
-                htmlFor="birthday_bonus_enabled_checkbox"
-                className="text-sm"
-              >
-                <span className="font-medium">
-                  Give a bonus stamp on a customer&apos;s birthday
-                </span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Customers can add their birthday on their card page. One extra
-                  stamp is granted the next time they visit on or after it, once
-                  per year.
-                </span>
-              </label>
               <input
                 type="hidden"
                 name="birthday_bonus_enabled"
                 value={birthdayBonusEnabled ? "true" : "false"}
               />
-            </div>
+            </>
           )}
 
           {showCarryOverOption && (
-            <div className="flex items-start gap-3 rounded-xl border bg-muted/40 p-3">
-              <Switch
+            <>
+              <ToggleRow
                 id="carry_over_stamps_checkbox"
                 checked={carryOverStamps}
                 onCheckedChange={setCarryOverStamps}
-                className="mt-0.5"
+                label="Keep customers' stamps on the new card"
+                description="Off: everyone starts the new card from zero."
               />
-              <label htmlFor="carry_over_stamps_checkbox" className="text-sm">
-                <span className="font-medium">
-                  Keep customers&apos; stamps on the new card
-                </span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Off: everyone starts the new card from zero.
-                </span>
-              </label>
               <input
                 type="hidden"
                 name="carry_over_stamps"
                 value={carryOverStamps ? "true" : "false"}
               />
-            </div>
+            </>
           )}
 
           <div className="space-y-2">
@@ -290,21 +272,50 @@ function HeadStartFields({
   } = controller;
   if (type !== "stamp" && type !== "plant") return null;
   return (
-    <div className="flex items-start gap-3 rounded-xl border bg-muted/40 p-3">
-      <Switch
-        id="head_start_checkbox"
-        checked={headStart}
-        onCheckedChange={setHeadStart}
-        aria-describedby="head_start_hint"
-        className="mt-0.5"
-      />
-      <div className="flex-1 space-y-2">
-        <div className="flex items-center gap-1.5">
-          <label htmlFor="head_start_checkbox" className="text-sm font-medium">
-            {type === "plant"
+    <>
+      <div className="relative">
+        <ToggleRow
+          id="head_start_checkbox"
+          checked={headStart}
+          onCheckedChange={setHeadStart}
+          className="pr-10"
+          label={
+            type === "plant"
               ? "Start new customers part-way"
-              : "Give new customers free stamps to start"}
-          </label>
+              : "Give new customers free stamps to start"
+          }
+          description="e.g. 2 of 10 already stamped, so they come back sooner. Only for customers who join from now on."
+        >
+          {headStart && (
+            <>
+              <div className="flex items-center gap-2">
+                <Label
+                  htmlFor="head_start_percent"
+                  className="text-xs font-semibold text-muted-foreground"
+                >
+                  Head start (% of the card)
+                </Label>
+                <Input
+                  id="head_start_percent"
+                  type="number"
+                  min={5}
+                  max={50}
+                  value={headStartPercent}
+                  onChange={(e) => setHeadStartPercent(Number(e.target.value))}
+                  aria-describedby="head_start_percent_unit"
+                  className="min-h-11 w-24 font-mono"
+                />
+                <span
+                  id="head_start_percent_unit"
+                  className="text-xs text-muted-foreground"
+                >
+                  %
+                </span>
+              </div>
+            </>
+          )}
+        </ToggleRow>
+        <span className="absolute right-3 top-3">
           <InfoTooltip
             ariaLabel="Why give a head start?"
             trigger="tap"
@@ -315,37 +326,7 @@ function HeadStartFields({
               </>
             }
           />
-        </div>
-        <p id="head_start_hint" className="text-xs text-muted-foreground">
-          e.g. 2 of 10 already stamped, so they come back sooner. Only for
-          customers who join from now on.
-        </p>
-        {headStart && (
-          <div className="flex items-center gap-2">
-            <Label
-              htmlFor="head_start_percent"
-              className="text-xs font-semibold text-muted-foreground"
-            >
-              Head start (% of the card)
-            </Label>
-            <Input
-              id="head_start_percent"
-              type="number"
-              min={5}
-              max={50}
-              value={headStartPercent}
-              onChange={(e) => setHeadStartPercent(Number(e.target.value))}
-              aria-describedby="head_start_percent_unit"
-              className="min-h-11 w-24 font-mono"
-            />
-            <span
-              id="head_start_percent_unit"
-              className="text-xs text-muted-foreground"
-            >
-              %
-            </span>
-          </div>
-        )}
+        </span>
       </div>
       <input
         type="hidden"
@@ -359,7 +340,7 @@ function HeadStartFields({
           value={headStartPercent}
         />
       )}
-    </div>
+    </>
   );
 }
 
