@@ -4,8 +4,7 @@ import { Button, Input, Label } from "@merqo/ui/primitives";
 
 import { Section } from "@/components/section";
 
-import { FORM_LABEL_CLASS, InfoTooltip } from "@merqo/ui";
-import { ColorPicker } from "@/components/color-picker";
+import { ColorPicker, FORM_LABEL_CLASS, InfoTooltip } from "@merqo/ui";
 import { Tag } from "lucide-react";
 
 import type { SetupFormState } from "./use-setup-form-state";

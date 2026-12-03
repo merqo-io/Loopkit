@@ -196,9 +196,7 @@ tilt — pure CSS, deliberately no three.js/animation-library dependency
 The Wheel drives its spin via a real `requestAnimationFrame` physics
 simulation (not CSS), owns its own win/lose result overlay (derived
 directly from the landed segment, rendered on the wheel itself), and its
-segments can take a vendor-picked color via `src/components/color-picker.tsx`
-(a shadcn-composed picker using the `react-colorful` library — shadcn/ui
-has no official color-picker primitive). The dashboard's
+segments can take a vendor-picked color via `@merqo/ui`'s `ColorPicker`. The dashboard's
 account-menu trigger, order, and content
 deliberately mirror QKit's (see `src/app/dashboard/dashboard-nav.tsx`) — a
 cross-kit consistency goal, not a coincidence. Theme is "Sealing Wax" (`src/app/globals.css`, as of 2026-08-19) — an

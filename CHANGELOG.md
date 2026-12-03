@@ -4,6 +4,12 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.10.1] - 2026-12-03
+
+### Changed
+
+- Repinned `@merqo/ui` to v0.71.0 and replaced the setup flow's local copies with its shared parts: step indicator, sticky action bar, Pro mark and teaser line, card-type tiles, toggle rows and the colour picker. No change to what vendors can do. The colour picker's hex field is now also disabled when the picker is (plans without custom colours); the head-start help icon sits at the top right of its row.
+
 ## [0.10.0] - 2026-12-03
 
 ### Added

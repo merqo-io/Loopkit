@@ -145,7 +145,7 @@ describe("SetupRulesFields disclosure", () => {
   it("uses the plant head-start label and a flow-aware description", () => {
     const plant = setup({ type: "plant" });
     expect(
-      screen.getByLabelText("Start new customers part-way"),
+      screen.getByLabelText(/^Start new customers part-way/),
     ).toBeInTheDocument();
     expect(screen.getByText(/open more options/i)).toBeInTheDocument();
     plant.unmount();

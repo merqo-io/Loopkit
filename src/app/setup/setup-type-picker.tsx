@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { cn } from "@merqo/ui/primitives";
+import { ChoiceTile, ProMark } from "@merqo/ui";
 import {
   FAMILIES,
   familyOf,
   type FamilyKey,
 } from "@/app/setup/card-type-picker";
-import { PLAN_HREF, ProMark } from "@/app/setup/pro-teaser";
 import type { SetupFormState } from "@/app/setup/use-setup-form-state";
 
 export const typeLabels = {
@@ -31,12 +30,6 @@ type PickerController = Pick<
   | "pickStyle"
   | "pickFamily"
 >;
-
-const tileClass = (active: boolean) =>
-  cn(
-    "flex flex-col items-start gap-0.5 rounded-xl border p-3 text-left transition-colors",
-    active ? "border-primary bg-primary/10" : "bg-card hover:bg-muted/50",
-  );
 
 // Pro families are one collapsed, read-only row: a vendor sees a clear free
 // path first, and can read what Pro adds without being able to pick it.
@@ -64,7 +57,7 @@ function ProFamiliesTeaser({ locked }: { locked: FamilyKey[] }) {
         </ul>
       </details>
       <Link
-        href={PLAN_HREF}
+        href="/dashboard/plan"
         className="inline-block text-xs font-medium text-primary underline"
       >
         See Pro
@@ -111,18 +104,21 @@ export function SetupTypePicker({
         </button>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {familyOf(familyStep).styles.map((style) => (
-            <button
+            <ChoiceTile
               key={style.key}
-              type="button"
               aria-label={style.label}
               onClick={() => pickStyle(style.key)}
-              className={tileClass(currentFamilyAndStyle.style === style.key)}
+              className={
+                currentFamilyAndStyle.style === style.key
+                  ? "border-primary bg-primary/10"
+                  : undefined
+              }
             >
               <span className="text-sm font-semibold">{style.label}</span>
               <span className="text-xs text-muted-foreground">
                 {style.description}
               </span>
-            </button>
+            </ChoiceTile>
           ))}
         </div>
       </div>
@@ -153,13 +149,11 @@ export function SetupTypePicker({
       ) : (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {allowed.map((family) => (
-            <button
+            <ChoiceTile
               key={family.key}
-              type="button"
               aria-label={family.label}
-              aria-pressed={currentFamilyAndStyle.family === family.key}
+              selected={currentFamilyAndStyle.family === family.key}
               onClick={() => pickFamily(family.key)}
-              className={tileClass(currentFamilyAndStyle.family === family.key)}
             >
               <span className="text-sm font-semibold">{family.label}</span>
               <span className="text-xs text-muted-foreground">
@@ -170,7 +164,7 @@ export function SetupTypePicker({
                   {family.styles.length} styles
                 </span>
               ) : null}
-            </button>
+            </ChoiceTile>
           ))}
         </div>
       )}

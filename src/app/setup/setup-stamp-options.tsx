@@ -10,11 +10,10 @@ import {
   Star,
 } from "lucide-react";
 import { cn, ToggleGroup, ToggleGroupItem } from "@merqo/ui/primitives";
-import { ColorPicker } from "@/components/color-picker";
+import { ColorPicker, ProTeaserLine } from "@merqo/ui";
 import { Section } from "@/components/section";
 import type { StampVisualStyle } from "@/components/stamp-dots";
 import { DEFAULT_STAMP_COLOR } from "@/lib/engine/stamp";
-import { ProTeaserLine } from "@/app/setup/pro-teaser";
 import type { SetupFormState } from "@/app/setup/use-setup-form-state";
 
 const STAMP_STYLES: { value: StampVisualStyle; label: string }[] = [
@@ -161,7 +160,9 @@ export function SetupStampOptions({
           </ToggleGroup>
         )}
         {hasLockedStyles && (
-          <ProTeaserLine>More stamp looks with Pro</ProTeaserLine>
+          <ProTeaserLine href="/dashboard/plan">
+            More stamp looks with Pro
+          </ProTeaserLine>
         )}
         <div className="flex items-center gap-2">
           <ColorPicker
@@ -175,7 +176,9 @@ export function SetupStampOptions({
           </span>
         </div>
         {!allowedCustomColor && (
-          <ProTeaserLine>Pick your own stamp color with Pro</ProTeaserLine>
+          <ProTeaserLine href="/dashboard/plan">
+            Pick your own stamp color with Pro
+          </ProTeaserLine>
         )}
         <input type="hidden" name="stamp_style" value={stampStyle} />
         <input type="hidden" name="stamp_color" value={stampColor ?? ""} />
