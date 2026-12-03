@@ -304,7 +304,7 @@ src/lib/merqo-customer-notify.ts — notifyCustomerByPhone/notifyVendor: kit →
 src/lib/merqo-vendor-status.ts — reports status/metrics to merqo over HTTP
 src/lib/supabase/       — browser / server / service clients (schema: loopkit)
 src/components/         — wheel, scratch-card, flame-layers, cup, points-bar, stamp-dots, etc.
-supabase/migrations/    — SQL schema + RLS (0074: QKit reward codes)
+supabase/migrations/    — SQL schema + RLS (0075: per-visit stamp QR)
 ```
 
 Touch devices (@media (pointer: coarse)) get 44px minimum buttons and fields; desktop density is unchanged. See src/app/globals.css.

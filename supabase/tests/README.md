@@ -17,6 +17,7 @@ fixtures have not yet been executed in this checkout.
 - `customer-capability.test.sql` and `earn-customer-capability.test.sql` exercise
   customer and earn proofs; `retired-rpc-permissions.test.sql` checks retired RPC
   grants.
+- `scan-stamp-claim.test.sql` covers the per-visit stamp QR: service-only grants, enrolling and stamping from a scan, the `scan` ledger source, duplicate code, cooldown (default and shorter), inactive program, bad input, owner-only reads of `scan_claims`, and the owner-checked cooldown setter.
 - `qkit-earn-offer.test.sql` checks that only the service role can call `qkit_earn_offer`, that it answers enabled, disabled and unknown vendors with the reward, goal and stamps-per-order keys, that a vendor with no config row, Pro or free, defaults to its oldest active stamp program and can claim, that an explicit off stays off, that a claim with no config row works once per order, and that it exposes no customer data.
 - `reward-rpc.test.sql`, `plant-redemption.test.sql` and
   `plant-redemption-parity.test.sql` exercise reward state and redemption contracts.

@@ -17,7 +17,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 - `activity/`
 - `card-link.tsx` — client `CardLinkActions`: copy-link (`@merqo/ui`'s `CopyButton`, keeping the sonner toasts) and print-QR buttons for the shop QR block
 - `card.ts` — exports the shared `StampCard` type `{ id, phone, stamp_count }` used across actions and form components
-- `counter/`
+- `counter/` (includes the Stamp QR dialog and its server actions)
 - `customer-notify-settings.dom.test.tsx` — jsdom tests for `CustomerNotifySettings`: the switch defaults checked from a `true` row or (critically) no row at all, defaults unchecked from an explicit `false` row, and flips when clicked
 - `customer-notify-settings.tsx` — client `CustomerNotifySettings` form: a single switch (default checked, no Pro gate) that calls `saveCustomerNotifySettingsAction` on submit, labeled for turning off the customer redemption-confirmation Telegram message
 - `customers/`

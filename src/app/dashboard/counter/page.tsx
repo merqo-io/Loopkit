@@ -106,6 +106,7 @@ export default async function CounterPage({ searchParams }: CounterPageProps) {
         shopJoinQrSvg={shopJoinQrSvg}
         shopJoinLink={shopJoinLink}
         showBranding={entitlement.showBranding}
+        scanCooldownMinutes={program.scan_cooldown_minutes}
       />
     </div>
   );

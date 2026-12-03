@@ -252,6 +252,7 @@ Do the steps in order: **A (Supabase) → B (Vercel) → C (attach to merqo)**.
    - `SUPABASE_SECRET_KEY` = service_role key
    - `NEXT_PUBLIC_BASE_URL` = `https://<loopkit-domain>`
    - `MERQO_METRICS_SECRET` = a fresh strong secret (generate one; used in step C)
+   - `STAMP_QR_SECRET` = a fresh random string of 32+ characters (signs the counter stamp QR; rotating it invalidates codes on screen)
    - `MERQO_BASE_URL` / `MERQO_CUSTOMER_SECRET` — optional; power both the
      customer-notify reuse call and the vendor Telegram alert (`notifyVendor`,
      `notifyCustomerByPhone` in `src/lib/merqo-customer-notify.ts`). Leave
