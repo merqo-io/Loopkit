@@ -3,7 +3,7 @@
 ## Purpose
 
 Admin vendors console: a read-only vendor list showing each vendor's cached
-Merqo tier. Plans are changed in the Merqo admin, not here.
+merqo tier. Plans are changed in the merqo admin, not here.
 
 ## Contents
 

@@ -13,11 +13,13 @@ export function ColorPicker({
   onChange,
   label,
   className,
+  disabled = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
   className?: string;
+  disabled?: boolean;
 }) {
   return (
     <Popover>
@@ -25,9 +27,10 @@ export function ColorPicker({
         <button
           type="button"
           aria-label={label}
+          disabled={disabled}
           style={{ backgroundColor: value }}
           className={cn(
-            "h-11 w-11 shrink-0 cursor-pointer rounded-xl border",
+            "h-11 w-11 shrink-0 cursor-pointer rounded-xl border disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}
         />

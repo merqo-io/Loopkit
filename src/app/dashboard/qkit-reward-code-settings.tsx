@@ -24,7 +24,7 @@ export function QkitRewardCodeSettings({
   return (
     <FormCard className="space-y-3 p-4" action={save}>
       <p className="text-sm text-muted-foreground">
-        When a customer spends a reward at qkit checkout, they get a one-time
+        When a customer spends a reward at QKit checkout, they get a one-time
         code worth this much. Leave it off to stop offering codes.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">

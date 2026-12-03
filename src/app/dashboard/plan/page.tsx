@@ -87,7 +87,7 @@ export default async function PlanPage({
           href={`${merqoBaseUrl()}/dashboard`}
           className="underline underline-offset-4"
         >
-          Merqo account
+          merqo account
         </a>
         .
       </ElevatedCard>

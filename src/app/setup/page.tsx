@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { isPro, canPrepProgram, getEntitlement } from "@/lib/program";
+import {
+  isPro,
+  canCreateProgram,
+  canPrepProgram,
+  getEntitlement,
+} from "@/lib/program";
 import { activateProgramAction } from "@/app/setup/actions";
 import { loadSetupContext } from "@/app/setup/setup-context";
 import { SetupShell } from "@/app/setup/setup-shell";
 import { legacySetupPath } from "@/app/setup/setup-view";
+import { ElevatedCard } from "@merqo/ui";
 import { Badge } from "@merqo/ui/primitives";
 
 export const metadata: Metadata = { title: "Programs" };
@@ -37,6 +43,7 @@ export default async function SetupPage({
     programs.filter((p) => p.replaced_by === null).length,
   );
   const activePrograms = programs.filter((p) => p.active);
+  const canCreate = canCreateProgram(entitlement, activePrograms.length);
 
   // A plain <form action> can only pass the form's formData through a
   // single-argument function, but activateProgramAction shares the
@@ -54,18 +61,20 @@ export default async function SetupPage({
       title="Programs"
       description="Manage your loyalty programs."
     >
-      <div className="rounded-2xl border bg-card shadow-sm">
+      <ElevatedCard>
         <div className="px-7 py-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Your programs
             </h2>
-            <Link
-              href="/setup/new"
-              className="text-sm font-medium text-primary hover:underline"
-            >
-              + New program
-            </Link>
+            {canCreate ? (
+              <Link
+                href="/setup/new"
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                + New program
+              </Link>
+            ) : null}
           </div>
           <ul className="mt-4 divide-y">
             {programs.map((program) => (
@@ -78,7 +87,7 @@ export default async function SetupPage({
                     <p className="truncate font-medium">{program.name}</p>
                     <Badge
                       variant={program.active ? "success" : "muted"}
-                      className="shrink-0 px-1.5 py-0.5 text-[0.6rem] uppercase tracking-wider"
+                      className="shrink-0 uppercase tracking-wider"
                     >
                       {program.active ? "Active" : "Inactive"}
                     </Badge>
@@ -139,8 +148,23 @@ export default async function SetupPage({
               </li>
             ))}
           </ul>
+          {canCreate ? null : (
+            <div className="mt-4 border-t pt-4">
+              <p className="text-sm font-medium">More programs with Pro</p>
+              <p className="text-sm text-muted-foreground">
+                Run several loyalty programs at once, one for each product or
+                promotion.
+              </p>
+              <Link
+                href="/dashboard/plan"
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                See Pro
+              </Link>
+            </div>
+          )}
         </div>
-      </div>
+      </ElevatedCard>
     </SetupShell>
   );
 }

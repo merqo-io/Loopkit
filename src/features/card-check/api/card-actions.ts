@@ -126,7 +126,7 @@ async function spendVoucherAtQkitActionImpl(
   );
   if (error || !code) {
     const messages: Record<string, string> = {
-      qkit_code_not_configured: "This shop has not set up qkit reward codes.",
+      qkit_code_not_configured: "This shop has not set up QKit reward codes.",
       already_redeemed: "This reward has already been used.",
       expired: "This reward has expired.",
     };

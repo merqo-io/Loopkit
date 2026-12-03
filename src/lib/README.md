@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Domain logic and infrastructure for loopkit: program/card/customer CRUD,
+Domain logic and infrastructure for LoopKit: program/card/customer CRUD,
 the stamp/points/lucky-reward engine dispatch, stats, admin aggregation,
 Supabase clients, and the HTTP contract with merqo (metrics + vendor
 profile/status).
@@ -18,7 +18,7 @@ profile/status).
 - `admin-data.ts`: service-role reads for the `/admin` console: `listProgramsOverview`, `listVendors`, `platformTotals`, `recentActivity`, `getProgramDetail`, `listAdminAudit`; resolves vendor/actor email via `listAllUsers()` (`list-all-users.ts`)
 - `admin.ts` — `isAdmin`/`requireAdmin`: admin membership check via the `admins` table (RLS-gated) and a 404-on-fail gate for `/admin` routes and actions
 - `brand.test.ts` — unit tests for `loopkit`'s `loopkitIcon`: renders the "L" letter on the raspberry background/blush foreground, and scales `fontSize`/`borderRadius` proportionally to the requested size
-- `brand.ts` — `loopkitIcon(size)`: binds loopkit's "L" monogram, colours, serif font and corner radius to `@merqo/ui`'s `brandIcon`, rendered by `src/app/icon.tsx`/`apple-icon.tsx` via `next/og`'s `ImageResponse`; `BRAND_RASPBERRY`/`BRAND_BLUSH` hex constants approximate the "Sealing Wax" theme's OKLCH tokens
+- `brand.ts` — `loopkitIcon(size)`: binds LoopKit's "L" monogram, colours, serif font and corner radius to `@merqo/ui`'s `brandIcon`, rendered by `src/app/icon.tsx`/`apple-icon.tsx` via `next/og`'s `ImageResponse`; `BRAND_RASPBERRY`/`BRAND_BLUSH` hex constants approximate the "Sealing Wax" theme's OKLCH tokens
 - `cards.ts` — `listCards` (the signed-in vendor's cards for one program, optional phone search, most-recently-updated first), `activeCardCountsByProgram` (cards touched in the last 30 days, counted per program, for the Counter's default-program pick), and `programCardCount` (exact `count(*)` of one program's cards, one row per customer, backing the setup form's edit-impact confirmation)
 - `customer-segments.ts` — pure filtering and ordering for the vendor-wide Customers list: `customerSegments`/`filterBySegment` (all / ready / new / lapsed as independent views), `sortCustomers` (recent / away / progress), `segmentCounts` (one-pass chip counts), and `parseSegment`/`parseSort` which validate an untrusted query value against a fixed allowlist and default otherwise
 - `ilike.ts` — `escapeLike` / `containsPattern`: escape backslash, `%` and `_` so phone search text matches literally in `.ilike()` (used by `customers.ts` and `cards.ts`)
@@ -31,10 +31,10 @@ profile/status).
 - `image-upload-adapter.test.ts` — vitest tests: `uploadLoopkitImage` uploads to the given bucket/path and returns the public URL, throws when the storage upload fails
 - `image-upload-adapter.ts` — `uploadLoopkitImage`: `@merqo/ui`'s `ImageUploader.onUpload` implementation, wrapping the app's own Supabase Storage upload call (a plain function, not a factory — `@merqo/ui` builds the object path internally from `pathPrefix`, so there's nothing vendor-scoped left to bind at creation time)
 
-- `legal-gate.ts` — `checkLegalAcceptance(email)`: is this vendor's terms/privacy acceptance current with `@merqo/ui`'s `LEGAL_VERSIONS`? loopkit owns no acceptance record — merqo does — so the real check is a bearer-authed `GET ${MERQO_BASE_URL}/api/merqo/legal-status`, cached in `loopkit.legal_check_state` (migration `0044`) for a 5-minute TTL via the service-role client; fails closed (`false`) on a missing `MERQO_CUSTOMER_SECRET`, an unreachable merqo, a non-2xx response, or a stale/malformed accepted-version body. `requireCurrentLegalAcceptance(email)` is the page/layout guard companion: `redirect("/legal/accept")` when the check fails, a no-op when `email` is falsy (test: `legal-gate.test.ts`) It also exports `merqoBaseUrl()` (`MERQO_BASE_URL`, default `https://www.merqo.io`), which `src/app/dashboard/plan/page.tsx` reuses to fetch the plan catalog.
+- `legal-gate.ts` — `checkLegalAcceptance(email)`: is this vendor's terms/privacy acceptance current with `@merqo/ui`'s `LEGAL_VERSIONS`? LoopKit owns no acceptance record — merqo does — so the real check is a bearer-authed `GET ${MERQO_BASE_URL}/api/merqo/legal-status`, cached in `loopkit.legal_check_state` (migration `0044`) for a 5-minute TTL via the service-role client; fails closed (`false`) on a missing `MERQO_CUSTOMER_SECRET`, an unreachable merqo, a non-2xx response, or a stale/malformed accepted-version body. `requireCurrentLegalAcceptance(email)` is the page/layout guard companion: `redirect("/legal/accept")` when the check fails, a no-op when `email` is falsy (test: `legal-gate.test.ts`) It also exports `merqoBaseUrl()` (`MERQO_BASE_URL`, default `https://www.merqo.io`), which `src/app/dashboard/plan/page.tsx` reuses to fetch the plan catalog.
 - `list-all-users.ts` — `listAllUsers`: paginates `supabase.auth.admin.listUsers()` (1000/page) to completion, mirroring a single call's `{data, error}` shape; shared by `admin-data.ts` and the `vendor-status` route, both of which independently made the same page-1-only mistake before this was extracted
 - `loyalty.ts` — `rewardReady`: one-line pure check that a stamp count has met the program's requirement
-- `merqo-customer-notify.ts` — `notifyCustomerByPhone(vendorId, phone, message)`: fire-and-forget `POST ${MERQO_BASE_URL}/api/merqo/notify-customer` in merqo's `phone` lookup mode (never `notify_ref` — loopkit's redemption event has no prior connect-token round), bearer `MERQO_CUSTOMER_SECRET`, `AbortSignal.timeout(3000)`; no-ops when either env var is unset, and catches/logs (never throws) a non-2xx response, a timeout, or a network error. `notifyVendor(vendorId, message)` is a sibling export, same shape, posting to `POST ${MERQO_BASE_URL}/api/merqo/notify-vendor` — the Phase A2 replacement for loopkit's own retired Telegram bot, called by `redeemAction`'s vendor alert (test: `merqo-customer-notify.test.ts`)
+- `merqo-customer-notify.ts` — `notifyCustomerByPhone(vendorId, phone, message)`: fire-and-forget `POST ${MERQO_BASE_URL}/api/merqo/notify-customer` in merqo's `phone` lookup mode (never `notify_ref` — LoopKit's redemption event has no prior connect-token round), bearer `MERQO_CUSTOMER_SECRET`, `AbortSignal.timeout(3000)`; no-ops when either env var is unset, and catches/logs (never throws) a non-2xx response, a timeout, or a network error. `notifyVendor(vendorId, message)` is a sibling export, same shape, posting to `POST ${MERQO_BASE_URL}/api/merqo/notify-vendor` — the Phase A2 replacement for LoopKit's own retired Telegram bot, called by `redeemAction`'s vendor alert (test: `merqo-customer-notify.test.ts`)
 - `merqo-auth.ts` — `bearerOk(request, envVarName)`: shared constant-time Bearer-token check against a named env var, used by every `/api/merqo/*` route handler (`MERQO_METRICS_SECRET` for the read/reporting routes, `MERQO_PROVISION_SECRET` for the write route); `provisionBearerOk` is a thin wrapper pinned to `MERQO_PROVISION_SECRET` (test: `test/lib/merqo-auth.test.ts`)
 - `merqo-rpc.ts` — `callMerqoRpc<TArgs, TReturn, Db, SchemaName>`: shared `.schema("merqo").rpc(...)` call plumbing (cast the caller's typed client across schemas, call, throw with RPC name + Postgres error message on failure) used by `merqo-support.ts`, `merqo-vendor-feedback.ts`, and `merqo-vendor-profile.ts` — each still owns its own Args/Return type mirror and public function signature, only the RPC-call mechanics are shared
 - `merqo-vendor-profile.test.ts` — vitest tests for `getOrCreateVendorProfile`: asserts the `.schema("merqo").rpc(...)` call shape and that a Postgres error is rethrown with context
@@ -43,9 +43,9 @@ profile/status).
 - `merqo-support.ts` — `submitSupportMessage`: hand-written mirror of merqo's cross-schema `submit_support_message` RPC contract, generic over the caller's own `Database`/schema; calls through `merqo-rpc.ts`'s `callMerqoRpc`; the write path used by `actions/support.ts` for the Get-help Sheet.
 - `merqo-vendor-status.test.ts` — vitest tests for `resolveVendorStatus`: active/free, active/pro, case-insensitive email match, inactive-no-user, inactive-no-program cases
 - `merqo-vendor-status.ts`: `resolveVendorStatus`: pure lookup mapping an email + auth-user list + program/pro vendor-id lists to `{active, plan}`, since neither `programs` nor `vendor_entitlements` carries an email column
-- `metrics.ts`: `isWonVisit` (pure) and `computeLoopkitMetrics`: maps loopkit's stamp-card domain onto merqo's qkit-shaped metrics payload (programs→vendors, stamp/visit events→orders, paid unexpired entitlements→pro vendors, no revenue/GMV in v1)
+- `metrics.ts`: `isWonVisit` (pure) and `computeLoopkitMetrics`: maps LoopKit's stamp-card domain onto merqo's QKit-shaped metrics payload (programs→vendors, stamp/visit events→orders, paid unexpired entitlements→pro vendors, no revenue/GMV in v1)
 - `merqo-entitlement-contract.ts`: `entitlementPayloadSchema`: Zod wire contract for merqo's entitlement push, copied verbatim from merqo; keep the two in step
-- `merqo-vendor-activity.ts` — `computeVendorActivity`: pure, rolls up one vendor's programs/cards/stamp events into the `{active, plan, status, metrics, lastActivityAt}` shape `GET /api/merqo/vendor-activity` returns; `status` is always `null` (loopkit has no per-vendor health concept yet)
+- `merqo-vendor-activity.ts` — `computeVendorActivity`: pure, rolls up one vendor's programs/cards/stamp events into the `{active, plan, status, metrics, lastActivityAt}` shape `GET /api/merqo/vendor-activity` returns; `status` is always `null` (LoopKit has no per-vendor health concept yet)
 - `money.ts` — `rewardCostCents`: form dollars to `programs.reward_cost_cents` via `@merqo/ui`'s `dollarsToCents`; blank stays `null`, zero stays `0`
 - `db-types/functions.ts` carries the `customer_erase(p_vendor, p_phone, p_token)` RPC from migration `0065` (boolean result).
 - `rate-limit.ts` — `allowAnonymousAction(action, phone)`: per-IP (30/min, skipped without a trusted IP header), per-(phone, IP) (5/min) and per-phone (20/min) fixed-window limiter with SHA-256 hashed keys for anonymous customer actions via `loopkit.check_rate_limit`; fails closed on any error. `allowVendorAction(action, vendorId, limit, windowSeconds)` is the signed-in per-vendor bucket (used for stamp QR minting). `clientIp` reads `x-vercel-forwarded-for` then `x-real-ip`, never raw `x-forwarded-for`
@@ -94,7 +94,7 @@ the actual referral-crediting logic lives in the `vendor_join_referred`/
 (`src/features/card-check/api/check-status-action.ts`), not here.
 `admin-audit.ts` is the single write path into `loopkit.admin_audit`, called
 by every `/admin` Server Action and by `vendor-provision/route.ts` (the one
-merqo→loopkit write path that mutates a vendor's access without a signed-in
+merqo→LoopKit write path that mutates a vendor's access without a signed-in
 admin behind it).
 `tour-prefs.ts`'s `stampTourSeen` is the single write path into
 `vendors.tour_seen_at`, shared by `src/app/api/tour-seen/route.ts` (the
@@ -108,7 +108,7 @@ generically across schemas. `merqo-customer-notify.ts` is a different kind
 of cross-kit call — a plain HTTP `fetch` (kit → merqo, not merqo → kit),
 called by `redeemAction` (`src/app/dashboard/redeem-actions.ts`) for both its
 customer notify (`notifyCustomerByPhone`) and vendor alert (`notifyVendor`)
-calls — loopkit no longer runs its own Telegram bot, both routes go through
+calls — LoopKit no longer runs its own Telegram bot, both routes go through
 merqo's shared one. `merqo-vendor-profile.ts`, `merqo-vendor-feedback.ts`,
 and `merqo-support.ts` share their `.schema("merqo").rpc(...)` call plumbing
 via `merqo-rpc.ts`'s `callMerqoRpc`; the three `/api/merqo/*` GET routes
@@ -117,7 +117,7 @@ write route share their Bearer-token check via `merqo-auth.ts`'s `bearerOk`.
 `legal-gate.ts` is a third kind of merqo HTTP call (kit → merqo, like
 `merqo-customer-notify.ts`, not the RPC-plumbing group above) — its
 `requireCurrentLegalAcceptance` is called from `requireVendor`
-(`src/features/auth/api/require-vendor.ts`), loopkit's single gate entry
+(`src/features/auth/api/require-vendor.ts`), LoopKit's single gate entry
 point, and its `checkLegalAcceptance` is reused directly by
 `src/app/legal/accept/actions.ts` to prime the cache on a fresh accept.
 `@merqo/ui`'s `safeRedirectPath` is used by that same `accept/`
@@ -125,11 +125,11 @@ page + action to validate the `next` redirect target.
 
 ## Shared package note
 
-`safe-redirect.ts` and `image-resize.ts` moved to `@merqo/ui` (v0.31.0) — both were duplicated across all five repos. Import `safeRedirectPath` and `resizeToWebp` from `@merqo/ui` instead. `image-upload-adapter.ts` stays local: the Storage bucket and object path are loopkit's own.
+`safe-redirect.ts` and `image-resize.ts` moved to `@merqo/ui` (v0.31.0) — both were duplicated across all five repos. Import `safeRedirectPath` and `resizeToWebp` from `@merqo/ui` instead. `image-upload-adapter.ts` stays local: the Storage bucket and object path are LoopKit's own.
 
 ## Replaced-avatar cleanup
 
-`image-upload-adapter.ts` also exports `removeReplacedAvatar(url)`, a best-effort delete of an avatar image that is no longer referenced. `ImageUploader` writes every upload under a fresh random name, so without it each avatar change left the previous image in storage forever. It checks every public avatar bucket (`booth-images`, `vendor-images`, `vendor-avatars`), because all five Merqo apps share one signed-in user and so one `avatar_url`, which may have been set from any of them. It uses `@merqo/ui`'s `storagePathFromPublicUrl`, so an OAuth provider picture (a Google profile photo) is never treated as ours to delete, and it never throws. Each bucket's owner-folder DELETE policy still bounds what a vendor can remove.
+`image-upload-adapter.ts` also exports `removeReplacedAvatar(url)`, a best-effort delete of an avatar image that is no longer referenced. `ImageUploader` writes every upload under a fresh random name, so without it each avatar change left the previous image in storage forever. It checks every public avatar bucket (`booth-images`, `vendor-images`, `vendor-avatars`), because all five merqo apps share one signed-in user and so one `avatar_url`, which may have been set from any of them. It uses `@merqo/ui`'s `storagePathFromPublicUrl`, so an OAuth provider picture (a Google profile photo) is never treated as ours to delete, and it never throws. Each bucket's owner-folder DELETE policy still bounds what a vendor can remove.
 
 ## Reuse and ownership
 
@@ -158,4 +158,4 @@ card updates are not a transactional snapshot across separate HTTP reads.
 
 Empty activity cells use "-" and errors spell out "could not".
 
-`merqo-entitlement-contract.ts` normalises the legacy "starter" tier to paid (loopkit) or qkit so such a vendor is never treated as Free.
+`merqo-entitlement-contract.ts` normalises the legacy "starter" tier to paid (LoopKit) or QKit so such a vendor is never treated as Free.

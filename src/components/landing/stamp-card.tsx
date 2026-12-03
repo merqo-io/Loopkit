@@ -31,7 +31,7 @@ export function StampCard() {
   return (
     <figure
       className="flex w-full flex-col items-center gap-5"
-      aria-label="Sample loopkit stamp card"
+      aria-label="Sample LoopKit stamp card"
     >
       <PhoneFrame
         label="Sample stamp card on a customer's phone"

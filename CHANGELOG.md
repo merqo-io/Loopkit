@@ -4,11 +4,57 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.9.0] - 2026-12-03
+## [0.10.0] - 2026-12-03
 
 ### Added
 
 - Per-visit stamp QR for walk-up and cash customers. On the counter, "Stamp QR" shows a full-screen code that refreshes every minute; the customer scans it with their phone camera, opens the earn page, and gets one stamp (joining first if they have no card). Codes are HMAC-signed and valid for 90 seconds, so a screenshot goes stale. Each card can collect one stamp per cooldown (default 60 minutes, vendors pick 5 minutes to 1 day in the Stamp QR screen) and a code stamps a card at most once. Scans are recorded in the stamp ledger with source `scan`. Free for every vendor; paused or archived programs refuse scans. Migration `0075` (`customer_scan_stamp_claim`, `scan_claims`, `programs.scan_cooldown_minutes`). Needs the `STAMP_QR_SECRET` environment variable (32+ random characters).
+
+## [0.9.2] - 2026-12-03
+
+### Changed
+
+- The Type step shows a free vendor the Stamp Card as the selected choice, with one collapsed "Unlock more card types with Pro" row that lists the Pro cards read-only and links to the plan page. Paid vendors still see every card type as a tile.
+- Locked stamp looks are one "More stamp looks with Pro" line instead of lock-marked chips, and the stamp colour picker is disabled with a matching line when custom colours are not on the plan. Every Pro lock uses one lock-and-"Pro" mark.
+- Switching card type keeps the card name and reward you already typed, including when changing the type of an existing card.
+- Plain card names: Progress card, Points card and Lucky draw card.
+- In the create flow, Stamp mark and Stamp style moved into the Rules step's "More options".
+- A saved draft, or a new or replacement card that names a card type, stamp look or colour the plan does not include, falls back to the Stamp Card, Classic dots and the default colour.
+
+## [0.9.1] - 2026-12-03
+
+### Changed
+
+- The Rules step puts every optional control (head start, card and reward expiry, carry-over, birthday bonus, reward cost) in one "More options (you can change these later)" disclosure, closed when creating a card and open when editing, changing type or prepping a replacement. It opens by itself if a field inside fails validation.
+- Plain copy for head start, card expiry, carry-over and reward cost; the reward-expiry hint now says it counts from the day the reward is earned.
+- Rules Back and Create sit in the bottom-pinned action bar on phones, with the standard button size.
+- Reward cost is only shown when editing a card, since the create, change-type and prep flows never saved it.
+- Head-start percentage field and points-to-cash fields use the default input size and describe their unit suffix to screen readers; Rules errors are announced as an alert.
+
+## [0.9.0] - 2026-12-03
+
+### Added
+
+- New-card wizard works on a phone: a compact customer preview on every step, a bottom-pinned action bar, `?step=` in the URL so refresh and Back stay in the wizard, and a saved draft that survives interruptions (invalid drafts are discarded) and clears once the browser lands on the new card.
+- "Next: Rules" stays enabled and says what is missing (a card name) instead of sitting silently disabled.
+- Stepper marks the current step for screen readers.
+
+### Changed
+
+- The preview progress count uses tabular numerals alongside the monospace font.
+
+## [Unreleased]
+
+### Fixed
+
+- Brand display casing: kit names read PascalCase (LoopKit, QKit) and merqo is lowercase in visible copy; `@merqo/ui` repinned to v0.70.0.
+- Brand display casing in living docs: kit names PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit), merqo lowercase in prose; identifiers, paths and history unchanged.
+
+## [0.8.5] - 2026-12-03
+
+### Fixed
+
+- Setup no longer offers "+ New program" to vendors at their plan's program limit. A quiet "More programs with Pro" note replaces it, and the direct /setup/new wall now uses plain copy with a "Back to your cards" button.
 
 ## [0.8.4] - 2026-12-03
 

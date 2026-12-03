@@ -21,7 +21,7 @@ export default async function AboutPage() {
       <main>
         <AboutMerqo kitName="loopkit">
           <Button asChild size="lg">
-            <Link href="/">Back to loopkit</Link>
+            <Link href="/">Back to LoopKit</Link>
           </Button>
         </AboutMerqo>
       </main>

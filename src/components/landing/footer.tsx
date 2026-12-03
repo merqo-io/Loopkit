@@ -12,14 +12,14 @@ export function Footer({ showSignIn = true }: { showSignIn?: boolean }) {
       wordmark={
         <Link
           href="/"
-          aria-label="loopkit home"
+          aria-label="LoopKit home"
           className="transition-opacity hover:opacity-80"
         >
           <Wordmark className="text-xl" />
         </Link>
       }
-      tagline="a Merqo kit"
-      copyright="© 2026 Merqo"
+      tagline="a merqo kit"
+      copyright="© 2026 merqo"
       layout="compact"
       kitName="loopkit"
       showSignIn={showSignIn}

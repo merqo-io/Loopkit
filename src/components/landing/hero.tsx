@@ -21,7 +21,7 @@ export function Hero({ authed = false }: { authed?: boolean }) {
           </p>
         </div>
         <p className="mt-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          loopkit · stamp cards for hawkers and small shops
+          LoopKit · stamp cards for hawkers and small shops
         </p>
         <h1 className="mt-4 max-w-xl text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
           Turn one&#8209;time buyers into regulars.

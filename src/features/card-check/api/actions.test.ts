@@ -1176,7 +1176,7 @@ describe("spendVoucherAtQkitAction", () => {
     const res = await spendVoucherAtQkitAction(formData(fields));
     expect(res).toEqual({
       success: false,
-      error: "This shop has not set up qkit reward codes.",
+      error: "This shop has not set up QKit reward codes.",
     });
   });
 

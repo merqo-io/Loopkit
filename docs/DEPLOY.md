@@ -1,6 +1,6 @@
-# loopkit — Deploy & Attach Runbook
+# LoopKit — Deploy & Attach Runbook
 
-loopkit runs on the **shared Merqo Supabase project** (same one as qkit/merqo),
+LoopKit runs on the **shared merqo Supabase project** (same one as QKit/merqo),
 in its own `loopkit` schema. It reports to merqo over the HTTP metrics API.
 
 Do the steps in order: **A (Supabase) → B (Vercel) → C (attach to merqo)**.
@@ -79,7 +79,7 @@ Do the steps in order: **A (Supabase) → B (Vercel) → C (attach to merqo)**.
    - apply `0013_loopkit_upgrade_requests.sql` — adds `loopkit.upgrade_requests`
      (vendor self-files on hitting the free-tier program cap; admin resolves on
      `/admin/vendors` and grants Pro). No payment integration — same manual-
-     fulfillment model as qkit's `purchase_requests`. Safe to re-run. Superseded:
+     fulfillment model as QKit's `purchase_requests`. Safe to re-run. Superseded:
      `0070` drops this table; Pro now comes from merqo's pushed entitlement.
 
    - apply `0014_loopkit_head_start.sql` — adds `programs.head_start` (vendor
@@ -190,8 +190,8 @@ Do the steps in order: **A (Supabase) → B (Vercel) → C (attach to merqo)**.
      existing `loopkit.feedback` rows into the shared cross-kit
      `merqo.vendor_feedback` table (requires merqo's own `0011` migration to
      already be live — same ordering dependency class as the 0019/0020
-     qkit-earn note below). No-ops harmlessly if `merqo.vendor_feedback`
-     doesn't exist yet, so it's also safe to apply against a loopkit-only
+     QKit-earn note below). No-ops harmlessly if `merqo.vendor_feedback`
+     doesn't exist yet, so it's also safe to apply against a LoopKit-only
      database. After this lands, `submitFeedbackAction` writes new feedback
      straight to `merqo.vendor_feedback` via `submit_vendor_feedback` — the
      local `loopkit.feedback` table stops receiving new rows and is kept
@@ -213,11 +213,11 @@ Do the steps in order: **A (Supabase) → B (Vercel) → C (attach to merqo)**.
 
    - apply `0036_vendor_telegram.sql` then `0037_drop_vendor_telegram.sql`
      — `0036` added `loopkit.vendor_telegram`/`loopkit.telegram_link_tokens`
-     backing loopkit's own (now-retired) Telegram reward-redemption alerts
+     backing LoopKit's own (now-retired) Telegram reward-redemption alerts
      bot; `0037` drops both tables. Reward-redemption vendor alerts now go
      through merqo's own shared Telegram bot instead (`notifyVendor` in
      `src/lib/merqo-customer-notify.ts`, `POST /api/merqo/notify-vendor`)
-     — no loopkit-side bot setup needed. A vendor who'd linked loopkit's
+     — no LoopKit-side bot setup needed. A vendor who'd linked LoopKit's
      own bot must reconnect once via merqo's profile page; no data
      carries over. Safe to re-run.
 
@@ -238,11 +238,11 @@ Do the steps in order: **A (Supabase) → B (Vercel) → C (attach to merqo)**.
      An admin account has no vendor program: `/dashboard` redirects it to
      `/admin`.
 
-3. **Auth** is shared — email + Google are already configured (qkit/merqo use
-   them). Add loopkit's callback to Authentication → **URL Configuration →
+3. **Auth** is shared — email + Google are already configured (QKit/merqo use
+   them). Add LoopKit's callback to Authentication → **URL Configuration →
    Redirect URLs**: `https://<loopkit-domain>/auth/callback`.
 
-## B. loopkit on Vercel
+## B. LoopKit on Vercel
 
 1. Vercel → New Project → import `merqo-io/loopkit`.
 2. Environment Variables (Production), **same shared Supabase project**.
@@ -282,7 +282,7 @@ curl -H "Authorization: Bearer <MERQO_METRICS_SECRET>" https://<loopkit-domain>/
 ```
 
 → `200` JSON with `product: "loopkit"` and the metric fields. `401` = secret
-mismatch. merqo's `/team` then renders the loopkit card with live numbers — no
+mismatch. merqo's `/team` then renders the LoopKit card with live numbers — no
 merqo code change needed.
 
 ## Staging
@@ -291,14 +291,14 @@ Vercel `Preview` deployments use the shared staging Supabase project
 (`merqo-staging`), not production. The `staging` branch, kept on `main` by
 the `staging sync` workflow, is served at `loopkit-staging.merqo.io`. Full
 setup, the env model and the rollout checklist live in merqo's
-`docs/STAGING.md`. loopkit's `Preview` values:
+`docs/STAGING.md`. LoopKit's `Preview` values:
 
 - `NEXT_PUBLIC_SUPABASE_URL` (team shared), `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
   `SUPABASE_SECRET_KEY`: the staging project.
 - `MERQO_BASE_URL` (`https://staging.merqo.io`) and `MERQO_CUSTOMER_SECRET`:
   the team shared Preview copies, which hold staging values.
 - `MERQO_METRICS_SECRET`, `MERQO_PROVISION_SECRET`: staging-only values,
-  never the production ones, matching loopkit's row in the staging
+  never the production ones, matching LoopKit's row in the staging
   `merqo.products` (merqo's `supabase/seed/staging-registry.sql`).
 - `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`: `.merqo.io` for Git branch `staging` only,
   so one sign-in covers the staging hosts. Never on other previews, where the
@@ -312,7 +312,7 @@ a branch-assigned domain), and `vercel.json` enables git deploys for
 automatically.
 
 Load the `loopkit` schema on staging with `scripts/staging-migrate.sh`, after
-merqo's and qkit's, not with `supabase db push`: every kit shares one
+merqo's and QKit's, not with `supabase db push`: every kit shares one
 migration history table and reuses the same version numbers.
 
 ### Migration-bearing PRs: staging first
@@ -333,15 +333,15 @@ Before merging a PR that adds a file under `supabase/migrations/`:
 
 ## Notes
 
-- Rotate the secret by updating both loopkit's Vercel env and merqo's
-  `merqo.products.metrics_secret` for the loopkit row.
-- Cross-kit data is normally HTTP-only (loopkit never queries another kit's
-  schema from app code). One deliberate exception: the qkit-loopkit
+- Rotate the secret by updating both LoopKit's Vercel env and merqo's
+  `merqo.products.metrics_secret` for the LoopKit row.
+- Cross-kit data is normally HTTP-only (LoopKit never queries another kit's
+  schema from app code). One deliberate exception: the QKit-LoopKit
   auto-award functions below read `merqo.kit_events` directly from inside a
   SECURITY DEFINER Postgres function — never via a Supabase JS client — since
   all three kits already share one Postgres instance and a same-DB read
   avoids an HTTP round-trip for a per-claim verification check.
-- **qkit-loopkit auto-award**: apply `0019_qkit_earn.sql` and
+- **QKit-LoopKit auto-award**: apply `0019_qkit_earn.sql` and
   `0020_qkit_earn_functions.sql` before deploying the `/earn` page and
   dashboard setting code (same class as the 0006/0007 notes above — the
   page reads these tables/functions on every load and will 500 without them).
