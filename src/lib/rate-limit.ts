@@ -90,3 +90,24 @@ export async function allowAnonymousAction(
     return false;
   }
 }
+
+/** Per-vendor bucket for signed-in actions; fails closed like the anonymous limiter. */
+export async function allowVendorAction(
+  action: string,
+  vendorId: string,
+  limit: number,
+  windowSeconds: number,
+): Promise<boolean> {
+  try {
+    const store = rpcStore(await createServiceClient());
+    const verdict = await rateLimitCheck(
+      store,
+      `${action}:vendor:${digest(vendorId)}`,
+      limit,
+      windowSeconds,
+    );
+    return verdict === "ok";
+  } catch {
+    return false;
+  }
+}

@@ -183,16 +183,16 @@ describe("DashboardNav", () => {
     await user.click(screen.getByRole("button", { name: /account menu/i }));
     await user.click(await screen.findByText(/switch products/i));
 
-    const qkit = await screen.findByRole("menuitem", { name: "qkit" });
+    const qkit = await screen.findByRole("menuitem", { name: "QKit" });
     expect(qkit).toHaveAttribute("href", "https://qkit.merqo.io");
-    const paykit = await screen.findByRole("menuitem", { name: "paykit" });
+    const paykit = await screen.findByRole("menuitem", { name: "PayKit" });
     expect(paykit).toHaveAttribute("href", "https://paykit.merqo.io");
     const stockkit = await screen.findByRole("menuitem", {
-      name: "stockkit",
+      name: "StockKit",
     });
     expect(stockkit).toHaveAttribute("href", "https://stockkit.merqo.io");
     expect(
-      screen.queryByRole("menuitem", { name: "loopkit" }),
+      screen.queryByRole("menuitem", { name: "LoopKit" }),
     ).not.toBeInTheDocument();
   });
 

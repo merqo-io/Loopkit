@@ -13,9 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@merqo/ui/primitives";
+import { FORM_LABEL_CLASS, FormError } from "@merqo/ui";
 
-const labelClass =
-  "text-xs font-semibold uppercase tracking-wider text-muted-foreground";
+const labelClass = FORM_LABEL_CLASS;
 
 export function ScheduleRetirementForm({
   program,
@@ -37,7 +37,7 @@ export function ScheduleRetirementForm({
           Replacement card
         </Label>
         <Select name="successor_id" required defaultValue={successors[0]?.id}>
-          <SelectTrigger id="successor_id" className="h-11 w-full rounded-xl">
+          <SelectTrigger id="successor_id" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -58,18 +58,12 @@ export function ScheduleRetirementForm({
           name="date"
           type="date"
           required
-          className="h-11 rounded-xl"
+          aria-invalid={state.error ? true : undefined}
+          aria-describedby={state.error ? "retirement-error" : undefined}
         />
       </div>
-      {state.error ? (
-        <p className="text-sm font-medium text-destructive">{state.error}</p>
-      ) : null}
-      <Button
-        type="submit"
-        size="lg"
-        disabled={pending}
-        className="h-12 w-full rounded-xl text-base font-semibold"
-      >
+      <FormError id="retirement-error" message={state.error} />
+      <Button type="submit" size="lg" disabled={pending} className="w-full">
         Schedule retirement
       </Button>
     </form>

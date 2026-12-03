@@ -19,7 +19,7 @@ export type { ProgramType, SegmentInput };
 export { buildChanceConfig, buildPlantConfig };
 
 const PROGRAM_COLUMNS =
-  "id,name,stamps_required,reward_text,type,config,active,expiry_days,reward_expiry_days,reward_cost_cents,head_start,head_start_percent,replaced_by,carry_over_stamps,birthday_bonus_enabled";
+  "id,name,stamps_required,reward_text,type,config,active,expiry_days,reward_expiry_days,reward_cost_cents,head_start,head_start_percent,replaced_by,carry_over_stamps,birthday_bonus_enabled,scan_cooldown_minutes";
 
 export type Program = {
   id: string;
@@ -37,6 +37,7 @@ export type Program = {
   replaced_by: string | null;
   carry_over_stamps: boolean;
   birthday_bonus_enabled: boolean;
+  scan_cooldown_minutes?: number;
 };
 
 export const programInputSchema = z.object({

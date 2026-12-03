@@ -1,6 +1,6 @@
 {
   "name": "loopkit",
-  "version": "0.8.2",
+  "version": "0.10.1",
   "private": true,
   "packageManager": "pnpm@11.10.0",
   "engines": {
@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "5.2.2",
-    "@merqo/ui": "github:merqo-io/merqo-ui#5a08fd875ad6c96f096fbcb4d56ed50eb238f33e",
+    "@merqo/ui": "github:merqo-io/merqo-ui#77b8d343e1c8c4850efe62f54162e0713c2e58aa",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "2.110.0",
     "@zxing/browser": "^0.2.1",
@@ -33,7 +33,6 @@
     "next-themes": "0.4.6",
     "radix-ui": "^1.4.3",
     "react": "^19.2.7",
-    "react-colorful": "^5.8.0",
     "react-dom": "^19.2.7",
     "react-hook-form": "^7.77.0",
     "sonner": "^1.7.1",

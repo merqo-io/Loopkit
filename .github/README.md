@@ -21,4 +21,4 @@ would.
 
 ## Parent
 
-[loopkit](../README.md)
+[LoopKit](../README.md)

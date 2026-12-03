@@ -1,7 +1,15 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  render,
+  renderHook,
+  within,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 
 // Heavy RHF and user-event interactions exceed vitest's 5s default when suites
 // run in parallel under load (e.g. pre-push); they pass alone.
@@ -16,8 +24,37 @@ vi.mock("@/app/setup/actions", () => ({
   prepProgramAction: vi.fn().mockResolvedValue({}),
 }));
 
+const { pushMock, replaceMock, searchParamsRef } = vi.hoisted(() => ({
+  pushMock: vi.fn(),
+  replaceMock: vi.fn(),
+  searchParamsRef: { current: new URLSearchParams() },
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: pushMock, replace: replaceMock }),
+  usePathname: () => "/setup/new",
+  useSearchParams: () => searchParamsRef.current,
+}));
+
 import { SetupForm } from "@/app/setup/setup-form";
+import { useSetupFormState } from "@/app/setup/use-setup-form-state";
 import type { Program } from "@/lib/program";
+import { cancelClearDraftOnArrival } from "@/app/setup/setup-draft";
+
+// A paid vendor: every family, stamp style and the custom colour are unlocked.
+function ProSetupForm(props: ComponentProps<typeof SetupForm>) {
+  return (
+    <SetupForm
+      allowedFamilies={["stamp", "growth", "points", "chance"]}
+      allowedStampStyles={["dots", "seal", "ink", "punch", "charm"]}
+      allowedCustomColor
+      {...props}
+    />
+  );
+}
+
+afterEach(() => {
+  cancelClearDraftOnArrival();
+});
 
 // Create-flow only: Type/Basics/Rules are step-gated, so most tests below
 // need to advance through them to reach a later step's fields. Edit mode
@@ -28,6 +65,15 @@ async function goToBasics(user: ReturnType<typeof userEvent.setup>) {
 async function goToRules(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Next: Rules" }));
 }
+
+// The wizard persists a draft and reads ?step=, so each test starts clean.
+beforeEach(() => {
+  window.localStorage.clear();
+  saveMock.mockReset().mockResolvedValue({});
+  pushMock.mockClear();
+  replaceMock.mockClear();
+  searchParamsRef.current = new URLSearchParams();
+});
 
 const stampProgram: Program = {
   id: "p1",
@@ -77,7 +123,9 @@ describe("SetupForm live preview", () => {
         replacingType={null}
       />,
     );
-    await user.click(screen.getByLabelText(/give new customers a head start/i));
+    await user.click(
+      screen.getByLabelText(/give new customers free stamps to start/i),
+    );
     expect(screen.getAllByText("2/10 stamps")[0]).toBeInTheDocument();
   });
 
@@ -107,7 +155,7 @@ describe("SetupForm live preview", () => {
   it("picking a preset stamp mark submits stamp_mark_mode and stamp_mark_preset", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
@@ -115,16 +163,11 @@ describe("SetupForm live preview", () => {
       />,
     );
     // Default type/variant is already stamp/dots, so the "Stamp mark"
-    // Section is available once "advanced options" is revealed on Rules.
+    // Section sits inside Rules' "More options".
     await goToBasics(user);
     await user.type(screen.getByLabelText("Card name"), "Coffee card");
     await user.type(screen.getByLabelText("Reward"), "Free kopi");
     await goToRules(user);
-    await user.click(
-      screen.getByRole("button", {
-        name: "Show advanced options (stamp mark)",
-      }),
-    );
     await user.click(screen.getByRole("radio", { name: "Preset icon" }));
     await user.click(screen.getByRole("button", { name: "star" }));
 
@@ -139,7 +182,7 @@ describe("SetupForm live preview", () => {
   it("defaults to Classic dots and submits an empty stamp_color when untouched", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
@@ -161,7 +204,7 @@ describe("SetupForm live preview", () => {
   it("picking Wax seal style submits stamp_style, ungated by 'Show advanced options'", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
@@ -190,7 +233,7 @@ describe("SetupForm live preview", () => {
   it("resets stamp_style to Classic dots when a new type is picked", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
@@ -204,14 +247,13 @@ describe("SetupForm live preview", () => {
     await user.click(screen.getByRole("button", { name: "← Back" }));
     await user.click(screen.getByRole("button", { name: "← Back" }));
 
-    // Points Club never renders the Stamp style Section at all (its own
+    // Points card never renders the Stamp style Section at all (its own
     // variant === "dots" scoping gate) — switching to it and back to a
     // plain Stamp Card confirms pickStyle()'s reset without needing to
-    // fill in Points Club's own Basics/Rules fields at all.
-    await user.click(screen.getByRole("button", { name: "Points Club" }));
-    await user.click(screen.getByRole("button", { name: "Stamp Card" }));
+    // fill in Points card's own Basics/Rules fields at all.
+    await user.click(screen.getByRole("button", { name: "Points card" }));
+    await user.click(screen.getByRole("button", { name: "Stamp card" }));
     await user.click(screen.getByRole("button", { name: "Next: Basics" }));
-    await user.type(screen.getByLabelText("Card name"), "Coffee card");
     await user.type(screen.getByLabelText("Reward"), "Free kopi");
     await user.click(screen.getByRole("button", { name: "Next: Rules" }));
     await user.click(screen.getByRole("button", { name: "Create card" }));
@@ -282,7 +324,7 @@ describe("SetupForm type picker", () => {
 
   it("shows the 4 family tiles on Step 1, no flat 8-tile grid", () => {
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
@@ -290,78 +332,86 @@ describe("SetupForm type picker", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: "Stamp Card" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Growth" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Points Club" }),
+      screen.getByRole("button", { name: "Stamp card" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Chance Card" }),
+      screen.getByRole("button", { name: "Progress card" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Flame Club" }),
+      screen.getByRole("button", { name: "Points card" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Lucky draw card" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Progress card · flame" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Spin the Wheel" }),
+      screen.queryByRole("button", {
+        name: "Lucky draw card · spin the wheel",
+      }),
     ).not.toBeInTheDocument();
   });
 
   it("clicking a multi-style family (Growth) shows its styles and a Back link", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Growth" }));
+    await user.click(screen.getByRole("button", { name: "Progress card" }));
 
     expect(
-      screen.getByRole("button", { name: "Flame Club" }),
+      screen.getByRole("button", { name: "Progress card · flame" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sprout" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Fill the Cup" }),
+      screen.getByRole("button", { name: "Progress card · plant" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Progress card · cup" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "← Back" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Growth" }),
+      screen.queryByRole("button", { name: "Progress card" }),
     ).not.toBeInTheDocument();
   });
 
   it("clicking Back returns to the 4 family tiles", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Growth" }));
+    await user.click(screen.getByRole("button", { name: "Progress card" }));
     await user.click(screen.getByRole("button", { name: "← Back" }));
 
     expect(
-      screen.getByRole("button", { name: "Stamp Card" }),
+      screen.getByRole("button", { name: "Stamp card" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Growth" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Progress card" }),
+    ).toBeInTheDocument();
   });
 
   it("clicking Points Club (single-style) completes selection immediately, with no Step 2", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Points Club" }));
+    await user.click(screen.getByRole("button", { name: "Points card" }));
 
     expect(
       screen.queryByRole("button", { name: "← Back" }),
@@ -372,30 +422,30 @@ describe("SetupForm type picker", () => {
   it("clicking Chance Card shows Spin the Wheel, Scratch Card, and Lucky Tap styles", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Chance Card" }));
+    await user.click(screen.getByRole("button", { name: "Lucky draw card" }));
 
     expect(
-      screen.getByRole("button", { name: "Spin the Wheel" }),
+      screen.getByRole("button", { name: "Lucky draw card · spin the wheel" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Scratch Card" }),
+      screen.getByRole("button", { name: "Lucky draw card · scratch" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Lucky Tap" }),
+      screen.getByRole("button", { name: "Lucky draw card · tap" }),
     ).toBeInTheDocument();
   });
 
-  it("resets name and reward to blank when a new style is picked", async () => {
+  it("keeps the typed name and reward when a new style is picked", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
@@ -405,25 +455,29 @@ describe("SetupForm type picker", () => {
     await user.type(screen.getByLabelText("Card name"), "My card");
     await user.type(screen.getByLabelText("Reward"), "Free item");
 
-    await user.click(screen.getByRole("button", { name: "Growth" }));
-    await user.click(screen.getByRole("button", { name: "Flame Club" }));
+    await user.click(screen.getByRole("button", { name: "Progress card" }));
+    await user.click(
+      screen.getByRole("button", { name: "Progress card · flame" }),
+    );
 
-    expect(screen.getByLabelText("Card name")).toHaveValue("");
-    expect(screen.getByLabelText("Reward")).toHaveValue("");
+    expect(screen.getByLabelText("Card name")).toHaveValue("My card");
+    expect(screen.getByLabelText("Reward")).toHaveValue("Free item");
   });
 
   it("Flame Club style saves type=stamp with variant=flame and the flame-specific label", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Growth" }));
-    await user.click(screen.getByRole("button", { name: "Flame Club" }));
+    await user.click(screen.getByRole("button", { name: "Progress card" }));
+    await user.click(
+      screen.getByRole("button", { name: "Progress card · flame" }),
+    );
     await goToBasics(user);
     expect(screen.getByText("Visits for full blaze")).toBeInTheDocument();
 
@@ -441,14 +495,14 @@ describe("SetupForm type picker", () => {
   it("Points Club style saves type=stamp with variant=points, wider range, and points_per_visit", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Points Club" }));
+    await user.click(screen.getByRole("button", { name: "Points card" }));
     await goToBasics(user);
     expect(screen.queryByLabelText("Points required")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Points per visit")).toBeInTheDocument();
@@ -477,7 +531,7 @@ describe("SetupForm type picker", () => {
   it("Points Club defaults to catalog mode, hides stamps_required, and submits the catalog", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
@@ -486,7 +540,7 @@ describe("SetupForm type picker", () => {
     );
     // Points Club is a single-style family (like Stamp Card) — one click
     // completes selection immediately, no style sub-step.
-    await user.click(screen.getByRole("button", { name: "Points Club" }));
+    await user.click(screen.getByRole("button", { name: "Points card" }));
     await goToBasics(user);
 
     expect(screen.queryByLabelText("Points required")).not.toBeInTheDocument();
@@ -506,14 +560,14 @@ describe("SetupForm type picker", () => {
   it("picking Payment offset submits the rate instead of a catalog", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Points Club" }));
+    await user.click(screen.getByRole("button", { name: "Points card" }));
     await goToBasics(user);
     await user.type(screen.getByLabelText("Card name"), "Coffee Points");
     await user.type(screen.getByLabelText("Reward"), "unused");
@@ -532,15 +586,17 @@ describe("SetupForm type picker", () => {
   it("Fill the Cup style saves type=plant with variant=cup and the fill-specific label", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Growth" }));
-    await user.click(screen.getByRole("button", { name: "Fill the Cup" }));
+    await user.click(screen.getByRole("button", { name: "Progress card" }));
+    await user.click(
+      screen.getByRole("button", { name: "Progress card · cup" }),
+    );
     await goToBasics(user);
     expect(screen.getByText("Visits to fill")).toBeInTheDocument();
 
@@ -558,15 +614,17 @@ describe("SetupForm type picker", () => {
   it("Growth family's Sprout style still saves type=plant with variant=plant and the bloom-specific label", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Growth" }));
-    await user.click(screen.getByRole("button", { name: "Sprout" }));
+    await user.click(screen.getByRole("button", { name: "Progress card" }));
+    await user.click(
+      screen.getByRole("button", { name: "Progress card · plant" }),
+    );
     await goToBasics(user);
     expect(screen.getByText("Visits to bloom")).toBeInTheDocument();
 
@@ -584,15 +642,17 @@ describe("SetupForm type picker", () => {
   it("Spin the Wheel style shows segment rows, the odds-weight tooltip, and saves segments", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Chance Card" }));
-    await user.click(screen.getByRole("button", { name: "Spin the Wheel" }));
+    await user.click(screen.getByRole("button", { name: "Lucky draw card" }));
+    await user.click(
+      screen.getByRole("button", { name: "Lucky draw card · spin the wheel" }),
+    );
     await goToBasics(user);
 
     expect(screen.getByText("Wheel segments")).toBeInTheDocument();
@@ -622,15 +682,17 @@ describe("SetupForm type picker", () => {
   it("Scratch Card style shows the cover picker and submits the chosen style", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Chance Card" }));
-    await user.click(screen.getByRole("button", { name: "Scratch Card" }));
+    await user.click(screen.getByRole("button", { name: "Lucky draw card" }));
+    await user.click(
+      screen.getByRole("button", { name: "Lucky draw card · scratch" }),
+    );
     await goToBasics(user);
     await user.type(screen.getByLabelText("Card name"), "Lucky scratch");
     await user.type(screen.getByLabelText("Reward"), "Free kopi");
@@ -649,7 +711,7 @@ describe("SetupForm type picker", () => {
   it("stamp quick-pick chips set stamps required", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
@@ -664,7 +726,7 @@ describe("SetupForm type picker", () => {
 
   it("shows the type-picker heading and both card-details cards", () => {
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
@@ -678,7 +740,7 @@ describe("SetupForm type picker", () => {
 
   it("edit mode shows the locked type label and preview together, no picker", () => {
     render(
-      <SetupForm
+      <ProSetupForm
         program={
           {
             id: "p1",
@@ -700,7 +762,7 @@ describe("SetupForm type picker", () => {
     );
     expect(screen.getByText("Stamp card")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Lucky Tap" }),
+      screen.queryByRole("button", { name: "Lucky draw card · tap" }),
     ).not.toBeInTheDocument();
     expect(screen.getAllByText("0/10 stamps")[0]).toBeInTheDocument();
   });
@@ -708,7 +770,7 @@ describe("SetupForm type picker", () => {
   it("shows the head-start percent input only for stamp/plant with the toggle on, and submits it", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
@@ -720,11 +782,13 @@ describe("SetupForm type picker", () => {
     await user.type(screen.getByLabelText("Reward"), "Free kopi");
     await goToRules(user);
     expect(
-      screen.queryByLabelText("Head start amount"),
+      screen.queryByLabelText("Head start (% of the card)"),
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByLabelText(/give new customers a head start/i));
-    const percentInput = screen.getByLabelText("Head start amount");
+    await user.click(
+      screen.getByLabelText(/give new customers free stamps to start/i),
+    );
+    const percentInput = screen.getByLabelText("Head start (% of the card)");
     expect(percentInput).toHaveValue(20);
 
     await user.clear(percentInput);
@@ -760,7 +824,7 @@ describe("SetupForm create-flow step wizard", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("disables Next: Rules until a card name is entered, then enables it", async () => {
+  it("explains and focuses the name field when Next: Rules is pressed without a name", async () => {
     const user = userEvent.setup();
     render(
       <SetupForm
@@ -771,10 +835,19 @@ describe("SetupForm create-flow step wizard", () => {
       />,
     );
     await goToBasics(user);
-    expect(screen.getByRole("button", { name: "Next: Rules" })).toBeDisabled();
+    const next = screen.getByRole("button", { name: "Next: Rules" });
+    expect(next).toBeEnabled();
+
+    await user.click(next);
+    expect(screen.getByRole("status")).toHaveTextContent(/card name/i);
+    expect(next).toHaveAttribute("aria-describedby", "basics-hint");
+    expect(screen.getByLabelText("Card name")).toHaveFocus();
+    expect(screen.queryByLabelText(/reward expires after/i)).not.toBeVisible();
 
     await user.type(screen.getByLabelText("Card name"), "Coffee card");
-    expect(screen.getByRole("button", { name: "Next: Rules" })).toBeEnabled();
+    expect(screen.queryByRole("status")).toBeNull();
+    await user.click(next);
+    expect(screen.getByText(/^more options/i)).toBeVisible();
   });
 
   it("going Back from Basics to Type preserves the entered card name", async () => {
@@ -797,33 +870,6 @@ describe("SetupForm create-flow step wizard", () => {
 
     await goToBasics(user);
     expect(screen.getByLabelText("Card name")).toHaveValue("Coffee card");
-  });
-
-  it("keeps the stamp mark section collapsed behind 'Show advanced options' until asked for", async () => {
-    const user = userEvent.setup();
-    render(
-      <SetupForm
-        program={null}
-        isEdit={false}
-        replacingId={null}
-        replacingType={null}
-      />,
-    );
-    await goToBasics(user);
-    await user.type(screen.getByLabelText("Card name"), "Coffee card");
-    await goToRules(user);
-
-    expect(
-      screen.queryByRole("radio", { name: "Preset icon" }),
-    ).not.toBeInTheDocument();
-    await user.click(
-      screen.getByRole("button", {
-        name: "Show advanced options (stamp mark)",
-      }),
-    );
-    expect(
-      screen.getByRole("radio", { name: "Preset icon" }),
-    ).toBeInTheDocument();
   });
 
   it("edit mode never shows the step indicator or wizard Next/Back controls", () => {
@@ -863,15 +909,17 @@ describe("SetupForm reward expiry field", () => {
   it("hides the reward-expiry field for a lucky card", async () => {
     const user = userEvent.setup();
     render(
-      <SetupForm
+      <ProSetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Chance Card" }));
-    await user.click(screen.getByRole("button", { name: "Lucky Tap" }));
+    await user.click(screen.getByRole("button", { name: "Lucky draw card" }));
+    await user.click(
+      screen.getByRole("button", { name: "Lucky draw card · tap" }),
+    );
     expect(
       screen.queryByLabelText(/reward expires after/i),
     ).not.toBeInTheDocument();
@@ -924,7 +972,7 @@ describe("SetupForm reward cost field", () => {
       />,
     );
     expect(
-      screen.getByLabelText("Reward cost (SGD, optional)"),
+      screen.getByLabelText("What one reward costs you (SGD, optional)"),
     ).toBeInTheDocument();
   });
 
@@ -937,9 +985,9 @@ describe("SetupForm reward cost field", () => {
         replacingType={null}
       />,
     );
-    expect(screen.getByLabelText("Reward cost (SGD, optional)")).toHaveValue(
-      "1.50",
-    );
+    expect(
+      screen.getByLabelText("What one reward costs you (SGD, optional)"),
+    ).toHaveValue("1.50");
   });
 
   it("submits reward_cost_dollars on save", async () => {
@@ -953,7 +1001,7 @@ describe("SetupForm reward cost field", () => {
       />,
     );
     await user.type(
-      screen.getByLabelText("Reward cost (SGD, optional)"),
+      screen.getByLabelText("What one reward costs you (SGD, optional)"),
       "2.4",
     );
     await user.click(screen.getByRole("button", { name: "Save changes" }));
@@ -1029,37 +1077,67 @@ describe("SetupForm edit-impact dialog", () => {
   });
 });
 
-describe("SetupForm Pro gating", () => {
-  it("badges a locked family tile on Step 1 for a free vendor, none for Pro", () => {
-    const { unmount } = render(
-      <SetupForm
-        program={null}
-        isEdit={false}
-        replacingId={null}
-        replacingType={null}
-      />,
-    );
-    const growthTile = screen.getByRole("button", { name: "Growth" });
-    expect(growthTile.querySelector("svg")).not.toBeNull();
-    const stampTile = screen.getByRole("button", { name: "Stamp Card" });
-    expect(stampTile.querySelector("svg")).toBeNull();
-    unmount();
+function hiddenValue(container: HTMLElement, name: string) {
+  return container.querySelector<HTMLInputElement>(`input[name="${name}"]`)
+    ?.value;
+}
 
+describe("SetupForm Pro teaser", () => {
+  it("shows a free vendor the stamp card as selected plus one read-only Pro row", async () => {
+    const user = userEvent.setup();
     render(
       <SetupForm
         program={null}
         isEdit={false}
         replacingId={null}
         replacingType={null}
-        allowedFamilies={["stamp", "growth", "points", "chance"]}
       />,
     );
+    const selected = screen.getByTestId("selected-card-type");
+    expect(selected).toHaveTextContent("Stamp card");
     expect(
-      screen.getByRole("button", { name: "Growth" }).querySelector("svg"),
-    ).toBeNull();
+      screen.queryByRole("button", { name: "Progress card" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Stamp card" }),
+    ).not.toBeInTheDocument();
+
+    expect(screen.getByRole("link", { name: "See Pro" })).toHaveAttribute(
+      "href",
+      "/dashboard/plan",
+    );
+    await user.click(screen.getByText("Unlock more card types with Pro"));
+    expect(
+      within(
+        screen
+          .getByText("Unlock more card types with Pro")
+          .closest("details") as HTMLElement,
+      ).getAllByRole("listitem"),
+    ).toHaveLength(3);
+    expect(screen.getByText("Points card")).toBeInTheDocument();
+    expect(screen.getByText("Lucky draw card")).toBeInTheDocument();
+
+    await user.click(screen.getByText("Progress card"));
+    expect(screen.getByTestId("selected-card-type")).toBeInTheDocument();
   });
 
-  it("badges locked stamp styles and the custom-color note for a free vendor editing a stamp card", () => {
+  it("shows a paid vendor every family tile and no teaser", () => {
+    render(
+      <ProSetupForm
+        program={null}
+        isEdit={false}
+        replacingId={null}
+        replacingType={null}
+      />,
+    );
+    expect(screen.getAllByRole("button", { name: /card$/i })).toHaveLength(4);
+    expect(
+      screen.queryByText("Unlock more card types with Pro"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Pro")).not.toBeInTheDocument();
+  });
+
+  it("collapses locked stamp styles to one teaser line and a disabled colour picker", () => {
     render(
       <SetupForm
         program={stampProgram}
@@ -1068,17 +1146,24 @@ describe("SetupForm Pro gating", () => {
         replacingType={null}
       />,
     );
-
-    const wax = screen.getByRole("radio", { name: "Wax seal" });
-    expect(wax.querySelector("svg")).not.toBeNull();
-    const dots = screen.getByRole("radio", { name: "Classic dots" });
-    expect(dots.querySelector("svg")).toBeNull();
     expect(
-      screen.getByText(/custom colors are not available yet/i),
+      screen.queryByRole("radio", { name: "Wax seal" }),
+    ).not.toBeInTheDocument();
+    // A single free style is not a choice, so the group is hidden.
+    expect(
+      screen.queryByRole("radio", { name: "Classic dots" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("More stamp looks with Pro")).toBeInTheDocument();
+    expect(
+      screen.getByText("Pick your own stamp color with Pro"),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Stamp color" })).toBeDisabled();
+    expect(
+      screen.queryByText(/custom colors are not available yet/i),
+    ).not.toBeInTheDocument();
   });
 
-  it("shows no stamp-style lock badges or custom-color note for a Pro vendor", () => {
+  it("shows paid stamp styles as options and enables the colour picker", () => {
     render(
       <SetupForm
         program={stampProgram}
@@ -1089,12 +1174,106 @@ describe("SetupForm Pro gating", () => {
         allowedCustomColor={true}
       />,
     );
+    expect(screen.getByRole("radio", { name: "Wax seal" })).toBeEnabled();
+    expect(screen.queryByText("More stamp looks with Pro")).toBeNull();
+    expect(screen.getByRole("button", { name: "Stamp color" })).toBeEnabled();
+  });
 
-    const wax = screen.getByRole("radio", { name: "Wax seal" });
-    expect(wax.querySelector("svg")).toBeNull();
-    expect(
-      screen.queryByText(/custom colors are not available yet/i),
-    ).not.toBeInTheDocument();
+  it("falls back to the stamp card when a restored draft names a locked type, style and colour", () => {
+    window.localStorage.setItem(
+      "loopkit:setup-draft:v1",
+      JSON.stringify({
+        step: 0,
+        fields: {
+          type: "plant",
+          variant: "plant",
+          name: "Drafted name",
+          stampStyle: "seal",
+          stampColor: "#ff0000",
+        },
+      }),
+    );
+    const { container } = render(
+      <SetupForm
+        program={null}
+        isEdit={false}
+        replacingId={null}
+        replacingType={null}
+      />,
+    );
+    expect(hiddenValue(container, "type")).toBe("stamp");
+    expect(hiddenValue(container, "variant")).toBe("dots");
+    expect(hiddenValue(container, "stamp_style")).toBe("dots");
+    expect(hiddenValue(container, "stamp_color")).toBe("");
+    expect(screen.getByLabelText("Card name")).toHaveValue("Drafted name");
+  });
+
+  it("settles the entitlement fallback without looping", () => {
+    let renders = 0;
+    const { result, rerender } = renderHook(() => {
+      renders += 1;
+      return useSetupFormState({
+        program: { ...stampProgram, type: "wheel" },
+        isEdit: false,
+        replacingId: "p1",
+        replacingType: "wheel",
+      });
+    });
+    expect(result.current.type).toBe("stamp");
+    expect(result.current.variant).toBe("dots");
+    // A fix that kept re-triggering would keep rendering; once settled, an
+    // unrelated rerender costs exactly one more render.
+    const settled = renders;
+    rerender();
+    expect(renders).toBe(settled + 1);
+  });
+
+  it("falls back for a change-type form opened on a locked type", () => {
+    const { container } = render(
+      <SetupForm
+        program={{ ...stampProgram, type: "wheel" }}
+        isEdit={false}
+        replacingId="p1"
+        replacingType="wheel"
+      />,
+    );
+    expect(hiddenValue(container, "type")).toBe("stamp");
+    expect(screen.getByLabelText("Card name")).toHaveValue("Coffee Stamps");
+  });
+
+  it("keeps the typed name and reward when switching type in the change-type flow", async () => {
+    const user = userEvent.setup();
+    render(
+      <ProSetupForm
+        program={stampProgram}
+        isEdit={false}
+        replacingId="p1"
+        replacingType="stamp"
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Points card" }));
+    expect(screen.getByLabelText("Card name")).toHaveValue("Coffee Stamps");
+    expect(screen.getByLabelText("Reward")).toHaveValue("Free kopi");
+  });
+
+  it("places stamp mark and stamp style inside Rules' More options when creating", async () => {
+    const user = userEvent.setup();
+    render(
+      <SetupForm
+        program={null}
+        isEdit={false}
+        replacingId={null}
+        replacingType={null}
+      />,
+    );
+    await goToBasics(user);
+    await user.type(screen.getByLabelText("Card name"), "Coffee card");
+    await goToRules(user);
+    const more = screen.getByText(/^More options \(/).closest("details");
+    expect(more).not.toBeNull();
+    expect(more).not.toHaveAttribute("open");
+    expect(more).toContainElement(screen.getByText("Stamp mark"));
+    expect(more).toContainElement(screen.getByText("Stamp style"));
   });
 });
 
@@ -1115,5 +1294,265 @@ describe("SetupForm preset chips", () => {
     expect(chip).toHaveClass("pointer-coarse:h-11");
     await user.pointer({ keys: "[TouchA]", target: chip });
     expect(screen.getByLabelText("Stamps required")).toHaveValue(15);
+  });
+});
+
+describe("SetupForm wizard mobile flow", () => {
+  function renderNew() {
+    return render(
+      <SetupForm
+        program={null}
+        isEdit={false}
+        replacingId={null}
+        replacingType={null}
+      />,
+    );
+  }
+
+  it("shows a preview peek and marks the active step on every step", async () => {
+    const user = userEvent.setup();
+    renderNew();
+    const active = () =>
+      document.querySelector('[aria-current="step"]')?.textContent;
+
+    expect(screen.getAllByText("Customer preview").length).toBeGreaterThan(0);
+    expect(active()).toBe("1. Type");
+    await goToBasics(user);
+    expect(screen.getAllByText("Customer preview").length).toBeGreaterThan(0);
+    expect(active()).toBe("2. Basics");
+    await user.type(screen.getByLabelText("Card name"), "Kopi");
+    await goToRules(user);
+    expect(screen.getAllByText("Customer preview").length).toBeGreaterThan(0);
+    expect(active()).toBe("3. Rules");
+  });
+
+  it("expands the compact preview on demand", async () => {
+    const user = userEvent.setup();
+    renderNew();
+    const toggle = screen.getByRole("button", { name: "Show full preview" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+    expect(
+      screen.getByRole("button", { name: "Hide full preview" }),
+    ).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("pushes ?step= when moving between steps", async () => {
+    const user = userEvent.setup();
+    renderNew();
+    await goToBasics(user);
+    expect(pushMock).toHaveBeenCalledWith("/setup/new?step=basics");
+  });
+
+  it("opens the step named in the URL", async () => {
+    searchParamsRef.current = new URLSearchParams("step=basics");
+    renderNew();
+    expect(screen.getByLabelText("Card name")).toBeVisible();
+  });
+
+  it("falls back to the type step for an invalid ?step=", async () => {
+    searchParamsRef.current = new URLSearchParams("step=bogus");
+    renderNew();
+    expect(screen.getByRole("button", { name: "Next: Basics" })).toBeVisible();
+    await waitFor(() =>
+      expect(replaceMock).toHaveBeenCalledWith("/setup/new?step=type"),
+    );
+  });
+
+  it("sends a rules deep link with no name to basics", async () => {
+    searchParamsRef.current = new URLSearchParams("step=rules");
+    renderNew();
+    await waitFor(() =>
+      expect(replaceMock).toHaveBeenCalledWith("/setup/new?step=basics"),
+    );
+    expect(screen.getByLabelText("Card name")).toBeVisible();
+  });
+
+  it("saves a draft and restores it on the next visit", async () => {
+    const user = userEvent.setup();
+    const first = renderNew();
+    await goToBasics(user);
+    await user.type(screen.getByLabelText("Card name"), "Kopi card");
+    first.unmount();
+
+    searchParamsRef.current = new URLSearchParams("step=basics");
+    renderNew();
+    await waitFor(() =>
+      expect(screen.getByLabelText("Card name")).toHaveValue("Kopi card"),
+    );
+  });
+
+  it("resumes the saved step when the URL has none", async () => {
+    const user = userEvent.setup();
+    const first = renderNew();
+    await goToBasics(user);
+    await user.type(screen.getByLabelText("Card name"), "Kopi card");
+    first.unmount();
+
+    renderNew();
+    await waitFor(() =>
+      expect(screen.getByLabelText("Card name")).toBeVisible(),
+    );
+    expect(replaceMock).toHaveBeenCalledWith("/setup/new?step=basics");
+  });
+
+  it("clears the draft once the card is created", async () => {
+    const user = userEvent.setup();
+    renderNew();
+    await goToBasics(user);
+    await user.type(screen.getByLabelText("Card name"), "Kopi card");
+    await user.type(
+      screen.getByLabelText(/reward/i, { selector: "#reward_text" }),
+      "Free kopi",
+    );
+    await goToRules(user);
+    expect(
+      window.localStorage.getItem("loopkit:setup-draft:v1"),
+    ).not.toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Create card" }));
+    await waitFor(() =>
+      expect(window.localStorage.getItem("loopkit:setup-draft:v1")).toBeNull(),
+    );
+  });
+
+  it("still works when storage throws", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    renderNew();
+    await goToBasics(user);
+    expect(screen.getByLabelText("Card name")).toBeVisible();
+    vi.restoreAllMocks();
+  });
+
+  async function fillValidBasics(user: ReturnType<typeof userEvent.setup>) {
+    await goToBasics(user);
+    await user.type(screen.getByLabelText("Card name"), "Kopi card");
+    await user.type(
+      screen.getByLabelText(/reward/i, { selector: "#reward_text" }),
+      "Free kopi",
+    );
+    await goToRules(user);
+  }
+
+  it("drops a malformed draft instead of restoring it", async () => {
+    window.localStorage.setItem(
+      "loopkit:setup-draft:v1",
+      JSON.stringify({ step: 1, fields: { name: 42, segments: "nope" } }),
+    );
+    renderNew();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Next: Basics" }),
+      ).toBeVisible(),
+    );
+    expect(screen.getByLabelText("Card name")).toHaveValue("");
+    expect(
+      window.localStorage.getItem("loopkit:setup-draft:v1") ?? "",
+    ).not.toContain("nope");
+  });
+
+  it("drops a draft that is not JSON", async () => {
+    window.localStorage.setItem("loopkit:setup-draft:v1", "{broken");
+    renderNew();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Next: Basics" }),
+      ).toBeVisible(),
+    );
+  });
+
+  it("keeps the draft when the form unmounts while the save is still pending", async () => {
+    const user = userEvent.setup();
+    const gate: { release?: (value: object) => void } = {};
+    saveMock.mockImplementationOnce(
+      () => new Promise<object>((resolve) => (gate.release = resolve)),
+    );
+    const view = renderNew();
+    await fillValidBasics(user);
+    await user.click(screen.getByRole("button", { name: "Create card" }));
+    view.unmount();
+    expect(
+      window.localStorage.getItem("loopkit:setup-draft:v1"),
+    ).not.toBeNull();
+    // React runs form actions one at a time, so a hung one would block later tests.
+    gate.release?.({});
+  });
+
+  it("clears the draft once the browser lands on the new card", async () => {
+    const user = userEvent.setup();
+    const gate: { release?: (value: object) => void } = {};
+    saveMock.mockImplementationOnce(
+      () => new Promise<object>((resolve) => (gate.release = resolve)),
+    );
+    const view = renderNew();
+    await fillValidBasics(user);
+    await user.click(screen.getByRole("button", { name: "Create card" }));
+    view.unmount();
+    window.history.replaceState({}, "", "/dashboard?p=abc");
+    await waitFor(
+      () =>
+        expect(
+          window.localStorage.getItem("loopkit:setup-draft:v1"),
+        ).toBeNull(),
+      { timeout: 3000 },
+    );
+    window.history.replaceState({}, "", "/");
+    gate.release?.({});
+  });
+
+  it("keeps the draft when the save reports an error", async () => {
+    const user = userEvent.setup();
+    saveMock.mockResolvedValueOnce({ error: "Could not save" });
+    renderNew();
+    await fillValidBasics(user);
+    await user.click(screen.getByRole("button", { name: "Create card" }));
+    await screen.findByText("Could not save");
+    expect(
+      window.localStorage.getItem("loopkit:setup-draft:v1"),
+    ).not.toBeNull();
+  });
+
+  it("opens Rules from a deep link when the saved draft has a name, with no extra redirect", async () => {
+    window.localStorage.setItem(
+      "loopkit:setup-draft:v1",
+      JSON.stringify({ step: 1, fields: { name: "Kopi card" } }),
+    );
+    searchParamsRef.current = new URLSearchParams("step=rules");
+    renderNew();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Create card" })).toBeVisible(),
+    );
+    expect(replaceMock).not.toHaveBeenCalled();
+  });
+
+  it("shows the missing-name hint muted first, then as an error on the field", async () => {
+    const user = userEvent.setup();
+    renderNew();
+    await goToBasics(user);
+    const hint = screen.getByRole("status");
+    expect(hint).toHaveClass("text-muted-foreground");
+    await goToRules(user);
+    expect(hint).toHaveClass("text-destructive");
+    const field = screen.getByLabelText("Card name");
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    expect(field).toHaveAttribute("aria-describedby", "basics-hint");
+  });
+
+  it("does not keep a draft for the edit flow", async () => {
+    render(
+      <SetupForm
+        program={stampProgram}
+        isEdit
+        replacingId={null}
+        replacingType={null}
+      />,
+    );
+    expect(window.localStorage.getItem("loopkit:setup-draft:v1")).toBeNull();
   });
 });

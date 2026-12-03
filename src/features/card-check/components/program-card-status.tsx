@@ -158,7 +158,7 @@ export function ProgramCardStatus({
               <p className="text-xs font-medium">{v.rewardText}</p>
               {v.codeIssued ? (
                 <p className="text-xs text-muted-foreground">
-                  qkit code issued
+                  QKit code issued
                 </p>
               ) : (
                 <div

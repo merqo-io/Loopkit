@@ -6,7 +6,7 @@ Project-specific detail moved out of `AGENTS.md`. The table-by-table data model
 
 ## Vendor Telegram Connect / Phase A2 (2026-08-16, supersedes Phase A)
 
-loopkit no longer runs its own Telegram bot. Phase A (deep-link QR in
+LoopKit no longer runs its own Telegram bot. Phase A (deep-link QR in
 `/dashboard/settings`, `src/lib/telegram.ts`/`telegram-link.ts`, the
 `src/app/api/telegram/webhook/` route, `loopkit.vendor_telegram`/
 `loopkit.telegram_link_tokens` from migration `0036`) was retired in full:
@@ -14,7 +14,7 @@ those tables were dropped by migration `0037`, and every file above was
 deleted. `redeemAction`'s vendor alert (`notifyRedemptionOnTelegram`,
 `src/app/dashboard/redeem-actions.ts`) now calls `notifyVendor`
 (`src/lib/merqo-customer-notify.ts`), which posts to merqo's shared bot via
-`POST /api/merqo/notify-vendor`. A vendor who had linked loopkit's own bot
+`POST /api/merqo/notify-vendor`. A vendor who had linked LoopKit's own bot
 must reconnect once via merqo's own profile page; no data carried over. A
 missing connection or a send failure is caught and logged, never surfaces to
 `redeemAction`'s own result. See
@@ -22,16 +22,16 @@ missing connection or a send failure is caught and logged, never surfaces to
 
 ## Customer Telegram connect (2026-08-16)
 
-loopkit's reuse-only half of the cross-kit Phase B+D design. `redeemAction`
+LoopKit's reuse-only half of the cross-kit Phase B+D design. `redeemAction`
 also calls `notifyCustomerByPhone` (`src/lib/merqo-customer-notify.ts`) as a
 sibling to the vendor alert above, posting to merqo's
 `/api/merqo/notify-customer` endpoint in its `phone` lookup mode (never
-`notify_ref`, since loopkit has no prior connect-token round to attach one
+`notify_ref`, since LoopKit has no prior connect-token round to attach one
 to). This only reaches a customer who already has a **standing** Telegram
-connection with merqo from having connected via qkit _with a matching phone
-number_; a Telegram-only qkit connection (no phone) or a customer who never
+connection with merqo from having connected via QKit _with a matching phone
+number_; a Telegram-only QKit connection (no phone) or a customer who never
 connected at all is a silent no-op, not a bug to work around. No new UI, no
-new table, no connect flow on loopkit's side. `MERQO_BASE_URL`/
+new table, no connect flow on LoopKit's side. `MERQO_BASE_URL`/
 `MERQO_CUSTOMER_SECRET` are optional; a missing value no-ops the same way the
 Telegram vars above do. See
 `superpowers/specs/2026-08-16-customer-telegram-connect-design.md`.

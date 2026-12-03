@@ -4,7 +4,7 @@
 - program-card-status.tsx renders progress, card and voucher QR codes, and a saveable card code. Fresh-cycle reset is available only for an expired card; lost credentials require the shop. Retired-card notices are optional local preferences, written without em dashes (guarded by `src/components/landing/guardrails.test.tsx`). Card and voucher QR wells use the `bg-paper` token, light in both themes so the code stays scannable.
 - points-catalog-picker.tsx submits vendor and program scope; the server reads the capability cookie and the database checks ownership and balance. Pending state always clears after failures.
 - birthday-field.tsx submits an optional birthday through the proof-checked `setCustomerBirthdayAction` in `../api/card-actions`.
-- marketing-consent-toggle.tsx is the card-view switch for offers by message. It shows the consent wording, withdraws or opts in through setMarketingConsentAction (`../api/consent-actions`), and flags a failed save from the join.
+- marketing-consent-toggle.tsx is the card-view control for offers by message. It shows the consent wording, a confirmed "Stop marketing messages" button and a "Turn on offers" button, both through setMarketingConsentAction (`../api/consent-actions`), and flags a failed save from the join.
 - erase-data.tsx is the two-step "Delete my data at this shop" control. It calls eraseMyDataAction (`../api/consent-actions`) after an explicit confirm and, on success, check-form returns to the join form.
 - check-form.tsx asks for confirmation (`ConfirmDialog`: Keep card / Forget card) before forgetting the saved card on this browser, and its summary link reads "Not you? Change number".
 - check-form.tsx also renders the shared unticked MarketingOptIn checkbox on the join form and the toggle once cards are found.
@@ -25,6 +25,6 @@ Customer-facing copy has no emoji or contractions.
 
 `birthday-field.tsx` uses the shared Select for month and day (44px triggers) and `check-form.tsx` renders "Change number" with the shared `Button`.
 
-`use-at-qkit-button.tsx` is the "Use at qkit checkout" control on each voucher: it confirms, calls `spendVoucherAtQkitAction`, then shows the `LK-` code with a copy button; a voucher already spent for a code shows "Show code" instead, which re-calls the action and gets the same code; `use-at-qkit-button.dom.test.tsx` covers it.
+`use-at-qkit-button.tsx` is the "Use at QKit checkout" control on each voucher: it confirms, calls `spendVoucherAtQkitAction`, then shows the `LK-` code with a copy button; a voucher already spent for a code shows "Show code" instead, which re-calls the action and gets the same code; `use-at-qkit-button.dom.test.tsx` covers it.
 
 `program-card-status.tsx` (retired-card notice) uses the shared `readStored`/`writeStored`/`useMediaQuery` helpers from `@merqo/ui` instead of local storage and media-query code, as do the visits trend, remember-program and serve-cta modules elsewhere in this slice.

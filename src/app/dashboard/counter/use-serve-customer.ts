@@ -96,6 +96,7 @@ export type ServeCustomerProps = {
   shopJoinQrSvg: string;
   shopJoinLink: string;
   showBranding?: boolean;
+  scanCooldownMinutes?: number;
 };
 
 export function useServeCustomer({

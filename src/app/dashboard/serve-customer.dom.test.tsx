@@ -33,6 +33,10 @@ vi.mock("@/app/dashboard/stamp-actions", () => ({
   adjustStampAction,
 }));
 vi.mock("@/app/dashboard/lookup-actions", () => ({ lookupAction }));
+vi.mock("@/app/dashboard/counter/stamp-qr-actions", () => ({
+  mintStampQrAction: vi.fn(),
+  saveScanCooldownAction: vi.fn(),
+}));
 vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
 }));

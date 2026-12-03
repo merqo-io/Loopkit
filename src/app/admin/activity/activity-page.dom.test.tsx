@@ -51,7 +51,7 @@ describe("AdminActivityPage", () => {
     render(await AdminActivityPage());
 
     expect(screen.getByText("Vendor provisioned (merqo)")).toBeInTheDocument();
-    expect(screen.getByText("Merqo (system)")).toBeInTheDocument();
+    expect(screen.getByText("merqo (system)")).toBeInTheDocument();
     expect(
       screen.getByText('already_existed: false, plan: "free"'),
     ).toBeInTheDocument();

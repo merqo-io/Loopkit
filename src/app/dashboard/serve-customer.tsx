@@ -23,6 +23,7 @@ export function ServeCustomer({
   shopJoinQrSvg,
   shopJoinLink,
   showBranding = true,
+  scanCooldownMinutes = 60,
 }: ServeCustomerProps) {
   const {
     pending,
@@ -74,6 +75,8 @@ export function ServeCustomer({
             shopJoinQrSvg={shopJoinQrSvg}
             shopJoinLink={shopJoinLink}
             showBranding={showBranding}
+            programType={type}
+            scanCooldownMinutes={scanCooldownMinutes}
             onCreated={handleCreated}
           />
 

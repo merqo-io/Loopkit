@@ -10,7 +10,7 @@ The public Terms of Service page.
   (`@merqo/ui`'s `LegalPage`, see `../legal-page-client.tsx`) with
   `doc="terms" kit="loopkit"`. The component brings its own prose container,
   so there's no local layout. The `kit` prop scopes the rendered Annex to
-  loopkit's own schedule only, not every sibling kit's. Exports
+  LoopKit's own schedule only, not every sibling kit's. Exports
   `legalPageMetadata("terms")` as `metadata`. Tested in `../page.dom.test.tsx`.
 
 ## Parent

@@ -3,12 +3,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const { claimEarnActionMock } = vi.hoisted(() => ({
+const { claimEarnActionMock, claimScanActionMock } = vi.hoisted(() => ({
   claimEarnActionMock: vi.fn(),
+  claimScanActionMock: vi.fn(),
 }));
 
 vi.mock("./actions", () => ({
   claimEarnAction: claimEarnActionMock,
+  claimScanAction: claimScanActionMock,
 }));
 
 import { EarnForm } from "./earn-form";
@@ -27,6 +29,20 @@ describe("EarnForm", () => {
     ).toBeInTheDocument();
     const hidden = container.querySelector('input[name="order"]');
     expect(hidden).toHaveValue("o1");
+  });
+
+  it("submits a scan code through the scan action instead of an order id", async () => {
+    claimScanActionMock.mockResolvedValue({ status: "idle" });
+    const { container } = render(<EarnForm shopName="Kaya" stampToken="tok" />);
+    expect(container.querySelector('input[name="order"]')).toBeNull();
+    expect(container.querySelector('input[name="t"]')).toHaveValue("tok");
+    await userEvent.type(
+      screen.getByLabelText("Your phone number"),
+      "91234567",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Claim stamp" }));
+    expect(claimScanActionMock).toHaveBeenCalled();
+    expect(claimEarnActionMock).not.toHaveBeenCalled();
   });
 
   it("tells the customer why their phone and name are collected, with a privacy link", () => {

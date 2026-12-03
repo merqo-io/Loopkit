@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Receiver for merqo's subscription entitlement push. Merqo owns plans and
-billing; loopkit only caches the result.
+Receiver for merqo's subscription entitlement push. merqo owns plans and
+billing; LoopKit only caches the result.
 
 ## Contents
 

@@ -325,6 +325,24 @@ export type DatabaseFunctions = {
     Args: { p_order_id: string };
     Returns: string | null;
   };
+  scan_stamp_vendor: {
+    Args: { p_program: string };
+    Returns: string | null;
+  };
+  set_scan_cooldown: {
+    Args: { p_program: string; p_minutes: number };
+    Returns: void;
+  };
+  customer_scan_stamp_claim: {
+    Args: {
+      p_program: string;
+      p_nonce: string;
+      p_phone: string;
+      p_name: string | null;
+      p_token?: string | null;
+    };
+    Returns: Json;
+  };
   customer_qkit_earn_claim: {
     Args: {
       p_order_id: string;

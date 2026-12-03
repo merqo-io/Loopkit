@@ -7,12 +7,12 @@ describe("Footer", () => {
   it("renders the wordmark, tagline, copyright line, and sign-in link matching qkit's single-row layout", () => {
     render(<Footer />);
 
-    expect(screen.getByRole("link", { name: "loopkit home" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "LoopKit home" })).toHaveAttribute(
       "href",
       "/",
     );
-    expect(screen.getByText("a Merqo kit")).toBeInTheDocument();
-    expect(screen.getByText("© 2026 Merqo")).toBeInTheDocument();
+    expect(screen.getByText("a merqo kit")).toBeInTheDocument();
+    expect(screen.getByText("© 2026 merqo")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Vendor sign in →" }),
     ).toHaveAttribute("href", "/login");

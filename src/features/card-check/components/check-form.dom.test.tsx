@@ -223,7 +223,7 @@ describe("CheckForm", () => {
     await user.type(screen.getByLabelText("Your phone number"), "91234567");
     await user.click(screen.getByRole("button", { name: "Check my card" }));
     expect(
-      await screen.findByRole("switch", { name: "Offers by message" }),
-    ).toBeChecked();
+      await screen.findByRole("button", { name: "Stop marketing messages" }),
+    ).toBeInTheDocument();
   });
 });

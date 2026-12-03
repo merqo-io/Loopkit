@@ -1,17 +1,15 @@
 "use client";
 
-import { Input, Label, cn } from "@merqo/ui/primitives";
+import { Button, Input, Label } from "@merqo/ui/primitives";
 
 import { Section } from "@/components/section";
 
-import { InfoTooltip } from "@merqo/ui";
-import { ColorPicker } from "@/components/color-picker";
+import { ColorPicker, FORM_LABEL_CLASS, InfoTooltip } from "@merqo/ui";
 import { Tag } from "lucide-react";
 
 import type { SetupFormState } from "./use-setup-form-state";
 import { MECHANIC_ART } from "@/lib/tokens/mechanic-art";
-const labelClass =
-  "text-xs font-semibold uppercase tracking-wider text-muted-foreground";
+const labelClass = FORM_LABEL_CLASS;
 const DEFAULT_SEGMENT_COLOR = {
   reward: MECHANIC_ART.setup.hex10b981,
   loss: MECHANIC_ART.setup.hexfb7185,
@@ -69,7 +67,6 @@ export function SetupBasicsFields({
           placeholder="Free kopi"
           value={rewardText}
           onChange={(e) => setRewardText(e.target.value)}
-          className="h-11 rounded-xl"
         />
       </div>
     </Section>
@@ -128,7 +125,6 @@ function StampBasics({
           placeholder="Coffee card"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="h-11 rounded-xl"
         />
       </div>
       {variant === "points" ? (
@@ -148,25 +144,12 @@ function StampBasics({
             placeholder="10"
             value={stampsRequired}
             onChange={(e) => setStampsRequired(Number(e.target.value))}
-            className="h-11 rounded-xl"
           />
-          <div className="flex gap-1.5">
-            {[5, 10, 15].map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setStampsRequired(n)}
-                className={cn(
-                  "h-7 rounded-lg border px-2.5 text-xs pointer-coarse:h-11 pointer-coarse:min-w-11 font-semibold transition-colors",
-                  stampsRequired === n
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "bg-card text-muted-foreground hover:bg-muted/50",
-                )}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
+          <PresetChips
+            label="Quick picks for stamps required"
+            value={stampsRequired}
+            onPick={setStampsRequired}
+          />
         </div>
       )}
       {variant === "points" && (
@@ -184,7 +167,6 @@ function StampBasics({
             placeholder="10"
             value={pointsPerVisit}
             onChange={(e) => setPointsPerVisit(Number(e.target.value))}
-            className="h-11 rounded-xl"
           />
         </div>
       )}
@@ -217,7 +199,6 @@ function PlantBasics({
           placeholder="Grow-a-kopi"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="h-11 rounded-xl"
         />
       </div>
       <div className="space-y-2">
@@ -234,25 +215,12 @@ function PlantBasics({
           placeholder="5"
           value={visitsToBloom}
           onChange={(e) => setVisitsToBloom(Number(e.target.value))}
-          className="h-11 rounded-xl"
         />
-        <div className="flex gap-1.5">
-          {[5, 10, 15].map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setVisitsToBloom(n)}
-              className={cn(
-                "h-7 rounded-lg border px-2.5 text-xs pointer-coarse:h-11 pointer-coarse:min-w-11 font-semibold transition-colors",
-                visitsToBloom === n
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "bg-card text-muted-foreground hover:bg-muted/50",
-              )}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
+        <PresetChips
+          label="Quick picks for visits"
+          value={visitsToBloom}
+          onPick={setVisitsToBloom}
+        />
       </div>
     </div>
   );
@@ -308,7 +276,6 @@ function ChanceBasics({
           placeholder={chancePlaceholder(type)}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="h-11 rounded-xl"
         />
       </div>
 
@@ -335,7 +302,7 @@ function ChanceBasics({
             </p>
             <div className="space-y-2">
               {segments.map((segment, i) => (
-                <div key={i} className="space-y-1.5 rounded-xl border p-2">
+                <div key={i} className="space-y-1.5 rounded-md border p-2">
                   <div className="flex items-center gap-2">
                     <ColorPicker
                       label={`${segment.label || "Segment"} color`}
@@ -356,16 +323,17 @@ function ChanceBasics({
                         updateSegment(i, { label: e.target.value })
                       }
                       placeholder="Label"
-                      className="h-11 flex-1 rounded-xl"
+                      className="flex-1"
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => removeSegment(i)}
                       disabled={segments.length <= 2}
-                      className="h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold text-muted-foreground hover:bg-muted/50 disabled:opacity-40"
                     >
                       Remove
-                    </button>
+                    </Button>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Input
@@ -380,39 +348,41 @@ function ChanceBasics({
                         })
                       }
                       aria-label="Odds weight"
-                      className="h-11 w-20 rounded-xl"
+                      aria-describedby={`segment-odds-${i}`}
+                      className="w-20"
                     />
-                    <span className="text-xs font-medium text-muted-foreground">
+                    <span
+                      id={`segment-odds-${i}`}
+                      className="text-sm font-medium text-muted-foreground"
+                    >
                       ≈{segmentOddsPercent[i]}%
                     </span>
-                    <button
+                    <Button
                       type="button"
+                      variant={segment.is_reward ? "secondary" : "outline"}
+                      size="sm"
+                      aria-pressed={segment.is_reward}
                       onClick={() =>
                         updateSegment(i, {
                           is_reward: !segment.is_reward,
                         })
                       }
-                      className={cn(
-                        "h-11 shrink-0 rounded-xl border px-3 text-xs font-semibold transition-colors",
-                        segment.is_reward
-                          ? "border-gold bg-gold/10 text-gold-accent"
-                          : "bg-card text-muted-foreground hover:bg-muted/50",
-                      )}
                     >
                       {segment.is_reward ? "Reward" : "No win"}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
             </div>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              className="w-full"
               onClick={addSegment}
               disabled={segments.length >= 6}
-              className="h-11 w-full rounded-xl border text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted/50 disabled:opacity-40"
             >
               Add segment
-            </button>
+            </Button>
             <input
               type="hidden"
               name="segments"
@@ -436,7 +406,6 @@ function ChanceBasics({
                   e.target.value === "" ? undefined : Number(e.target.value),
                 )
               }
-              className="h-11 rounded-xl"
             />
           </div>
         </>
@@ -456,7 +425,6 @@ function ChanceBasics({
               placeholder="20"
               value={winPercent}
               onChange={(e) => setWinPercent(Number(e.target.value))}
-              className="h-11 rounded-xl"
             />
           </div>
           <div className="space-y-2">
@@ -473,12 +441,38 @@ function ChanceBasics({
               placeholder="8"
               value={pityCeiling ?? 8}
               onChange={(e) => setPityCeiling(Number(e.target.value))}
-              className="h-11 rounded-xl"
             />
           </div>
         </div>
       )}
     </>
+  );
+}
+
+function PresetChips({
+  label,
+  value,
+  onPick,
+}: {
+  label: string;
+  value: number;
+  onPick: (n: number) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex gap-1.5">
+      {[5, 10, 15].map((n) => (
+        <Button
+          key={n}
+          type="button"
+          size="sm"
+          variant={value === n ? "secondary" : "outline"}
+          aria-pressed={value === n}
+          onClick={() => onPick(n)}
+        >
+          {n}
+        </Button>
+      ))}
+    </div>
   );
 }
 

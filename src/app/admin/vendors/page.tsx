@@ -20,8 +20,8 @@ export default async function AdminVendorsPage() {
         title="Vendors"
         className="mb-0"
       >
-        Plans are managed in the Merqo admin; the tier shown is the last one
-        Merqo pushed.
+        Plans are managed in the merqo admin; the tier shown is the last one
+        merqo pushed.
       </PageHeader>
 
       {vendors.length === 0 ? (

@@ -24,7 +24,7 @@ const DESKTOP: TourStep[] = [
     element: sel("shop-qr"),
     title: "Your dashboard",
     description:
-      "Welcome to Loopkit. This is your daily view: who your regulars are, how often they come back, and what the rewards cost. Tap Serve a customer to stamp a card at the counter." +
+      "Welcome to LoopKit. This is your daily view: who your regulars are, how often they come back, and what the rewards cost. Tap Serve a customer to stamp a card at the counter." +
       `<div class="tour-example"><div class="tour-example-label">Example card</div><div class="tour-example-row" style="margin-top:0.35rem"><strong>${exampleProgressLabel}</strong></div></div>`,
   },
   {
@@ -55,7 +55,7 @@ const DESKTOP: TourStep[] = [
     element: sel("nav-account"),
     title: "Profile",
     description:
-      "Open the account menu for Profile, where you update your stall name, profile icon, social links, and integrations, and for your Programs. Shared across every Merqo kit you use.",
+      "Open the account menu for Profile, where you update your stall name, profile icon, social links, and integrations, and for your Programs. Shared across every merqo kit you use.",
   },
   {
     element: sel("tour-replay"),

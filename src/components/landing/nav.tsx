@@ -21,7 +21,7 @@ export function Nav({
           className="rounded-sm outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <Wordmark className="text-3xl" />
-          <span className="sr-only">loopkit home</span>
+          <span className="sr-only">LoopKit home</span>
         </Link>
       }
       links={[

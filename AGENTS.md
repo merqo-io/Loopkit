@@ -1,6 +1,6 @@
 <!-- templateCentral: nextjs@7.2.2 (Supabase variant — shared project, schema per kit) -->
 
-# AGENTS.md — loopkit
+# AGENTS.md — LoopKit
 
 > STOP — This project diverges from the stock templateCentral Next.js stack on
 > the data layer only. Auth/DB/realtime are **Supabase** (`@supabase/ssr`), not
@@ -8,9 +8,9 @@
 > an app repository layer. Runtime matches tc: Next 16, route protection in
 > `src/proxy.ts`, and `cookies()`/`headers()`/`params`/`searchParams` are async.
 
-## What loopkit is
+## What LoopKit is
 
-Standalone digital stamp-card loyalty for SG small vendors; a Merqo kit; owns
+Standalone digital stamp-card loyalty for SG small vendors; a merqo kit; owns
 the `loopkit` schema in the shared Supabase project; reports metrics to merqo
 over HTTP.
 
@@ -52,9 +52,9 @@ same `docs/superpowers/{specs,plans}/` dirs.
 - `@supabase/ssr` and `@supabase/supabase-js` versions must stay compatible
   (ssr 0.10.x ↔ supabase-js 2.10x) or every query degrades to `never`.
 - All Supabase clients (`src/lib/supabase/{client,server,middleware}.ts`) are
-  scoped to `db: { schema: "loopkit" }` — loopkit owns that schema in the
-  shared Merqo Supabase project and must never read/write another kit's schema
-  (e.g. qkit's) directly. Cross-kit data goes over HTTP (the merqo metrics API),
+  scoped to `db: { schema: "loopkit" }` — LoopKit owns that schema in the
+  shared merqo Supabase project and must never read/write another kit's schema
+  (e.g. QKit's) directly. Cross-kit data goes over HTTP (the merqo metrics API),
   not a cross-schema query.
 - After every new migration, update the matching file in `src/lib/db-types/` by
   hand — keep the `loopkit` schema key in sync everywhere it's referenced.

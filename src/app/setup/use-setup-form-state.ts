@@ -1,11 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
-  saveProgramAction,
-  changeTypeAction,
-  prepProgramAction,
-} from "@/app/setup/actions";
+  selectSetupAction,
+  initialProgramType,
+  optionKey,
+  programGoal,
+  defaultStampGoal,
+  withFreeEntitlements,
+  entitlementFix,
+} from "@/app/setup/setup-form-helpers";
 import type { Program, ProgramType } from "@/lib/program";
 
 import { usePreviewAnimation } from "@/app/setup/preview-animation";
@@ -34,6 +38,7 @@ import {
   type FamilyKey,
   type StyleKey,
 } from "@/app/setup/card-type-picker";
+import { useSetupDraft, useWizardStep } from "@/app/setup/use-setup-draft";
 import { segmentWinPercent, overallWinPercent } from "@/lib/program-config";
 
 type SegmentInput = {
@@ -42,16 +47,6 @@ type SegmentInput = {
   is_reward: boolean;
   color?: string;
 };
-
-type TypeOptionValue =
-  | "stamp"
-  | "flame"
-  | "points"
-  | "lucky"
-  | "plant"
-  | "cup"
-  | "wheel"
-  | "scratch";
 
 const DEFAULT_SEGMENTS: SegmentInput[] = [
   { label: "Try again", weight: 5, is_reward: false },
@@ -76,51 +71,10 @@ export type SetupFormProps = {
   allowedCustomColor?: boolean;
 };
 
-function selectSetupAction(replacingId: string | null, prepping: boolean) {
-  if (replacingId) return changeTypeAction;
-  return prepping ? prepProgramAction : saveProgramAction;
-}
-function initialProgramType(program: Program | null): ProgramType {
-  const type = program?.type;
-  if (
-    type === "lucky" ||
-    type === "plant" ||
-    type === "wheel" ||
-    type === "scratch"
-  )
-    return type;
-  return "stamp";
-}
-function optionKey(type: ProgramType, variant: string): TypeOptionValue {
-  if (type === "stamp" && variant === "flame") return "flame";
-  if (type === "stamp" && variant === "points") return "points";
-  if (type === "plant" && variant === "cup") return "cup";
-  return type;
-}
-function programGoal(
-  type: ProgramType,
-  visitsToBloom: number,
-  pityCeiling: number | undefined,
-  stampsRequired: number,
-) {
-  if (type === "plant") return visitsToBloom;
-  if (type === "lucky" || type === "wheel" || type === "scratch")
-    return pityCeiling ?? 10;
-  return stampsRequired;
-}
-function defaultStampGoal(style: StyleKey) {
-  if (style === "points") return 500;
-  return style === "flame" ? 5 : 10;
-}
-
-export function useSetupFormState({
-  program,
-  isEdit,
-  replacingId,
-  replacingType,
-  prepping = false,
-  cardCount = 0,
-}: SetupFormProps) {
+export function useSetupFormState(props: SetupFormProps) {
+  const { program, isEdit, replacingId, replacingType, cardCount = 0 } = props;
+  const { prepping, allowedFamilies, allowedStampStyles, allowedCustomColor } =
+    withFreeEntitlements(props);
   const [state, formAction, pending] = useActionState(
     selectSetupAction(replacingId, prepping),
     {},
@@ -245,10 +199,99 @@ export function useSetupFormState({
   // vendors already know this form. Fields stay mounted across steps
   // (CSS-hidden, not unmounted) so nothing loses its value on Back/Next.
   const isCreateFlow = !isEdit && !replacingId && !prepping;
-  const [step, setStep] = useState<0 | 1 | 2>(0);
-  const [showAdvanced, setShowAdvanced] = useState(!isCreateFlow);
+  const { step, setStep, rawStep, onStep, replaceStepInUrl } =
+    useWizardStep(isCreateFlow);
   const basicsValid = name.trim().length > 0;
+  const [basicsHint, setBasicsHint] = useState(false);
   const stepLabels = ["Type", "Basics", "Rules"] as const;
+
+  // Next never sits disabled without a reason: it explains what is missing
+  // and puts the cursor in the field that needs it.
+  function goToRules() {
+    if (!basicsValid) {
+      setBasicsHint(true);
+      document.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+      return;
+    }
+    setStep(2);
+  }
+  if (basicsHint && basicsValid) setBasicsHint(false);
+
+  // The name input lives in a shared fields component, so its error state is
+  // applied from here once the vendor has tried to continue without it.
+  useEffect(() => {
+    const input =
+      document.querySelector<HTMLInputElement>('input[name="name"]');
+    if (!input) return;
+    if (basicsHint && !basicsValid) {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "basics-hint");
+      return () => {
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+      };
+    }
+  }, [basicsHint, basicsValid]);
+
+  const draftFields = {
+    type,
+    variant,
+    name,
+    rewardText,
+    stampsRequired,
+    pointsPerVisit,
+    stampMarkMode,
+    stampMarkPreset,
+    visitsToBloom,
+    winPercent,
+    pityCeiling,
+    scratchCoverStyle,
+    stampStyle,
+    stampColor,
+    pointsRedemptionMode,
+    pointsCatalog,
+    offsetRatePoints,
+    offsetRateDollars,
+    segments,
+    headStart,
+    headStartPercent,
+    birthdayBonusEnabled,
+  };
+  const { markSubmitted } = useSetupDraft({
+    enabled: isCreateFlow,
+    fields: draftFields,
+    setters: {
+      type: setType,
+      variant: setVariant,
+      name: setName,
+      rewardText: setRewardText,
+      stampsRequired: setStampsRequired,
+      pointsPerVisit: setPointsPerVisit,
+      stampMarkMode: setStampMarkMode,
+      stampMarkPreset: setStampMarkPreset,
+      visitsToBloom: setVisitsToBloom,
+      winPercent: setWinPercent,
+      pityCeiling: setPityCeiling,
+      scratchCoverStyle: setScratchCoverStyle,
+      stampStyle: setStampStyle,
+      stampColor: setStampColor,
+      pointsRedemptionMode: setPointsRedemptionMode,
+      pointsCatalog: setPointsCatalog,
+      offsetRatePoints: setOffsetRatePoints,
+      offsetRateDollars: setOffsetRateDollars,
+      segments: setSegments,
+      headStart: setHeadStart,
+      headStartPercent: setHeadStartPercent,
+      birthdayBonusEnabled: setBirthdayBonusEnabled,
+    },
+    step,
+    rawStep,
+    basicsValid,
+    pending,
+    failed: Boolean(state.error),
+    onStep,
+    replaceStepInUrl,
+  });
 
   const resolvedGoal = programGoal(
     type,
@@ -309,18 +352,15 @@ export function useSetupFormState({
         : undefined,
   });
 
-  // Sets the type plus its sensible numeric defaults, and always resets
-  // name/rewardText to blank — the vendor types both themselves, no
-  // suggested copy is ever prefilled on the create flow. Delegates the
-  // style -> type/variant mapping to card-type-picker.ts so this file
-  // doesn't duplicate it.
+  // Sets the type plus its sensible numeric defaults. Name and reward text are
+  // kept: switching type must not throw away what the vendor already typed.
+  // Delegates the style -> type/variant mapping to card-type-picker.ts so this
+  // file doesn't duplicate it.
   function pickStyle(style: StyleKey) {
     const { type: nextType, variant: nextVariant } =
       styleToTypeAndVariant(style);
     setType(nextType);
     setVariant(nextVariant ?? "dots");
-    setName("");
-    setRewardText("");
     setStampsRequired(defaultStampGoal(style));
     setVisitsToBloom(5);
     setWinPercent(20);
@@ -334,6 +374,31 @@ export function useSetupFormState({
     setPointsCatalog(DEFAULT_POINTS_CATALOG);
     setOffsetRatePoints(100);
     setOffsetRateDollars(1);
+  }
+
+  // Create, change-type and prep flows must never hold a type, style or colour
+  // the plan lacks (initial program, restored draft); edit keeps the card as is.
+  // The fallback resets restored numeric rules to the fallback type's defaults
+  // on purpose: values tuned for a locked type mean nothing on the free card.
+  const fix = entitlementFix({
+    isEdit,
+    family: currentFamilyAndStyle.family,
+    stampStyle,
+    stampColor,
+    allowedFamilies,
+    allowedStampStyles,
+    allowedCustomColor,
+  });
+  switch (fix?.kind) {
+    case "family":
+      pickStyle(fix.style);
+      break;
+    case "stampStyle":
+      setStampStyle("dots");
+      break;
+    case "color":
+      setStampColor(undefined);
+      break;
   }
 
   // Clicking a family either completes the pick immediately (Lucky Tap has
@@ -437,8 +502,9 @@ export function useSetupFormState({
     isCreateFlow,
     step,
     setStep,
-    showAdvanced,
-    setShowAdvanced,
+    goToRules,
+    basicsHint,
+    markSubmitted,
     basicsValid,
     stepLabels,
     editImpactLines,

@@ -1,29 +1,29 @@
-# loopkit
+# LoopKit
 
 Day keys, short dates and dollars-to-cents conversion come from `@merqo/ui` (`sgDayKey`, `formatShortDate`, `dollarsToCents`), not local helpers.
 
-The visits trend, Counter last-program memory, "Serve a customer" button and retired-card notice read and write browser storage and media queries through `@merqo/ui`'s `readStored`/`writeStored`/`useMediaQuery` (see `src/features/card-check/components/README.md`). The account menu's Text size is a Preferences submenu from `@merqo/ui` v0.68.0. Text outside SVG is sized in rem so that setting scales it; SVG text (wheel, scratch card) uses viewBox units and scales with its SVG.
+The visits trend, Counter last-program memory, "Serve a customer" button and retired-card notice read and write browser storage and media queries through `@merqo/ui`'s `readStored`/`writeStored`/`useMediaQuery` (see `src/features/card-check/components/README.md`). The account menu's Text size is a Preferences submenu from `@merqo/ui` v0.68.0. Text outside SVG is sized in rem so that setting scales it; SVG text (wheel, scratch card) uses viewBox units and scales with its SVG. The setup Basics step and the schedule-retirement form use `@merqo/ui`'s `FORM_LABEL_CLASS` and `FormError` (see `src/app/setup/README.md`, `CHANGELOG.md`). The `/setup/new` wizard is mobile-first: a compact preview on every step, a sticky action bar, a localStorage draft and a `?step=` URL so an interrupted setup resumes (see `src/app/setup/README.md`, `e2e/README.md`). The Rules step keeps its optional controls in a "More options" `<details>` disclosure (see `CHANGELOG.md` 0.9.1).
 
 Shared UI is pinned to audited commit `989d934c1cc8d957ff383934debf8ef083b6b6a4`. The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
 
-`DESIGN.md` records loopkit's own public-page design values and links the shared rules, including the stamp card's current edge.
+`DESIGN.md` records LoopKit's own public-page design values and links the shared rules, including the stamp card's current edge.
 
-Digital stamp-card loyalty for SG small vendors. A Merqo kit — owns the
-`loopkit` schema in the shared Merqo Supabase project, reports metrics to
-merqo over HTTP. Browser-tab title is "loopkit | Loyalty cards", and
-pages with their own title use a `title.template` of "loopkit | %s" (every dashboard and admin page now sets one; UI copy has no emoji, em dashes or error contractions, and the shop QR is called the "join code"). Display font is Fraunces
-(`src/app/layout.tsx`), the shared family face every Merqo kit now uses —
+Digital stamp-card loyalty for SG small vendors. A merqo kit — owns the
+`loopkit` schema in the shared merqo Supabase project, reports metrics to
+merqo over HTTP. Browser-tab title is "LoopKit | Loyalty cards", and
+pages with their own title use a `title.template` of "LoopKit | %s" (every dashboard and admin page now sets one; UI copy has no emoji, em dashes or error contractions, and the shop QR is called the "join code"). Display font is Fraunces
+(`src/app/layout.tsx`), the shared family face every merqo kit now uses —
 see `docs/business/2026-08-13-typography-family-standard.md` in the
 workspace root for why. The landing page is a hero with one switchable stamp card, a three-step scroll journey (`#how`), three FAQ rows and a closing call; its nav shows a Dashboard link and an account menu (labelled with the shared stall name) with Sign out when signed in; its
-footer matches qkit's exactly (compact single-row wordmark, "a Merqo kit" tagline, "© 2026 Merqo" copyright,
+footer matches QKit's exactly (compact single-row wordmark, "a merqo kit" tagline, "© 2026 merqo" copyright,
 sign-in link, no CTA band above it) and its `BackToTop` button matches
 the cross-kit landing-page parity pass. The landing hero's "In build" badge and waitlist CTA are pinned by
-`src/components/landing/hero.test.tsx`. The landing `StampCard` has no shadow, only its border and `rounded-lg` corners, and carries a visible "Sample" label, per the shared public page rules. The hero kicker reads "loopkit · stamp cards for hawkers and small shops", and the header and hero buttons are at least 44px high for phone taps, and the header Sign in link is at least 44x44. The hero has no entrance animation and the body has no gradient wash. In production, the Supabase auth
+`src/components/landing/hero.test.tsx`. The landing `StampCard` has no shadow, only its border and `rounded-lg` corners, and carries a visible "Sample" label, per the shared public page rules. The hero kicker reads "LoopKit · stamp cards for hawkers and small shops", and the header and hero buttons are at least 44px high for phone taps, and the header Sign in link is at least 44x44. The hero has no entrance animation and the body has no gradient wash. In production, the Supabase auth
 cookie is scoped to
 `.merqo.io` (`NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`, `src/lib/supabase/`), so
-signing in on one Merqo kit signs you in on the rest. `/login` now offers
+signing in on one merqo kit signs you in on the rest. `/login` now offers
 only Google OAuth and email/password (a weak password on signup or reset now names the rule it failed, and a tap hint lists the requirements), matching every sibling kit — a
-name+phone anonymous-session onboarding option unique to loopkit was
+name+phone anonymous-session onboarding option unique to LoopKit was
 removed (`src/features/auth/README.md`). `admin_audit`'s
 coverage now extends past `/admin` (merqo's own `/api/merqo/vendor-provision`
 write is recorded too, attributed via a `merqo_system` sentinel), it's now
@@ -42,7 +42,7 @@ gives merqo's cross-kit vendor detail view real per-vendor loyalty activity
 see `src/app/api/merqo/vendor-activity/README.md`. No per-IP rate
 limiting on public actions (never provisioned in production, so it was a
 fail-open no-op) — `supabase/config.toml` matches the local-dev CLI
-config the other 4 Merqo kits already share. The dashboard's onboarding
+config the other 4 merqo kits already share. The dashboard's onboarding
 tour (`src/components/dashboard-tour.tsx`) stamps its "seen" state as
 soon as it auto-runs rather than when it finishes, via a `keepalive` POST
 to `src/app/api/tour-seen/` rather than a Server Action. That client-fired
@@ -55,7 +55,7 @@ output instead of a hand-copied string, so it can't drift from what the
 engine actually computes — see
 `../docs/superpowers/specs/2026-08-25-tour-example-badge-drift-fix-design.md`
 in the workspace root. Migrated onto
-the shared `@merqo/ui` component package (pinned at v0.68.0, commit `5a08fd87`, in `package.json`; email links land on `/auth/confirm`, see `src/app/auth/README.md`): the
+the shared `@merqo/ui` component package (pinned at v0.70.0, commit `670fdb63`, in `package.json`; email links land on `/auth/confirm`, see `src/app/auth/README.md`): the
 dashboard nav/account dropdown, `useAsyncAction`, `InfoTooltip`,
 `ImageUploader`, `DashboardTour`, the landing page's
 sticky header (`LandingNav`, via `src/components/landing/nav.tsx`), and
@@ -64,10 +64,10 @@ the profile page's two-column layout, `BackButton`, `ElevatedCard`,
 (as of v0.29.1, 2026-09-16 — each confirmed duplicated across 2+ sibling
 kits before promoting) all now delegate to `@merqo/ui`'s versions — see
 `docs/FILE-LAYOUT.md` and this README's Data model section below for
-what's still loopkit-local (the upload adapter, step/action wiring, and
+what's still LoopKit-local (the upload adapter, step/action wiring, and
 the activity-page `PaginationNav`, deliberately left local — see
 `CHANGELOG.md`). Bumped `@merqo/ui` to v0.30.0 (2026-09-16):
-`/legal/terms` now renders only loopkit's own Annex schedule
+`/legal/terms` now renders only LoopKit's own Annex schedule
 (`<LegalPage doc="terms" kit="loopkit" />`), not every sibling kit's —
 previously every kit's `/legal/terms` page showed the full multi-kit annex
 since none passed kit context (the `/legal/terms`, `/legal/privacy` and `/legal/accept` pages now render `@merqo/ui`'s shared `LegalPage` and `AcceptTermsPage`); `legal/accept/actions.ts`'s recorded
@@ -75,7 +75,7 @@ since none passed kit context (the `/legal/terms`, `/legal/privacy` and `/legal/
 (`src/app/dashboard/dashboard-nav.tsx`) passes `LinkComponent={Link}`
 (v0.10.0+) so the package renders `next/link`'s `Link` instead of a
 plain `<a>` for its nav links and the `AccountMenu` it composes
-internally (loopkit has no standalone `AccountMenu` usage) — dashboard
+internally (LoopKit has no standalone `AccountMenu` usage) — dashboard
 nav clicks are client-side transitions again, not full-page reloads.
 That `LinkComponent={Link}` is safe only because the wrapper is itself a
 `"use client"` file: every `@merqo/ui` component ships as a Client
@@ -88,14 +88,14 @@ call sites therefore drop the optional prop and let its own plain-`<a>`
 fallback render, and `DataTable`'s `cell`/`getRowKey` function props live
 in `"use client"` wrappers (`dashboard/activity/activity-table.tsx`,
 `admin/programs/programs-table.tsx`). The full incident writeup lives in
-qkit at `docs/meta/2026-09-18-social-links-backbutton-rsc-crash-aar.md`,
+QKit at `docs/meta/2026-09-18-social-links-backbutton-rsc-crash-aar.md`,
 and `../merqo-ui/docs/usage-matrix.md` records which kit uses which
 export.
 The account dropdown also renders a "Switch products" submenu
 (`@merqo/ui` v0.13.0's `switchKits` prop, resolved via v0.14.0's
 `getSwitchKits("loopkit")` helper against its centralized `KIT_FAMILY`
 registry rather than a locally hardcoded list) pointing at the other three
-live Merqo kits (qkit, paykit, stockkit) — no live API call and no
+live merqo kits (QKit, PayKit, StockKit) — no live API call and no
 per-vendor filtering, since SSO already signs a vendor in on every kit and
 each kit's own dashboard handles a signed-in vendor without that kit's
 vendor row gracefully. Bumped to v0.14.1: `KIT_FAMILY` had pointed each
@@ -104,16 +104,16 @@ shared-session cookie's `.merqo.io` scope, bouncing a switching vendor
 into a login loop — now points at each kit's real `<kit>.merqo.io` domain.
 Every `/dashboard` page now shares one canonical `max-w-7xl` content
 container set at the layout level (`src/app/dashboard/layout.tsx`,
-matching qkit's `dashboard/layout.tsx` pattern) instead of each page
+matching QKit's `dashboard/layout.tsx` pattern) instead of each page
 picking its own width — a page whose content genuinely reads better
 narrower (profile, counter, plan, settings) still nests its own
-narrower wrapper `<div>` inside that shared container. loopkit no longer
+narrower wrapper `<div>` inside that shared container. LoopKit no longer
 runs its own Telegram bot for reward-redemption vendor alerts — that
 retired Phase A infrastructure (deep-link QR, own webhook/tables) has
 been replaced by a call to merqo's own shared bot (Phase A2); see "Data
 model" below. Bumped `@merqo/ui` to v0.16.0: `/dashboard/plan`'s Free/Pro
 feature comparison grid now renders through the package's shared
-`PlanComparisonTable` (matching qkit's own migration onto the same
+`PlanComparisonTable` (matching QKit's own migration onto the same
 component) instead of a local `FEATURES`-rendering grid + local `Cell`
 helper — see `src/app/dashboard/plan/README.md`. Bumped `@merqo/ui` to
 v0.18.0 for its built-in, always-rendered `AccountMenu` Light/Dark/System
@@ -141,7 +141,7 @@ Customers step now also states explicitly that scanning the shop QR
 only joins a customer to a program, it doesn't add a stamp by itself. The setup server action's program-limit error now uses the same wording as the new-program page.
 See `CHANGELOG.md`
 for the latest changes, including deduplication of the
-shared bearer-auth and Merqo-RPC-call helpers, the addition of
+shared bearer-auth and merqo-RPC-call helpers, the addition of
 templateCentral 5.13.0's comment-hygiene enforcement layer, and a fix
 restoring card/background contrast (both modes) after the Sealing Wax
 rebrand had accidentally collapsed them to the same color, plus follow-up
@@ -155,7 +155,7 @@ cover materials — gold foil, sealing wax, or a ticket stub — picked at
 `/setup` (`src/components/README.md`, `src/lib/README.md`). Stamp Card
 programs likewise get a vendor choice of 5 stamp skins (classic dots, wax
 seal, ink stamp, punch hole, charm) and an accent color. These originally shipped free for every
-vendor with no Pro gate; the current Pro requirements are described below. None of loopkit's 3 researched competitors gate
+vendor with no Pro gate; the current Pro requirements are described below. None of LoopKit's 3 researched competitors gate
 either a mechanic's card type or customization this granular
 (`src/components/README.md`, `CHANGELOG.md`). A vendor-dashboard redesign is
 underway (`docs/superpowers/specs/2026-09-08-vendor-dashboard-redesign-design.md`):
@@ -196,11 +196,9 @@ tilt — pure CSS, deliberately no three.js/animation-library dependency
 The Wheel drives its spin via a real `requestAnimationFrame` physics
 simulation (not CSS), owns its own win/lose result overlay (derived
 directly from the landed segment, rendered on the wheel itself), and its
-segments can take a vendor-picked color via `src/components/color-picker.tsx`
-(a shadcn-composed picker using the `react-colorful` library — shadcn/ui
-has no official color-picker primitive). The dashboard's
+segments can take a vendor-picked color via `@merqo/ui`'s `ColorPicker`. The dashboard's
 account-menu trigger, order, and content
-deliberately mirror qkit's (see `src/app/dashboard/dashboard-nav.tsx`) — a
+deliberately mirror QKit's (see `src/app/dashboard/dashboard-nav.tsx`) — a
 cross-kit consistency goal, not a coincidence. Theme is "Sealing Wax" (`src/app/globals.css`, as of 2026-08-19) — an
 oxblood-crimson primary plus an antique-brass counter-tone, pushed
 darker/denser than the prior "Raspberry-Rose Punch & Gold," which itself
@@ -245,15 +243,15 @@ mislabelling a PNG as WebP on browsers that cannot encode WebP. The public
 package-wide `"use client"` banner with per-module directives, so a
 plain-data export is a real value inside a Server Component rather than an
 opaque client-reference stub — the root cause of the 2026-09-18 RSC
-crashes. It also promoted four modules loopkit had its own copy of:
+crashes. It also promoted four modules LoopKit had its own copy of:
 `safeRedirectPath`, `resizeToWebp`, `BackToTop` and `GoogleMark`.
 `src/lib/image-upload-adapter.ts` stays local — the Storage bucket and
-object path are loopkit's own. `src/app/admin/health-badge.tsx` now renders
+object path are LoopKit's own. `src/app/admin/health-badge.tsx` now renders
 through `StatusBadge` (gold-tinted `active` keeps the reward motif). v0.31.1 fixes a latent `resizeToWebp` bug where a dotless
 filename yielded the whole name as its extension. Which kit uses which
 shared export is tracked in `../merqo-ui/docs/usage-matrix.md`.
 
-Bumped `@merqo/ui` to v0.42.1 (pinned by commit `53ec5ba`), which also supplies `PageHeader`, `StatCard`, `ConfirmDialog`, `EmptyState` and `TierChip`. Earlier, v0.41.0: the nav badge, `/dashboard/plan` and the admin vendors table take their tier text from the shared `tierLabel` (Free / Starter / Pro); stored tier values are unchanged. Earlier, v0.39.0: `/dashboard/plan` now fetches merqo's plan catalog (`/api/plans`) server-side and renders the shared `PricingLadder` instead of a local feature table; loopkit stores no plan prices and shows a calm fallback line when the catalog is unavailable.
+Bumped `@merqo/ui` to v0.42.1 (pinned by commit `53ec5ba`), which also supplies `PageHeader`, `StatCard`, `ConfirmDialog`, `EmptyState` and `TierChip`. Earlier, v0.41.0: the nav badge, `/dashboard/plan` and the admin vendors table take their tier text from the shared `tierLabel` (Free / Starter / Pro); stored tier values are unchanged. Earlier, v0.39.0: `/dashboard/plan` now fetches merqo's plan catalog (`/api/plans`) server-side and renders the shared `PricingLadder` instead of a local feature table; LoopKit stores no plan prices and shows a calm fallback line when the catalog is unavailable.
 
 Dashboard pages use `@merqo/ui`'s `PageHeader` and `EmptyState` (v0.42.1, pinned by commit `53ec5ba`; no local copies), so every screen opens with the same eyebrow, single h1 and action, and every empty list offers a next step.
 
@@ -271,7 +269,7 @@ branches have no automatic preview. Deploy a branch on demand with the
 
 `@merqo/ui` bumped to v0.27.0 (2026-09-15), which adds `DashboardTours` — a
 route-matched multi-tour router for kits with more than one dashboard-page
-tour (qkit's first consumer); purely additive, this kit's own `DashboardTour`
+tour (QKit's first consumer); purely additive, this kit's own `DashboardTour`
 usage is unchanged.
 
 ## Commands
@@ -292,8 +290,8 @@ pnpm format         # prettier --write
 ```
 src/app/dashboard/     — vendor console (programs, cards, stats; routes have loading skeletons)
 src/app/c/              — customer-facing card view (QR entry point)
-src/app/setup/          — vendor onboarding (one loading skeleton covers the segment): /setup programs list, /setup/new, /setup/[programId]/{edit,migrate,prep,schedule}
-src/app/admin/          — Merqo-team admin console (shares the dashboard layout, page header, stat tiles and empty states; routes have loading skeletons)
+src/app/setup/          — vendor onboarding (one loading skeleton covers the segment): /setup programs list, /setup/new, /setup/[programId]/{edit,migrate,prep,schedule} At the plan's program limit, /setup shows a "More programs with Pro" teaser linking to /dashboard/plan instead of "+ New program", and /setup/new shows a plain wall with a "Back to your cards" button.
+src/app/admin/          — merqo-team admin console (shares the dashboard layout, page header, stat tiles and empty states; routes have loading skeletons)
 src/app/login/          — auth pages
 src/lib/engine/         — stamp/points/lucky-reward core logic
 src/lib/program.ts      — program CRUD + rules
@@ -304,16 +302,16 @@ src/lib/merqo-customer-notify.ts — notifyCustomerByPhone/notifyVendor: kit →
 src/lib/merqo-vendor-status.ts — reports status/metrics to merqo over HTTP
 src/lib/supabase/       — browser / server / service clients (schema: loopkit)
 src/components/         — wheel, scratch-card, flame-layers, cup, points-bar, stamp-dots, etc.
-supabase/migrations/    — SQL schema + RLS (0074: qkit reward codes)
+supabase/migrations/    — SQL schema + RLS (0075: per-visit stamp QR)
 ```
 
 Touch devices (@media (pointer: coarse)) get 44px minimum buttons and fields; desktop density is unchanged. See src/app/globals.css.
 
 ## Data model
 
-Owns the `loopkit` schema in the shared Merqo Supabase project. All
-Supabase clients are scoped to `db: { schema: "loopkit" }` — loopkit never
-reads/writes another kit's schema (e.g. qkit's) directly. Cross-kit data
+Owns the `loopkit` schema in the shared merqo Supabase project. All
+Supabase clients are scoped to `db: { schema: "loopkit" }` — LoopKit never
+reads/writes another kit's schema (e.g. QKit's) directly. Cross-kit data
 goes over HTTP (the merqo metrics API), except four deliberate exceptions,
 all same-Postgres-instance `SECURITY DEFINER` RPCs, never a raw
 cross-schema query: a vendor's stall name and social links live in the
@@ -321,21 +319,21 @@ shared `merqo.vendor_profile` table (`get_or_create_vendor_profile`/
 `patch_vendor_profile`, see `src/lib/merqo-vendor-profile.ts`); vendor NPS
 feedback (the dashboard's "Share feedback" sheet) is submitted straight
 into the shared `merqo.vendor_feedback` table (`submit_vendor_feedback`, see
-`src/lib/merqo-vendor-feedback.ts`) instead of a local table — loopkit's own
+`src/lib/merqo-vendor-feedback.ts`) instead of a local table — LoopKit's own
 `loopkit.feedback` table is now historical-only (one-time backfilled into
 `merqo.vendor_feedback` by migration `0030`); the dashboard's "Get
 help" Sheet (`@merqo/ui`'s `HelpSheet`, opened from `dashboard-nav.tsx`'s
 `AccountMenu`) submits straight into the shared `merqo.support_messages`
 inbox (`submit_support_message`, see `src/lib/merqo-support.ts`) —
-triaged from merqo's own cross-kit admin console, with no loopkit-side
+triaged from merqo's own cross-kit admin console, with no LoopKit-side
 table at all; and customer identity is mirrored into the shared
 `merqo.customers` table (migration `0035`) by the same two SQL triggers
-that already sync loopkit's own local `loopkit.customers` table on card/
+that already sync LoopKit's own local `loopkit.customers` table on card/
 stamp-event inserts (`loopkit.sync_customer_on_card`/
 `sync_customer_on_activity`, called from a trigger body, not application
-code) — additive only, loopkit's own dashboard still reads
+code) — additive only, LoopKit's own dashboard still reads
 `loopkit.customers` directly, and the write is guarded to silently no-op
-if `merqo.upsert_customer` doesn't exist (a loopkit-only local `supabase
+if `merqo.upsert_customer` doesn't exist (a LoopKit-only local `supabase
 start` has no merqo schema at all). See
 `docs/business/2026-07-21-profile-settings-page-standard.md` (in the parent
 `Merqo Business/docs/` repo) for the locked cross-kit pattern.
@@ -345,15 +343,15 @@ for a vendor and phone after 24 months of inactivity, and `loopkit.feedback`
 after 24 months. A customer can also erase their own data at one shop from
 the card view (`loopkit.customer_erase`, gated by the card token).
 
-Plans and pricing are owned by merqo. Merqo pushes each vendor's entitlement to
-`POST /api/merqo/entitlement` (bearer `MERQO_PROVISION_SECRET`), and loopkit
+Plans and pricing are owned by merqo. merqo pushes each vendor's entitlement to
+`POST /api/merqo/entitlement` (bearer `MERQO_PROVISION_SECRET`), and LoopKit
 stores it in `loopkit.vendor_entitlements` (migrations `0066` to `0070`, which
 also drop `vendor_pro`, `pricing` and `upgrade_requests`). `isPro()` and
 `loopkit.is_pro` read that cache: Pro means tier `paid` and a `valid_until` that
 is null or in the future, so a lapse applies without a new push. A push whose
 `issued_at` is not newer than the stored one is ignored. `/dashboard/plan` shows
-the plan name with no price and points vendors to their Merqo account; there is
-no admin pricing form or Pro toggle in loopkit any more. The free-tier limits
+the plan name with no price and points vendors to their merqo account; there is
+no admin pricing form or Pro toggle in LoopKit any more. The free-tier limits
 are unchanged. See `src/app/api/merqo/entitlement/README.md`.
 
 Reward-redemption vendor alerts route through merqo's own shared Telegram
@@ -361,22 +359,22 @@ bot (Phase A2, `docs/superpowers/specs/2026-08-16-vendor-telegram-connect-design
 `redeemAction` calls `notifyVendor` (`src/lib/merqo-customer-notify.ts`),
 which posts to merqo's `POST /api/merqo/notify-vendor` (bearer
 `MERQO_CUSTOMER_SECRET`, same env vars as the customer notify call below).
-loopkit no longer runs its own Telegram bot/webhook/tables for this — that
+LoopKit no longer runs its own Telegram bot/webhook/tables for this — that
 retired Phase A infrastructure (`loopkit.vendor_telegram`/
 `loopkit.telegram_link_tokens`, migration `0036`, dropped by migration
-`0037`) required a vendor to connect once via a loopkit-hosted deep-link QR;
-a vendor who'd linked loopkit's own bot must reconnect once via merqo's own
+`0037`) required a vendor to connect once via a LoopKit-hosted deep-link QR;
+a vendor who'd linked LoopKit's own bot must reconnect once via merqo's own
 profile page instead — no data carried over. A missing connection or a send
 failure is caught and logged, never affects `redeemAction`'s own returned
 result.
 
 `redeemAction` also calls `notifyCustomerByPhone` (`src/lib/merqo-customer-notify.ts`)
-as a sibling to that vendor alert — loopkit's reuse-only half of the
+as a sibling to that vendor alert — LoopKit's reuse-only half of the
 cross-kit customer Telegram-connect design. It posts to merqo's
 `/api/merqo/notify-customer` in its `phone` lookup mode (bearer
 `MERQO_CUSTOMER_SECRET`, both env vars optional) so a customer who already
-connected Telegram via qkit _with a matching phone number_ also gets a
-redemption confirmation — no connect flow on loopkit's side, and a failure
+connected Telegram via QKit _with a matching phone number_ also gets a
+redemption confirmation — no connect flow on LoopKit's side, and a failure
 never affects `redeemAction`'s own returned result. See
 `docs/superpowers/specs/2026-08-16-customer-telegram-connect-design.md`.
 
@@ -392,14 +390,14 @@ flips it from a switch there (`src/app/dashboard/customer-notify-settings.tsx`,
 under RLS (`for all` own-row policy, not service-role-only). See
 `docs/superpowers/specs/2026-08-16-customer-notify-vendor-toggle-design.md`.
 
-Separately, every vendor with a stamp program (Free or Pro) shows it on qkit orders by default and can switch it off
+Separately, every vendor with a stamp program (Free or Pro) shows it on QKit orders by default and can switch it off
 (migrations `0071`, `0072`; a vendor with no `qkit_earn_config` row offers its oldest active stamp program)
 so customers can earn a stamp from a completed
-qkit order (`src/app/dashboard/qkit-earn-settings.tsx`) — this is a pull-model
-claim link, not push automation: qkit shows a stamp card on the
-customer's order page, which sends them to loopkit's own `/earn?order=...`
+QKit order (`src/app/dashboard/qkit-earn-settings.tsx`) — this is a pull-model
+claim link, not push automation: QKit shows a stamp card on the
+customer's order page, which sends them to LoopKit's own `/earn?order=...`
 page to enter their phone number and claim it (`src/app/earn/`). Existing customers must also supply their saved card token, directly or through the HttpOnly proof cookie; the shop assists with lost-card recovery. This is a claim flow rather than
-the stamp being awarded automatically the moment the qkit order completes.
+the stamp being awarded automatically the moment the QKit order completes.
 
 Host/couple-facing referral mechanic for event-cart vendors (migration
 `0040`, `src/app/dashboard/referrals/`): a wedding guest is a one-off the
@@ -443,9 +441,9 @@ regular card-serving flow.
 A signed-in vendor is gated on having accepted merqo's current Terms of
 Service and Privacy Policy before reaching `/dashboard`/`/setup`:
 `requireCurrentLegalAcceptance` (`src/lib/legal-gate.ts`) is wired into
-`requireVendor` (`src/features/auth/api/require-vendor.ts`), loopkit's
+`requireVendor` (`src/features/auth/api/require-vendor.ts`), LoopKit's
 single vendor-gate entry point, so there's no second call site to wire.
-loopkit owns no acceptance record itself — merqo does
+LoopKit owns no acceptance record itself — merqo does
 (`merqo.legal_acceptances`) — so the gate calls merqo's `GET
 /api/merqo/legal-status`, throttled to once per 5 minutes per vendor email
 by a local TTL cache, `loopkit.legal_check_state` (migration
@@ -460,9 +458,9 @@ from the landing footer. As of `@merqo/ui` v0.25.0, acceptance no longer
 collects a typed legal name — just the agree checkbox — since a plain
 ToS/Privacy clickwrap doesn't need a signatory name for evidentiary
 strength beyond the record above. `/about` renders that same release's
-shared `AboutMerqo` component (the qkit origin story, one source reused
+shared `AboutMerqo` component (the QKit origin story, one source reused
 by every kit's own `/about` page), linked from the landing `Footer` and, from 640px up, the `Nav`.
-`/faq` renders the shared `FaqPage` with loopkit's own ten rows in three
+`/faq` renders the shared `FaqPage` with LoopKit's own ten rows in three
 groups, linked from the `Nav`; it is not a nonce route.
 
 Anonymous card actions (`/c` check, `/earn` claim) are rate limited per IP and
@@ -473,9 +471,9 @@ PDPA marketing consent (migration `0061`) is an append-only
 `loopkit.marketing_consents` log per vendor and customer phone. The latest
 row decides the current state, and no row means not opted in. Customers opt
 in with an unticked checkbox on `/c` or `/earn`; the wording names the shop
-and the channels and is stored with its version. They withdraw from their
-own `/c` card view, and a vendor can record an in-person withdrawal (never an
-opt-in) on the customer detail page. Counter and referral host phones capture
+and the channels and is stored with its version. They withdraw (and re-opt in) from their
+own `/c` card view with a confirmed "Stop marketing messages" button, and a vendor can record an in-person withdrawal (never an
+opt-in) on the customer detail page, which shows Opted in, Withdrawn or Never asked. Counter and referral host phones capture
 no consent. No marketing send exists yet. Any future SMS, voice or fax send
 must also add a DNC Registry check, as set out in
 `docs/superpowers/specs/2026-10-21-pdpa-marketing-consent-design.md`.
@@ -485,7 +483,7 @@ must also add a DNC Registry check, as set out in
 - Deploy runbook: `docs/DEPLOY.md`, including Staging (`loopkit-staging.merqo.io`,
   previews on the shared staging Supabase project, `scripts/staging-migrate.sh`)
 - Staging sync pushes with the merqo-staging-sync GitHub App token, because a ruleset limits `staging` pushes to that app
-- Source: `github.com/merqo-io/loopkit`; `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the commit tagged `v0.67.0` (`8d2da3ab`); `pnpm-workspace.yaml` allows its build for that commit only
+- Source: `github.com/merqo-io/loopkit`; `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the commit tagged `v0.70.0` (`670fdb63`); `pnpm-workspace.yaml` allows its build for that commit only
 - Plans/specs: `docs/superpowers/`
 - Nonce coverage: `src/app/nonce-routes.test.ts` pins that `/auth/callback`, `/auth/confirm` and `/auth/confirm/verify` get a CSP nonce
 - Release history: `CHANGELOG.md` (latest release 0.4.2)
@@ -533,11 +531,11 @@ Customer pages `/c` and `/earn` share `CustomerShell` (`src/components/customer-
 
 ## October 2026 audit status
 
-Prepared migration `0048` restricts internal reward writes, validates Qkit earn claims, and creates vouchers for earned stamp thresholds while preserving birthday bonuses. It is not applied to production; see [the audit evidence](docs/loopkit-audit-2026-10-08.md) for source coverage and disposable database CI validation.
+Prepared migration `0048` restricts internal reward writes, validates QKit earn claims, and creates vouchers for earned stamp thresholds while preserving birthday bonuses. It is not applied to production; see [the audit evidence](docs/loopkit-audit-2026-10-08.md) for source coverage and disposable database CI validation.
 
 Prepared migration `0049` adds atomic referral state comparison and recoverable pending-credit retries. See the audit evidence above; database execution remains outstanding.
 
-Prepared migrations `0050`–`0060` also address atomic program replacement, plant and stamp redemption, visit concurrency, retired RPC privileges, points/voucher locking, saved-card authorization for customer actions and Qkit claims, audit-table privileges, and historical feedback writes. Disposable CI applied the complete prerequisite migration chain and passed all 284 PostgreSQL assertions in 14 suites. Production rollout and separate multi-session isolation tests remain outstanding; CI does not establish production application.
+Prepared migrations `0050`–`0060` also address atomic program replacement, plant and stamp redemption, visit concurrency, retired RPC privileges, points/voucher locking, saved-card authorization for customer actions and QKit claims, audit-table privileges, and historical feedback writes. Disposable CI applied the complete prerequisite migration chain and passed all 284 PostgreSQL assertions in 14 suites. Production rollout and separate multi-session isolation tests remain outstanding; CI does not establish production application.
 
 Component ownership and preserved behavior for the current reuse cleanup are recorded in [the component reuse specification](docs/meta/2026-10-10-component-reuse-spec.md).
 
@@ -551,10 +549,12 @@ The AI harness follows templateCentral 7.2.2: hook commands are anchored on the 
 
 `eslint.config.mjs` consumes the shared `@merqo/ui/eslint` preset (comment and directive hygiene, size and complexity limits, no colour literals or em dashes in `src`). `eslint.config.test.ts` asserts the key rules stay at `error`. Colour literals are allowed only in `src/lib/brand-icon.tsx`, `src/app/global-error.tsx` and `src/lib/tokens/`. Two baseline blocks list the files over the size or complexity limits; the split-long-files task shrinks them.
 
-Vendor-facing plan-limit copy states what the plan includes and never asks the vendor to upgrade or pay; locked features say they are not available yet, with no link to the plan page.
+Vendor-facing plan-limit copy states what the plan includes. In the setup wizard, Pro-only options are never selectable: the Type step shows the free card as the selected choice plus one collapsed "Unlock more card types with Pro" row, and locked stamp looks and custom colours are one teaser line, each linking to `/dashboard/plan`. The server-side gate error copy still just states what the plan includes.
 
 Route loading skeletons come from `@merqo/ui` (`ListSkeleton`, `StatTileSkeleton`, `DataTableSkeleton`) under `components/loading-header.tsx`. The counter and setup edit-impact dialogs use the shared `ConfirmDialog`, and the counter empty state uses `EmptyState`. The login and reset-password forms stay local because their zod and React Hook Form validation, wordmark shell and reset-sent notice are not covered by the shared forms. Touch targets on setup chips and overview program links reach 44px on coarse pointers, and visit bars are tappable.
 
 Customer-facing selects and buttons (`birthday-field.tsx`, `check-form.tsx`, dashboard `scan-button.tsx`) use the shared `@merqo/ui` Select and Button primitives with 44px touch targets. `/c` without a shop link shows a next-step message and a link home.
 
-New vendors get a default program named "Stamp card" (migration 0073); the plan page links to the Merqo account and treats the legacy "starter" tier as Pro.
+New vendors get a default program named "Stamp card" (migration 0073); the plan page links to the merqo account and treats the legacy "starter" tier as Pro.
+
+Governance files (`AGENTS.md`, `DESIGN.md`, `docs/CONSTITUTION.md`) write kit names in PascalCase and the umbrella brand as lowercase merqo; identifiers, paths and schema names keep their original form.
