@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document defines the non-negotiable invariants for **loopkit**. It
+This document defines the non-negotiable invariants for **LoopKit**. It
 applies to all contributors — human and AI agent alike. When `AGENTS.md`,
 templateCentral skills, or any other guidance conflicts with this document,
 **this document wins**. No PR may be merged that violates these rules
@@ -12,16 +12,16 @@ description.
 ## 2. Architecture Invariants
 
 - Auth/DB/realtime are Supabase (`@supabase/ssr`), not better-auth/Drizzle —
-  this is loopkit's deliberate divergence from the stock templateCentral
+  this is LoopKit's deliberate divergence from the stock templateCentral
   Next.js stack. Never introduce better-auth or a Drizzle/Kysely/Mongoose
   layer.
 - Authorization lives in Postgres RLS policies and `security definer` RPCs,
   never in an app-code repository layer. Never widen a policy to "fix" a
   query — fix the query or the session instead.
 - All Supabase clients (`src/lib/supabase/{client,server,middleware}.ts`)
-  are scoped to `db: { schema: "loopkit" }`. loopkit owns that schema in
-  the shared Merqo Supabase project and must never read/write another
-  kit's schema (e.g. qkit's) directly — cross-kit data goes over HTTP (the
+  are scoped to `db: { schema: "loopkit" }`. LoopKit owns that schema in
+  the shared merqo Supabase project and must never read/write another
+  kit's schema (e.g. QKit's) directly — cross-kit data goes over HTTP (the
   merqo metrics API), not a cross-schema query.
 - The service-role client is used only in Server Actions / Route Handlers,
   never in client components — it bypasses RLS.

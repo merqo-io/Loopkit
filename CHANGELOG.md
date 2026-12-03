@@ -43,6 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Brand display casing: kit names read PascalCase (LoopKit, QKit) and merqo is lowercase in visible copy; `@merqo/ui` repinned to v0.70.0.
 - Brand display casing in living docs: kit names PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit), merqo lowercase in prose; identifiers, paths and history unchanged.
+- Governance docs (`AGENTS.md`, `DESIGN.md`, `docs/CONSTITUTION.md`) follow the same brand display casing.
 
 ## [0.8.5] - 2026-12-03
 

@@ -558,3 +558,5 @@ Route loading skeletons come from `@merqo/ui` (`ListSkeleton`, `StatTileSkeleton
 Customer-facing selects and buttons (`birthday-field.tsx`, `check-form.tsx`, dashboard `scan-button.tsx`) use the shared `@merqo/ui` Select and Button primitives with 44px touch targets. `/c` without a shop link shows a next-step message and a link home.
 
 New vendors get a default program named "Stamp card" (migration 0073); the plan page links to the merqo account and treats the legacy "starter" tier as Pro.
+
+Governance files (`AGENTS.md`, `DESIGN.md`, `docs/CONSTITUTION.md`) write kit names in PascalCase and the umbrella brand as lowercase merqo; identifiers, paths and schema names keep their original form.
