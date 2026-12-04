@@ -557,4 +557,6 @@ Customer-facing selects and buttons (`birthday-field.tsx`, `check-form.tsx`, das
 
 New vendors get a default program named "Stamp card" (migration 0073); the plan page links to the merqo account and treats the legacy "starter" tier as Pro.
 
+The QKit reward code can be a percent, a dollar amount or one free menu item at a chosen QKit booth (migration 0076); the vendor picks the booth and item in profile settings.
+
 Governance files (`AGENTS.md`, `DESIGN.md`, `docs/CONSTITUTION.md`) write kit names in PascalCase and the umbrella brand as lowercase merqo; identifiers, paths and schema names keep their original form.

@@ -1,5 +1,46 @@
-import { describe, expect, it } from "vitest";
-import { pricedMenuItems, toRewardCodeCurrent } from "./qkit-booths";
+import { describe, expect, it, vi } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  listVendorQkitBooths,
+  pricedMenuItems,
+  toRewardCodeCurrent,
+} from "./qkit-booths";
+
+function clientReturning(result: { data: unknown; error: unknown }) {
+  const eq = vi.fn(() => ({ order: vi.fn(async () => result) }));
+  const select = vi.fn(() => ({ eq }));
+  const from = vi.fn(() => ({ select }));
+  const schema = vi.fn(() => ({ from }));
+  return { client: { schema } as unknown as SupabaseClient, schema, eq };
+}
+
+describe("listVendorQkitBooths", () => {
+  it("reads the vendor's qkit booths with only priced items", async () => {
+    const { client, schema, eq } = clientReturning({
+      data: [
+        {
+          id: "b1",
+          vendor_id: "v1",
+          name: "Main",
+          menu_items: [{ id: "i1", name: "Latte", price_cents: 500 }],
+        },
+      ],
+      error: null,
+    });
+    expect(await listVendorQkitBooths(client, "v1")).toEqual([
+      { id: "b1", name: "Main", items: [{ id: "i1", name: "Latte" }] },
+    ]);
+    expect(schema).toHaveBeenCalledWith("qkit");
+    expect(eq).toHaveBeenCalledWith("vendor_id", "v1");
+  });
+
+  it("returns an empty list when the read fails", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { client } = clientReturning({ data: null, error: { message: "x" } });
+    expect(await listVendorQkitBooths(client, "v1")).toEqual([]);
+    spy.mockRestore();
+  });
+});
 
 describe("pricedMenuItems", () => {
   it("keeps only items with a positive price", () => {
