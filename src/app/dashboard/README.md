@@ -96,6 +96,6 @@ The account menu shows the shared "Text size · 100%" submenu (a preset list und
 
 `scan-button.tsx` renders its link and hero variants with the shared `Button` (44px minimum height) instead of native buttons.
 
-- `qkit-reward-code-action.test.ts` — unit tests for `saveQkitRewardCodeAction`: percent and dollar saves, two-decimal limit, range, clearing
-- `qkit-reward-code-settings.dom.test.tsx` — jsdom tests for `QkitRewardCodeSettings`: saved value shown, empty when unset, entered value submitted
-- `qkit-reward-code-settings.tsx` — client `QkitRewardCodeSettings` form (no Pro gate): code type (off, percent, dollars) and value, saved through `saveQkitRewardCodeAction` into `vendor_notify_settings`
+- `qkit-reward-code-action.test.ts` — unit tests for `saveQkitRewardCodeAction`: percent and dollar saves, two-decimal limit, range, clearing, and free-item saves (booth and item checked against the vendor's qkit menu, missing or foreign ones rejected)
+- `qkit-reward-code-settings.dom.test.tsx` — jsdom tests for `QkitRewardCodeSettings`: saved value shown, empty when unset, entered value submitted, booth and item shown for a free item
+- `qkit-reward-code-settings.tsx` — client `QkitRewardCodeSettings` form (no Pro gate): code type (off, percent, dollars, free item), value or booth and item selects, saved through `saveQkitRewardCodeAction` into `vendor_notify_settings`
