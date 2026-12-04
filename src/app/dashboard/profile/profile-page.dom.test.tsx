@@ -44,6 +44,10 @@ vi.mock("@/lib/supabase/server", () => ({
     })),
   })),
 }));
+vi.mock("@/lib/qkit-booths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/qkit-booths")>()),
+  listVendorQkitBooths: vi.fn(async () => []),
+}));
 vi.mock("@/app/dashboard/qkit-earn-settings", () => ({
   QkitEarnSettings: (props: {
     programs: { id: string; name: string }[];
