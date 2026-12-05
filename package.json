@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "5.2.2",
-    "@merqo/ui": "github:merqo-io/merqo-ui#77b8d343e1c8c4850efe62f54162e0713c2e58aa",
+    "@merqo/ui": "github:merqo-io/merqo-ui#ab2e6b1d997586ac49cd10eb9d21712463b6db69",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "2.110.0",
     "@zxing/browser": "^0.2.1",
