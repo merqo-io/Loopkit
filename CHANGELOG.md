@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Bumped `@merqo/ui` to v0.73.2: the shared Privacy Policy gains an "Order receipts by email" section and lists Resend as a sub-processor, so vendors re-accept it (legal version 2026-12-06).
+
 ### Added
 
 - Vendors can set the QKit reward code to a free menu item: pick one of their QKit booths and a priced item, and the code works only at that booth (migration 0076).
