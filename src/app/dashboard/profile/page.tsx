@@ -7,6 +7,7 @@ import { ProfileForm } from "@/app/dashboard/profile/profile-form";
 import { listPrograms } from "@/lib/program";
 import { QkitEarnSettings } from "@/app/dashboard/qkit-earn-settings";
 import { QkitRewardCodeSettings } from "@/app/dashboard/qkit-reward-code-settings";
+import { listVendorQkitBooths, toRewardCodeCurrent } from "@/lib/qkit-booths";
 import { CustomerNotifySettings } from "@/app/dashboard/customer-notify-settings";
 import type { SocialLinks } from "@/lib/types";
 
@@ -19,7 +20,7 @@ export default async function ProfilePage() {
   const profile = await getVendorProfile();
 
   const supabase = await createServerClient();
-  const [programs, qkitEarnConfigResult, notifySettingsResult] =
+  const [programs, qkitEarnConfigResult, notifySettingsResult, qkitBooths] =
     await Promise.all([
       listPrograms(),
       supabase
@@ -30,10 +31,11 @@ export default async function ProfilePage() {
       supabase
         .from("vendor_notify_settings")
         .select(
-          "customer_telegram_notify_enabled, qkit_code_kind, qkit_code_value",
+          "customer_telegram_notify_enabled, qkit_code_kind, qkit_code_value, qkit_code_booth_id, qkit_code_item_id",
         )
         .eq("vendor_id", user.id)
         .maybeSingle(),
+      listVendorQkitBooths(supabase, user.id),
     ]);
   const qkitEarnConfig = qkitEarnConfigResult.data;
   const qkitPrograms = programs.filter(
@@ -108,15 +110,8 @@ export default async function ProfilePage() {
             QKit reward code
           </h2>
           <QkitRewardCodeSettings
-            current={
-              notifySettings?.qkit_code_kind &&
-              notifySettings.qkit_code_value !== null
-                ? {
-                    kind: notifySettings.qkit_code_kind as "percent" | "fixed",
-                    value: notifySettings.qkit_code_value,
-                  }
-                : null
-            }
+            current={toRewardCodeCurrent(notifySettings)}
+            booths={qkitBooths.filter((booth) => booth.items.length > 0)}
           />
         </div>
         <div>

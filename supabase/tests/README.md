@@ -13,7 +13,7 @@ fixtures have not yet been executed in this checkout.
   provisioning, birthday bonuses, manual adjustments, legal-cache isolation and
   storage limits. Owner-level legacy reward fixtures do not prove anonymous
   authorization of the current customer endpoints.
-- `qkit-reward-code.test.sql` covers `customer_use_voucher_at_qkit` (stubs `qkit.issue_reward_code`): happy path, idempotent retry, wrong customer or vendor, missing vendor config, anon denied.
+- `qkit-reward-code.test.sql` covers `customer_use_voucher_at_qkit` (stubs `qkit.issue_reward_code`): happy path, idempotent retry, wrong customer or vendor, missing vendor config, anon denied, and free-item issuance (booth and item passed through, constraint rejects missing booth, item or a value).
 - `customer-capability.test.sql` and `earn-customer-capability.test.sql` exercise
   customer and earn proofs; `retired-rpc-permissions.test.sql` checks retired RPC
   grants.

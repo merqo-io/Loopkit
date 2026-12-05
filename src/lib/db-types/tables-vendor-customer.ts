@@ -202,6 +202,8 @@ export type VendorCustomerTables = {
       customer_telegram_notify_enabled: boolean;
       qkit_code_kind: string | null;
       qkit_code_value: number | null;
+      qkit_code_booth_id: string | null;
+      qkit_code_item_id: string | null;
       updated_at: string;
     };
     Insert: {
@@ -209,6 +211,8 @@ export type VendorCustomerTables = {
       customer_telegram_notify_enabled?: boolean;
       qkit_code_kind?: string | null;
       qkit_code_value?: number | null;
+      qkit_code_booth_id?: string | null;
+      qkit_code_item_id?: string | null;
       updated_at?: string;
     };
     Update: {
@@ -216,6 +220,8 @@ export type VendorCustomerTables = {
       customer_telegram_notify_enabled?: boolean;
       qkit_code_kind?: string | null;
       qkit_code_value?: number | null;
+      qkit_code_booth_id?: string | null;
+      qkit_code_item_id?: string | null;
       updated_at?: string;
     };
     Relationships: [];

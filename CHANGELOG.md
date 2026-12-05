@@ -4,6 +4,12 @@ All notable changes to loopkit are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Vendors can set the QKit reward code to a free menu item: pick one of their QKit booths and a priced item, and the code works only at that booth (migration 0076).
+
 ## [0.10.1] - 2026-12-03
 
 ### Changed
