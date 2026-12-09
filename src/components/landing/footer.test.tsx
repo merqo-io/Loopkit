@@ -55,4 +55,12 @@ describe("Footer", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Terms" })).toBeInTheDocument();
   });
+
+  it("reserves room for BackToTop only when asked", () => {
+    const { container, unmount } = render(<Footer />);
+    expect(container.innerHTML).not.toContain("max-sm:pb-14");
+    unmount();
+    const reserved = render(<Footer reserveBackToTop />);
+    expect(reserved.container.innerHTML).toContain("max-sm:pb-14");
+  });
 });
