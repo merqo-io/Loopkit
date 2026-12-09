@@ -21,7 +21,7 @@ export default async function Home() {
         <LandingFaq />
         <LandingClosing authed={authed} />
       </main>
-      <Footer />
+      <Footer reserveBackToTop />
       <BackToTop />
     </>
   );
