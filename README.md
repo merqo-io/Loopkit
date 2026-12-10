@@ -483,7 +483,7 @@ must also add a DNC Registry check, as set out in
 - Deploy runbook: `docs/DEPLOY.md`, including Staging (`loopkit-staging.merqo.io`,
   previews on the shared staging Supabase project, `scripts/staging-migrate.sh`)
 - Staging sync pushes with the merqo-staging-sync GitHub App token, because a ruleset limits `staging` pushes to that app
-- Source: `github.com/merqo-io/loopkit`; `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the commit tagged `v0.70.0` (`670fdb63`); `pnpm-workspace.yaml` allows its build for that commit only
+- Source: `github.com/merqo-io/loopkit`; `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the commit tagged `v0.74.1` (`f8fe4f8c`); `pnpm-workspace.yaml` allows its build for that commit only
 - Plans/specs: `docs/superpowers/`
 - Nonce coverage: `src/app/nonce-routes.test.ts` pins that `/auth/callback`, `/auth/confirm` and `/auth/confirm/verify` get a CSP nonce
 - Release history: `CHANGELOG.md` (latest release 0.4.2)
