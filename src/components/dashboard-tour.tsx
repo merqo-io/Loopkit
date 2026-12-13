@@ -1,21 +1,9 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { DashboardTour as SharedDashboardTour } from "@merqo/ui";
+import { DashboardTour as SharedDashboardTour, useMediaQuery } from "@merqo/ui";
 
 import { tourSteps } from "./tour-steps";
-
-// Matches Tailwind's `sm` breakpoint: below 640px the nav links collapse
-// behind the burger, so the mobile step list spotlights that instead.
-// Resolved lazily (only at tour-start time, per @merqo/ui's `steps` contract)
-// rather than during render, so this stays SSR-safe.
-function resolveTourSteps() {
-  const isMobile =
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(max-width: 639px)").matches;
-  return tourSteps(isMobile);
-}
 
 // Keep the seen marker request alive if the vendor leaves during the tour.
 function markTourSeen(): Promise<void> {
@@ -33,10 +21,13 @@ function markTourSeen(): Promise<void> {
 export function DashboardTour({ seen }: { seen: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
+  // Matches Tailwind sm: below 640px the nav links collapse behind the burger,
+  // so the mobile step list spotlights that instead.
+  const isMobile = useMediaQuery("(max-width: 639px)");
 
   return (
     <SharedDashboardTour
-      steps={resolveTourSteps}
+      steps={() => tourSteps(isMobile)}
       seen={seen}
       onFirstSeen={markTourSeen}
       isHomeRoute={pathname === "/dashboard"}

@@ -54,7 +54,7 @@ export function RecentActivity({ rows }: { rows: VendorActivityRow[] }) {
                     {row.label} &middot; {row.programName}
                   </span>
                 </span>
-                <span className="shrink-0 font-mono text-[0.7rem] text-muted-foreground">
+                <span className="shrink-0 font-mono text-xs text-muted-foreground">
                   {formatDateTime(row.createdAt)}
                 </span>
                 {!row.isReward && programId && (

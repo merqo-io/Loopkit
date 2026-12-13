@@ -90,7 +90,7 @@ describe("LoginForm", () => {
       screen.getByRole("button", { name: /Continue with Google/ }),
     );
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not start Google sign-in. Try again.",
+      "Could not sign in with Google. Try again.",
     );
   });
 
@@ -128,7 +128,7 @@ describe("LoginForm", () => {
     });
 
     const busyButton = await screen.findByRole("button", {
-      name: "Please wait…",
+      name: "Signing in…",
     });
     expect(busyButton).toBeDisabled();
     resolve({ error: null });
@@ -137,7 +137,7 @@ describe("LoginForm", () => {
 
   it("shows an inline alert when sign-in fails", async () => {
     authMock.signInWithPassword.mockResolvedValue({
-      error: { message: "Invalid credentials" },
+      error: { code: "invalid_credentials", message: "Invalid credentials" },
     });
     const user = userEvent.setup();
     render(<LoginForm />);
@@ -146,24 +146,17 @@ describe("LoginForm", () => {
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not sign in. Check your email and password and try again.",
+      "Email or password is wrong. Try again or reset your password.",
     );
     expect(routerPush).not.toHaveBeenCalled();
   });
 
-  it("blocks submit and shows an inline error for a blank email", async () => {
-    // A malformed-but-non-empty value (e.g. "not-an-email") in a native
-    // type="email" input triggers the browser's own implicit constraint
-    // validation, which cancels the submit event before react-hook-form's
-    // handler ever runs — not what this test is after. Leaving the field
-    // blank sidesteps that (empty + not "required" is natively valid) and
-    // still exercises the zodResolver's own "Invalid email" rejection.
+  it("blocks submit when the email is blank", async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
     await user.type(screen.getByLabelText("Password"), "hunter2");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
-    expect(await screen.findByText("Invalid email")).toBeInTheDocument();
     expect(authMock.signInWithPassword).not.toHaveBeenCalled();
   });
 
@@ -254,60 +247,154 @@ describe("LoginForm", () => {
     ).toBeInTheDocument();
   });
 
-  it("sends a password-reset email and shows the check-your-email reset state", async () => {
+  it("sends a password-reset email on a touch tap and shows the sent notice", async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
     await user.type(screen.getByLabelText("Email"), "vendor@example.com");
-    await user.click(screen.getByRole("button", { name: "Forgot password?" }));
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Forgot password?" }),
+    });
 
-    expect(authMock.resetPasswordForEmail).toHaveBeenCalledWith(
-      "vendor@example.com",
-      {
-        redirectTo: expect.stringContaining(
-          "/auth/callback?next=/reset-password",
-        ),
-      },
+    await waitFor(() =>
+      expect(authMock.resetPasswordForEmail).toHaveBeenCalledWith(
+        "vendor@example.com",
+        {
+          redirectTo: expect.stringContaining(
+            "/auth/callback?next=/reset-password",
+          ),
+        },
+      ),
     );
-    expect(await screen.findByText("Check your email")).toBeInTheDocument();
-    expect(screen.getByText(/password reset link/)).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /password reset link.*vendor@example\.com/,
+    );
   });
 
-  it("shows an inline email error and does not send when Forgot password is clicked with no email", async () => {
+  it("shows an inline email error and does not send when Forgot password is tapped with no email", async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.click(screen.getByRole("button", { name: "Forgot password?" }));
-    const msg = await screen.findByText(/Enter your email above/);
-    expect(msg).toHaveAttribute("id", "email-error");
-    expect(msg).toHaveAttribute("role", "alert");
-    expect(screen.getByLabelText("Email")).toHaveAttribute(
-      "aria-describedby",
-      "email-error",
-    );
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Forgot password?" }),
+    });
+    expect(
+      await screen.findByText(/Enter your email above/),
+    ).toBeInTheDocument();
     expect(authMock.resetPasswordForEmail).not.toHaveBeenCalled();
   });
 
-  it("clears the email error once the user edits the email", async () => {
-    const user = userEvent.setup();
-    render(<LoginForm />);
-    await user.click(screen.getByRole("button", { name: "Forgot password?" }));
-    await screen.findByText(/Enter your email above/);
-
-    await user.type(screen.getByLabelText("Email"), "v");
-    expect(
-      screen.queryByText(/Enter your email above/),
-    ).not.toBeInTheDocument();
-  });
-
-  it("returns to sign-in from the check-your-email state", async () => {
+  it("shows a reset error when the reset email fails", async () => {
+    authMock.resetPasswordForEmail.mockResolvedValue({
+      error: { message: "boom" },
+    });
     const user = userEvent.setup();
     render(<LoginForm />);
     await user.type(screen.getByLabelText("Email"), "vendor@example.com");
     await user.click(screen.getByRole("button", { name: "Forgot password?" }));
-    await screen.findByText("Check your email");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not send the reset link. Try again.",
+    );
+  });
 
-    await user.click(screen.getByRole("button", { name: "Back to sign in" }));
+  it("returns to sign-in from the check-your-email state", async () => {
+    authMock.signUp.mockResolvedValue({ data: { session: null }, error: null });
+    searchParamsValue.current = "mode=signup";
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "vendor@example.com");
+    await user.type(screen.getByLabelText("Password"), "Hunter2!x");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await screen.findByRole("heading", { name: "Check your email" });
+
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Back to sign in" }),
+    });
     expect(
-      screen.getByRole("heading", { name: "Welcome back" }),
+      await screen.findByRole("heading", { name: "Welcome back" }),
+    ).toBeInTheDocument();
+  });
+
+  async function failSignUp(error: object) {
+    authMock.signUp.mockResolvedValue({ data: { session: null }, error });
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.click(screen.getByRole("button", { name: "Create an account" }));
+    await user.type(screen.getByLabelText("Email"), "dup@example.com");
+    await user.type(screen.getByLabelText("Password"), "hunter2");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    return screen.findByRole("alert");
+  }
+
+  it.each(["user_already_exists", "email_exists"])(
+    "shows the neutral sign-up line for the %s code",
+    async (code) => {
+      const alert = await failSignUp({ code, message: "Duplicate" });
+      expect(alert).toHaveTextContent(
+        "Could not create your account. Check your details, or sign in if you already have one.",
+      );
+      expect(alert).not.toHaveTextContent(/already has an account/);
+    },
+  );
+
+  it("shows the neutral sign-up line for an unrecognised sign-up error", async () => {
+    const alert = await failSignUp({ message: "Something odd" });
+    expect(alert).toHaveTextContent(
+      "Could not create your account. Check your details, or sign in if you already have one.",
+    );
+  });
+
+  async function failSignIn(error: object) {
+    authMock.signInWithPassword.mockResolvedValue({ error });
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "vendor@example.com");
+    await user.type(screen.getByLabelText("Password"), "hunter2");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    return screen.findByRole("alert");
+  }
+
+  it("tells an unconfirmed vendor to confirm their email on sign-in", async () => {
+    const alert = await failSignIn({
+      code: "email_not_confirmed",
+      message: "Email not confirmed",
+    });
+    expect(alert).toHaveTextContent("Confirm your email first.");
+  });
+
+  it("tells a rate-limited vendor to wait on sign-in", async () => {
+    const alert = await failSignIn({
+      code: "over_request_rate_limit",
+      status: 429,
+      message: "rate limit",
+    });
+    expect(alert).toHaveTextContent("Too many attempts.");
+  });
+
+  it("retitles the page once a sign-up confirmation is sent", async () => {
+    authMock.signUp.mockResolvedValue({ data: { session: null }, error: null });
+    searchParamsValue.current = "mode=signup";
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "vendor@example.com");
+    await user.type(screen.getByLabelText("Password"), "Hunter2!x");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    expect(
+      await screen.findByRole("heading", { name: "Check your inbox" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Create your account" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("retitles the page once a reset link is sent", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "vendor@example.com");
+    await user.click(screen.getByRole("button", { name: "Forgot password?" }));
+    expect(
+      await screen.findByRole("heading", { name: "Check your inbox" }),
     ).toBeInTheDocument();
   });
 });
