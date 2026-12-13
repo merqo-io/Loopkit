@@ -162,7 +162,7 @@ export function SetupTypePicker({
                 {family.description}
               </span>
               {family.styles.length > 1 ? (
-                <span className="mt-1 text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground/70">
+                <span className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground/70">
                   {family.styles.length} styles
                 </span>
               ) : null}

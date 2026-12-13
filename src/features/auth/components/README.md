@@ -8,38 +8,35 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 
 ## Contents
 
-- `login-form.tsx` — `LoginForm`: `@merqo/ui`'s `AuthShell`-wrapped Google OAuth
-  sign-in (forces `hl=en` on the consent screen, cross-kit parity) and
-  email/password sign-in/sign-up on react-hook-form + `loginSchema`
-  (`@/lib/schemas`) with a "check your email" state for signup confirmation
-  and password-reset links; `?error=link` (from `/auth/confirm/verify`) shows
-  an expired-link message in the same inline error slot; auth/server errors
-  (Google OAuth, sign-in/up, forgot-password) and field-validation errors all
-  render inline (`role="alert"`), with generic copy and the raw error logged.
-  The wordmark above the card is a home link with a
-  mode-independent tagline ("Loyalty for Singapore's small vendors."),
-  matching QKit's reference login pattern exactly — same two sign-in paths,
-  no third. A 2026-07-11 name+phone onboarding option (anonymous Supabase
-  session, no account recovery) was removed 2026-09-01 for this reason —
-  see `docs/superpowers/specs/2026-07-11-vendor-phone-onboarding-design.md`.
-- `reset-password-form.tsx` — `ResetPasswordForm`: `@merqo/ui`'s `AuthShell`-wrapped
-  password + confirm-password form on an active recovery session, calls
-  `supabase.auth.updateUser` then redirects to `/dashboard`; a weak-password
-  error shows the specific rule that failed
-- `weak-password.ts` — `PASSWORD_REQUIREMENTS_HINT` (tap hint text) and
-  `weakPasswordMessage` / `weakPasswordErrorMessage`, which turn a Supabase
-  `weak_password` error into copy naming the failed rule, parsed from the
-  server response; any other error returns `null` so callers keep their fixed copy
-- `weak-password.test.ts` — unit tests for the helper
+- `login-form.tsx` — `LoginForm`: `@merqo/ui`'s `AuthShell` around the shared
+  `LoginForm` (Google OAuth with `hl=en`, email/password sign-in and sign-up,
+  forgot password). This file only supplies the Supabase calls, the LoopKit
+  wordmark and tagline, and copy. Sign-up with no session shows the shared
+  "Check your email" panel; a sent reset link shows an inline status line;
+  `?error=link` (from `/auth/confirm/verify`) seeds the expired-link message
+  and `?mode=signup` starts in sign-up. Every failure goes through
+  `authErrorMessage`, so raw provider text is never shown (a duplicate account
+  gets the same neutral sign-up line as any other failure). The raw error is
+  logged. Controls are 44px and work by touch. Same two sign-in paths as QKit,
+  no third; a name+phone onboarding option (anonymous session, no account
+  recovery) was removed 2026-09-01 for this reason, see
+  `docs/superpowers/specs/2026-07-11-vendor-phone-onboarding-design.md`.
+- `login-form.dom.test.tsx` — jsdom tests for the above, with touch taps on the
+  sign-in, forgot-password and back-to-sign-in actions.
+- `reset-password-form.tsx` — `ResetPasswordForm`: `AuthShell` around the
+  shared `ResetPasswordForm` on an active recovery session. Calls
+  `supabase.auth.updateUser`, then redirects to `/dashboard`. Length is 8 to 72;
+  errors map through `authErrorMessage(error, "update")`, so a weak password
+  names the rule that failed. The requirements hint is the shared
+  `PasswordRequirementsHint`.
+- `reset-password-form.dom.test.tsx` — jsdom tests for the above.
 
 ## Shared package note
 
 `google-mark.tsx` moved to `@merqo/ui` (v0.31.0) as `GoogleMark` — it was byte-identical in all five repos.
 
-`useAsyncAction` and `navigatingAway` come from `@merqo/ui`.
+`navigatingAway`, `authErrorMessage` and `PasswordRequirementsHint` come from `@merqo/ui`. The local weak-password helper was removed in favour of the shared `weakPasswordMessage`.
 
 ## Parent
 
 [auth](../README.md)
-
-`login-form.tsx` renders the check-your-email screen through `SentNotice`, also an `AuthShell`. Both forms submit through `@merqo/ui`'s `AsyncSubmitButton`.

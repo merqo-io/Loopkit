@@ -37,7 +37,7 @@ export function LuckyBox({
       <p className="relative text-xs font-semibold text-primary">
         Tap for a surprise
       </p>
-      <p className="relative text-center text-[0.65rem] text-muted-foreground">
+      <p className="relative text-center text-xs text-muted-foreground">
         Guaranteed win by visit {progress}/{pityCeiling}
       </p>
     </div>
