@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { PageHeader } from "@merqo/ui";
+import { PageHeader, PageContainer } from "@merqo/ui";
 import { requireVendor } from "@/features/auth";
 import { listPrograms, currentProgram } from "@/lib/program";
 import { listActivity } from "@/lib/activity";
@@ -136,7 +136,7 @@ export default async function ActivityPage({
     : { type, from, to };
 
   return (
-    <div className="space-y-8">
+    <PageContainer className="space-y-8">
       <PageHeader
         responsive
         eyebrow="History"
@@ -165,6 +165,6 @@ export default async function ActivityPage({
         page={page}
         hasMore={hasMore}
       />
-    </div>
+    </PageContainer>
   );
 }

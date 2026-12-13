@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { requireVendor } from "@/features/auth";
 import { listPrograms } from "@/lib/program";
 import { listReferralHosts, referralLink } from "@/lib/referrals";
-import { qrSvg, PageHeader, EmptyState } from "@merqo/ui";
+import { qrSvg, PageHeader, EmptyState, PageContainer } from "@merqo/ui";
 import { CustomersTabs } from "../customers-tabs";
 import { ReferralsPanel } from "./referrals-panel";
 
@@ -43,7 +43,7 @@ export default async function ReferralsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <PageContainer width="form" className="space-y-8">
       <PageHeader
         responsive
         eyebrow="Customers"
@@ -69,6 +69,6 @@ export default async function ReferralsPage() {
           initialHosts={hosts}
         />
       )}
-    </div>
+    </PageContainer>
   );
 }

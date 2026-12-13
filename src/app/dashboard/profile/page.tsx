@@ -1,5 +1,5 @@
 import { requireVendor } from "@/features/auth";
-import { PageHeader } from "@merqo/ui";
+import { PageHeader, PageContainer } from "@merqo/ui";
 import { getVendorProfile } from "@/lib/vendor";
 import { createServerClient } from "@/lib/supabase/server";
 import { getOrCreateVendorProfile } from "@/lib/merqo-vendor-profile";
@@ -73,7 +73,7 @@ export default async function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-8 md:max-w-4xl">
+    <PageContainer width="form" className="space-y-8">
       <PageHeader
         responsive
         eyebrow="Your account"
@@ -127,6 +127,6 @@ export default async function ProfilePage() {
           />
         </div>
       </section>
-    </div>
+    </PageContainer>
   );
 }

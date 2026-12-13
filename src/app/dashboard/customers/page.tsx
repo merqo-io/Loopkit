@@ -15,7 +15,13 @@ import {
   CUSTOMER_SEGMENTS,
   type CustomerSegment,
 } from "@/lib/customer-segments";
-import { formatDate, ElevatedCard, PageHeader, EmptyState } from "@merqo/ui";
+import {
+  formatDate,
+  ElevatedCard,
+  PageHeader,
+  EmptyState,
+  PageContainer,
+} from "@merqo/ui";
 import { cn } from "@merqo/ui/primitives";
 
 import { VendorCustomerList } from "./vendor-customer-list";
@@ -127,7 +133,7 @@ export default async function CustomersPage({
     const chipHref = (value: CustomerSegment) => listHref(value);
 
     return (
-      <div className="space-y-8">
+      <PageContainer className="space-y-8">
         <PageHeader
           responsive
           eyebrow="Your regulars"
@@ -180,7 +186,7 @@ export default async function CustomersPage({
             )}
           </nav>
         )}
-      </div>
+      </PageContainer>
     );
   }
 
@@ -191,7 +197,7 @@ export default async function CustomersPage({
   const now = new Date();
 
   return (
-    <div className="space-y-8">
+    <PageContainer className="space-y-8">
       <PageHeader
         responsive
         eyebrow="Your regulars"
@@ -261,6 +267,6 @@ export default async function CustomersPage({
           ))}
         </ul>
       )}
-    </div>
+    </PageContainer>
   );
 }

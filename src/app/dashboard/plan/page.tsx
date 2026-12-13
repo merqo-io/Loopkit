@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 import {
   ElevatedCard,
+  PageContainer,
   PageHeader,
   PricingLadder,
   fetchPlanCatalog,
@@ -42,7 +43,7 @@ export default async function PlanPage({
   const stats = program ? await getProgramStats(program.id) : null;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7">
+    <PageContainer width="form" className="space-y-7">
       <PageHeader
         eyebrow="Billing"
         title="Plan"
@@ -104,6 +105,6 @@ export default async function PlanPage({
           Prices are unavailable right now. Check back later.
         </p>
       )}
-    </div>
+    </PageContainer>
   );
 }

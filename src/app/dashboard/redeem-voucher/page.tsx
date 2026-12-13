@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireVendor } from "@/features/auth";
 import { getVoucherByToken, type VoucherLookup } from "@/lib/program";
-import { BackButton, PageHeader } from "@merqo/ui";
+import { BackButton, PageHeader, PageContainer } from "@merqo/ui";
 import { RedeemVoucherConfirm } from "@/app/dashboard/redeem-voucher/redeem-voucher-confirm";
 
 function VoucherBody({
@@ -48,7 +48,7 @@ export default async function RedeemVoucherPage({
   const voucher = await getVoucherByToken(token);
 
   return (
-    <div className="mx-auto max-w-md space-y-6">
+    <PageContainer width="form" className="space-y-6">
       <BackButton href="/dashboard" label="Back to dashboard" />
       <PageHeader
         responsive
@@ -57,6 +57,6 @@ export default async function RedeemVoucherPage({
         className="mb-0"
       />
       <VoucherBody token={token} voucher={voucher} />
-    </div>
+    </PageContainer>
   );
 }
