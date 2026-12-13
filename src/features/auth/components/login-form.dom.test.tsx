@@ -315,4 +315,86 @@ describe("LoginForm", () => {
       await screen.findByRole("heading", { name: "Welcome back" }),
     ).toBeInTheDocument();
   });
+
+  async function failSignUp(error: object) {
+    authMock.signUp.mockResolvedValue({ data: { session: null }, error });
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.click(screen.getByRole("button", { name: "Create an account" }));
+    await user.type(screen.getByLabelText("Email"), "dup@example.com");
+    await user.type(screen.getByLabelText("Password"), "hunter2");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    return screen.findByRole("alert");
+  }
+
+  it.each(["user_already_exists", "email_exists"])(
+    "shows the neutral sign-up line for the %s code",
+    async (code) => {
+      const alert = await failSignUp({ code, message: "Duplicate" });
+      expect(alert).toHaveTextContent(
+        "Could not create your account. Check your details, or sign in if you already have one.",
+      );
+      expect(alert).not.toHaveTextContent(/already has an account/);
+    },
+  );
+
+  it("shows the neutral sign-up line for an unrecognised sign-up error", async () => {
+    const alert = await failSignUp({ message: "Something odd" });
+    expect(alert).toHaveTextContent(
+      "Could not create your account. Check your details, or sign in if you already have one.",
+    );
+  });
+
+  async function failSignIn(error: object) {
+    authMock.signInWithPassword.mockResolvedValue({ error });
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "vendor@example.com");
+    await user.type(screen.getByLabelText("Password"), "hunter2");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    return screen.findByRole("alert");
+  }
+
+  it("tells an unconfirmed vendor to confirm their email on sign-in", async () => {
+    const alert = await failSignIn({
+      code: "email_not_confirmed",
+      message: "Email not confirmed",
+    });
+    expect(alert).toHaveTextContent("Confirm your email first.");
+  });
+
+  it("tells a rate-limited vendor to wait on sign-in", async () => {
+    const alert = await failSignIn({
+      code: "over_request_rate_limit",
+      status: 429,
+      message: "rate limit",
+    });
+    expect(alert).toHaveTextContent("Too many attempts.");
+  });
+
+  it("retitles the page once a sign-up confirmation is sent", async () => {
+    authMock.signUp.mockResolvedValue({ data: { session: null }, error: null });
+    searchParamsValue.current = "mode=signup";
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "vendor@example.com");
+    await user.type(screen.getByLabelText("Password"), "Hunter2!x");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    expect(
+      await screen.findByRole("heading", { name: "Check your inbox" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Create your account" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("retitles the page once a reset link is sent", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "vendor@example.com");
+    await user.click(screen.getByRole("button", { name: "Forgot password?" }));
+    expect(
+      await screen.findByRole("heading", { name: "Check your inbox" }),
+    ).toBeInTheDocument();
+  });
 });

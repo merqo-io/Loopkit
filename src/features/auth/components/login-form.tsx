@@ -43,6 +43,25 @@ function HomeWordmark({ className }: { className: string }) {
   );
 }
 
+function shellHeading(sent: boolean, isSignin: boolean) {
+  if (sent) {
+    return {
+      title: "Check your inbox",
+      subtitle: "We sent you a link. It may take a minute to arrive.",
+    };
+  }
+  if (isSignin) {
+    return {
+      title: "Welcome back",
+      subtitle: "Sign in to your LoopKit dashboard.",
+    };
+  }
+  return {
+    title: "Create your account",
+    subtitle: "Set up a LoopKit account in seconds.",
+  };
+}
+
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -50,6 +69,8 @@ export function LoginForm() {
     searchParams.get("mode") === "signup" ? "signup" : "signin";
   const [mode, setMode] = useState<Mode>(initialMode);
   const isSignin = mode === "signin";
+  // The shell heading must not keep announcing the form once a link was sent.
+  const [sent, setSent] = useState(false);
 
   async function enterDashboard() {
     router.push("/dashboard");
@@ -57,20 +78,22 @@ export function LoginForm() {
     await navigatingAway();
   }
 
+  const heading = shellHeading(sent, isSignin);
+
   return (
     <AuthShell
       wordmark={<HomeWordmark className="text-3xl" />}
       tagline="Loyalty for Singapore's small vendors."
-      title={isSignin ? "Welcome back" : "Create your account"}
-      subtitle={
-        isSignin
-          ? "Sign in to your LoopKit dashboard."
-          : "Set up a LoopKit account in seconds."
-      }
+      title={heading.title}
+      subtitle={heading.subtitle}
     >
       <SharedLoginForm
         defaultMode={initialMode}
-        onModeChange={setMode}
+        onModeChange={(next) => {
+          setMode(next);
+          setSent(false);
+        }}
+        onNotice={() => setSent(true)}
         initialError={
           searchParams.get("error") === "link"
             ? LINK_EXPIRED_MESSAGE
@@ -131,7 +154,10 @@ export function LoginForm() {
           }
           // Email confirmation on means no session yet, so a dashboard
           // redirect would bounce back to sign-in.
-          if (!data.session) return { confirmEmail: credentials.email };
+          if (!data.session) {
+            setSent(true);
+            return { confirmEmail: credentials.email };
+          }
           await enterDashboard();
         }}
         onForgotPassword={async (email) => {

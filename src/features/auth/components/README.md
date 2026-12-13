@@ -16,7 +16,10 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
   `?error=link` (from `/auth/confirm/verify`) seeds the expired-link message
   and `?mode=signup` starts in sign-up. Every failure goes through
   `authErrorMessage`, so raw provider text is never shown (a duplicate account
-  gets the same neutral sign-up line as any other failure). The raw error is
+  gets the same neutral sign-up line as any other failure; sign-in does name an
+  unconfirmed email and a rate limit, since Supabase reports an unconfirmed
+  email only after the password is right). Once a confirmation or reset link is
+  sent the shell heading reads "Check your inbox". The raw error is
   logged. Controls are 44px and work by touch. Same two sign-in paths as QKit,
   no third; a name+phone onboarding option (anonymous session, no account
   recovery) was removed 2026-09-01 for this reason, see

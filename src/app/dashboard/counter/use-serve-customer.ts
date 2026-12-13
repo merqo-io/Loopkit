@@ -379,7 +379,7 @@ export function useServeCustomer({
     });
     pushServed(
       next.phone,
-      `reward applied, ${formatMoney(dollars * 100, { trimWholeDollars: true })} off`,
+      `reward applied, ${formatMoney(Math.round(dollars * 100), { trimWholeDollars: true })} off`,
       false,
     );
   }
