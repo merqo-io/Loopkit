@@ -8,7 +8,11 @@ import { DashboardTour } from "./dashboard-tour";
 // @merqo/ui's own DashboardTour. This file's job is narrower: confirm
 // loopkit wires the right props through to it.
 const mocks = vi.hoisted(() => {
-  const state = { pathname: "/dashboard", lastProps: null as unknown };
+  const state = {
+    pathname: "/dashboard",
+    lastProps: null as unknown,
+    mobile: false,
+  };
   return {
     state,
     push: vi.fn(),
@@ -19,7 +23,13 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("@merqo/ui", () => ({ DashboardTour: mocks.SharedDashboardTour }));
+vi.mock("@merqo/ui", () => ({
+  DashboardTour: mocks.SharedDashboardTour,
+  useMediaQuery: (query: string) => {
+    expect(query).toBe("(max-width: 639px)");
+    return mocks.state.mobile;
+  },
+}));
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.state.pathname,
   useRouter: () => ({ push: mocks.push }),
@@ -39,6 +49,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.state.pathname = "/dashboard";
   mocks.state.lastProps = null;
+  mocks.state.mobile = false;
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue(new Response(null, { status: 204 })),
@@ -50,27 +61,16 @@ afterEach(() => {
 });
 
 describe("DashboardTour", () => {
-  it("passes a lazy steps resolver that resolves mobile-vs-desktop via matchMedia at start time", () => {
+  it("passes a lazy steps resolver that picks the mobile or desktop list from the media query", () => {
     render(<DashboardTour seen={false} />);
     expect(typeof props().steps).toBe("function");
+    const desktop = props().steps as () => { element: string }[];
+    expect(desktop()).toHaveLength(7);
 
-    // Not a bare array: the resolver must be called to get steps, and it
-    // must consult matchMedia at that point, not at render time.
-    const resolver = props().steps as () => { element: string }[];
-    expect(resolver()).toHaveLength(7); // desktop list (jsdom matchMedia absent)
-
-    const original = window.matchMedia;
-    window.matchMedia = ((query: string) => ({
-      matches: true,
-      media: query,
-      addEventListener() {},
-      removeEventListener() {},
-    })) as unknown as typeof window.matchMedia;
-    try {
-      expect(resolver()).toHaveLength(3); // mobile list
-    } finally {
-      window.matchMedia = original;
-    }
+    mocks.state.mobile = true;
+    render(<DashboardTour seen={false} />);
+    const mobile = props().steps as () => { element: string }[];
+    expect(mobile()).toHaveLength(3);
   });
 
   it("passes seen through unchanged", () => {

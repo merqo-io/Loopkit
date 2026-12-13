@@ -58,3 +58,5 @@ This folder now imports its shared page and dialog components from `@merqo/ui` (
 - `active-card.tsx` uses the shared `EmptyState` and two `ConfirmDialog`s (recover card access, redeem reward) in place of hand-rolled `AlertDialog`s; `loading.tsx` uses `ListSkeleton`. `new-customer-panel.tsx` submits with `AsyncSubmitButton`.
 
 - Failed redeem or recover keeps its ConfirmDialog open with the error inline; the confirm callbacks reject when no customer is selected so the dialog never closes silently.
+
+`stamp-qr-dialog.tsx` rotates its code with `@merqo/ui`'s `usePolling` (60 seconds, paused while the tab is hidden) and sits on the `bg-paper text-paper-foreground` tile so the code keeps scanner contrast in both themes. `use-serve-customer.ts` formats the "reward applied" served-strip amount with `formatMoney` (`S$5 off`).

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { spendVoucherAtQkitAction } from "../api/card-actions";
 import { Button } from "@merqo/ui/primitives";
-import { ConfirmDialog } from "@merqo/ui";
+import { ConfirmDialog, CopyButton } from "@merqo/ui";
 
 export function UseAtQkitButton({
   vendorId,
@@ -34,16 +34,6 @@ export function UseAtQkitButton({
     setCode(res.code);
   }
 
-  async function copy() {
-    if (!code) return;
-    try {
-      await navigator.clipboard.writeText(code);
-      toast.success("Code copied.");
-    } catch {
-      toast.error("Could not copy. Select the code instead.");
-    }
-  }
-
   if (code) {
     return (
       <div className="flex w-full flex-col items-center gap-1.5">
@@ -53,15 +43,16 @@ export function UseAtQkitButton({
         <code className="rounded-lg border bg-paper px-3 py-1.5 font-mono text-sm font-semibold">
           {code}
         </code>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
+        <CopyButton
+          value={code}
+          label="Copy code"
+          copiedLabel="Code copied"
           className="rounded-xl"
-          onClick={copy}
-        >
-          Copy code
-        </Button>
+          onCopied={() => toast.success("Code copied.")}
+          onError={() =>
+            toast.error("Could not copy. Select the code instead.")
+          }
+        />
       </div>
     );
   }

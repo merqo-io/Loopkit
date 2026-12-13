@@ -1,9 +1,16 @@
-import { legalPageMetadata } from "@merqo/ui";
+import Link from "next/link";
+import { LegalPage, legalPageMetadata } from "@merqo/ui";
 
-import { LegalPageClient } from "../legal-page-client";
+import { LegalWordmark } from "../wordmark";
 
 export const metadata = legalPageMetadata("privacy");
 
 export default function PrivacyPage() {
-  return <LegalPageClient doc="privacy" />;
+  return (
+    <LegalPage
+      doc="privacy"
+      wordmark={<LegalWordmark />}
+      LinkComponent={Link}
+    />
+  );
 }

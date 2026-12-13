@@ -22,7 +22,6 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@hookform/resolvers": "5.2.2",
     "@merqo/ui": "github:merqo-io/merqo-ui#1f2df33629fc55fce644cb32ae776b7c6efb51d0",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "2.110.0",
@@ -34,7 +33,6 @@
     "radix-ui": "^1.4.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-hook-form": "^7.77.0",
     "sonner": "^1.7.1",
     "zod": "4.6.6"
   },

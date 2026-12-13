@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSaveSettings } from "@/hooks/use-save-settings";
 import {
   mintStampQrAction,
@@ -10,6 +10,7 @@ import {
   SCAN_COOLDOWN_OPTIONS,
   cooldownLabel,
 } from "@/app/dashboard/counter/scan-cooldown";
+import { usePolling } from "@merqo/ui";
 import {
   Button,
   Dialog,
@@ -42,7 +43,7 @@ export function StampQrDialog({
   const [error, setError] = useState<string | null>(null);
   const { pending, save } = useSaveSettings(saveScanCooldownAction);
 
-  const refresh = useCallback(async () => {
+  async function refresh() {
     try {
       const result = await mintStampQrAction(programId);
       if (result.success) {
@@ -54,17 +55,16 @@ export function StampQrDialog({
     } catch {
       setError("Could not make the code. Check your connection.");
     }
-  }, [programId]);
+  }
+
+  // usePolling also pauses while the tab is hidden, so a pocketed phone stops
+  // minting codes nobody can scan.
+  usePolling(refresh, { intervalMs: ROTATE_MS, enabled: open });
 
   useEffect(() => {
     if (!open) return;
-    queueMicrotask(() => void refresh());
-    const timer = setInterval(() => void refresh(), ROTATE_MS);
-    return () => {
-      clearInterval(timer);
-      setSvg(null);
-    };
-  }, [open, refresh]);
+    return () => setSvg(null);
+  }, [open]);
 
   const options = SCAN_COOLDOWN_OPTIONS.includes(
     cooldownMinutes as (typeof SCAN_COOLDOWN_OPTIONS)[number],
@@ -82,7 +82,7 @@ export function StampQrDialog({
             refreshes every minute, so keep this screen open.
           </DialogDescription>
         </DialogHeader>
-        <div className="mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-2xl bg-white p-4 text-black">
+        <div className="mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-2xl bg-paper p-4 text-paper-foreground">
           {svg ? (
             <div
               className="size-full [&>svg]:size-full"
