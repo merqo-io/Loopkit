@@ -4,7 +4,7 @@ import { LoadingHeader } from "@/components/loading-header";
 
 export default function CounterLoading() {
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer width="form" className="space-y-6">
       <LoadingHeader />
       <div className="space-y-3" aria-hidden="true">
         <Skeleton className="h-4 w-32" />

@@ -63,7 +63,7 @@ export default async function CounterPage({ searchParams }: CounterPageProps) {
   const entitlement = getEntitlement(await isPro());
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer width="form" className="space-y-6">
       <BackButton href="/dashboard" label="Back to dashboard" />
 
       <PageHeader
