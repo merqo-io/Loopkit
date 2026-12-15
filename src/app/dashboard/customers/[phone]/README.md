@@ -50,7 +50,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
   (migration `0061`).
 - `marketing-consent-panel.dom.test.tsx`, `actions.test.ts`: status copy,
   confirm flow, success/error toasts, phone validation and error mapping.
-- `loading.tsx` — `CustomerDetailLoading`, a static skeleton (`role="status"`, `aria-busy`, sr-only label) mirroring the page layout while the route streams in.
+- `loading.tsx` — `CustomerDetailLoading`, a static skeleton (`role="status"`, `aria-busy`, sr-only label) mirroring the page layout while the route streams in; page and skeleton share the `full` `PageContainer` width.
 
 Server Actions here return `ActionResult` from `@merqo/ui/kit-api`. `useAsyncAction` comes from `@merqo/ui`; call sites pass `(fn: () => Promise<void>) => fn()` as the action. `Badge` comes from `@merqo/ui/primitives`; gold badges use `variant="gold"`.
 

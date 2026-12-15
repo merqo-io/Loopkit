@@ -4,7 +4,7 @@ import { listPrograms } from "@/lib/program";
 import { getCustomerDetail, getMarketingConsentStatus } from "@/lib/customers";
 import { listActivity } from "@/lib/activity";
 import { normalizePhone } from "@/lib/phone";
-import { formatDate, ElevatedCard, PageHeader } from "@merqo/ui";
+import { formatDate, ElevatedCard, PageHeader, PageContainer } from "@merqo/ui";
 import { Badge } from "@merqo/ui/primitives";
 import { ActivityTable } from "@/app/dashboard/activity/activity-table";
 import { AdjustStampForm } from "./adjust-stamp-form";
@@ -45,7 +45,7 @@ export default async function CustomerDetailPage({
   });
 
   return (
-    <div className="space-y-8">
+    <PageContainer className="space-y-8">
       <PageHeader
         responsive
         eyebrow="Customer"
@@ -108,6 +108,6 @@ export default async function CustomerDetailPage({
         </h2>
         <ActivityTable activity={activity} showProgram />
       </div>
-    </div>
+    </PageContainer>
   );
 }

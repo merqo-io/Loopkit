@@ -1,10 +1,10 @@
-import { StatTileSkeleton } from "@merqo/ui";
+import { StatTileSkeleton, PageContainer } from "@merqo/ui";
 import { Skeleton } from "@merqo/ui/primitives";
 import { LoadingHeader } from "@/components/loading-header";
 
 export default function StatsLoading() {
   return (
-    <div className="space-y-8">
+    <PageContainer className="space-y-8">
       <LoadingHeader />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTileSkeleton label="Loading stats" />
@@ -13,6 +13,6 @@ export default function StatsLoading() {
         ))}
       </div>
       <Skeleton className="h-48 w-full rounded-xl" aria-hidden="true" />
-    </div>
+    </PageContainer>
   );
 }

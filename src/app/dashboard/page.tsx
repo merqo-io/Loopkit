@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { PageHeader, EmptyState, formatDate } from "@merqo/ui";
+import { PageHeader, EmptyState, formatDate, PageContainer } from "@merqo/ui";
 import { requireVendor } from "@/features/auth";
 import { listPrograms, applyDueCutovers } from "@/lib/program";
 import { getVendorProfile } from "@/lib/vendor";
@@ -122,7 +122,7 @@ export default async function DashboardPage() {
 
   if (stats.enrolled === 0) {
     return (
-      <div className="mx-auto flex max-w-[46rem] flex-col gap-6">
+      <PageContainer className="flex flex-col gap-6">
         {head}
         <EmptyState
           title="No customers yet."
@@ -137,7 +137,7 @@ export default async function DashboardPage() {
         >
           Share your join code from the Counter to start enrolling.
         </EmptyState>
-      </div>
+      </PageContainer>
     );
   }
 
@@ -167,7 +167,7 @@ export default async function DashboardPage() {
   );
 
   return (
-    <div className="mx-auto flex max-w-[46rem] flex-col gap-6 lg:max-w-none">
+    <PageContainer className="flex flex-col gap-6">
       {head}
       {twoZone ? (
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
@@ -180,6 +180,6 @@ export default async function DashboardPage() {
           {rail}
         </>
       )}
-    </div>
+    </PageContainer>
   );
 }

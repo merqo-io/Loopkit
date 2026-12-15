@@ -20,7 +20,7 @@ The back nav here renders `@merqo/ui`'s `BackButton` with no
 boundary (the interactive `BackButton` is a Client Component), which Next rejects
 at render. `BackButton` falls back to a plain `<a>`.
 
-- `loading.tsx` — `RedeemVoucherLoading`, a static skeleton (`role="status"`, `aria-busy`, sr-only label) mirroring the page layout while the route streams in.
+- `loading.tsx` — `RedeemVoucherLoading`, a static skeleton (`role="status"`, `aria-busy`, sr-only label) mirroring the page layout while the route streams in; page and skeleton share the `form` `PageContainer` width.
 
 `useAsyncAction` comes from `@merqo/ui`; call sites pass `(fn: () => Promise<void>) => fn()` as the action.
 

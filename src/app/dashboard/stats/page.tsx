@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { StatTile, ElevatedCard, PageHeader, EmptyState } from "@merqo/ui";
+import {
+  StatTile,
+  ElevatedCard,
+  PageHeader,
+  EmptyState,
+  PageContainer,
+} from "@merqo/ui";
 import { requireVendor } from "@/features/auth";
 import { listPrograms, currentProgram } from "@/lib/program";
 import {
@@ -156,7 +162,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
     ]);
 
     return (
-      <div className="space-y-8">
+      <PageContainer className="space-y-8">
         <PageHeader
           responsive
           eyebrow="Performance"
@@ -217,7 +223,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
             )}
           </>
         )}
-      </div>
+      </PageContainer>
     );
   }
 
@@ -230,7 +236,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
   ]);
 
   return (
-    <div className="space-y-8">
+    <PageContainer className="space-y-8">
       <PageHeader
         responsive
         eyebrow="Performance"
@@ -262,6 +268,6 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
           </ElevatedCard>
         </>
       )}
-    </div>
+    </PageContainer>
   );
 }

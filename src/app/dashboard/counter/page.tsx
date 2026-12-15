@@ -18,7 +18,7 @@ import { pickDefaultCounterProgram } from "@/app/dashboard/counter/counter-view"
 import { RememberProgram } from "@/app/dashboard/counter/remember-program";
 import { ServeCustomer } from "@/app/dashboard/serve-customer";
 import { ProgramSwitcher } from "@/app/dashboard/program-switcher";
-import { BackButton, qrSvg, PageHeader } from "@merqo/ui";
+import { BackButton, qrSvg, PageHeader, PageContainer } from "@merqo/ui";
 import { Badge } from "@merqo/ui/primitives";
 
 export const metadata: Metadata = { title: "Counter" };
@@ -63,7 +63,7 @@ export default async function CounterPage({ searchParams }: CounterPageProps) {
   const entitlement = getEntitlement(await isPro());
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <PageContainer width="form" className="space-y-6">
       <BackButton href="/dashboard" label="Back to dashboard" />
 
       <PageHeader
@@ -108,6 +108,6 @@ export default async function CounterPage({ searchParams }: CounterPageProps) {
         showBranding={entitlement.showBranding}
         scanCooldownMinutes={program.scan_cooldown_minutes}
       />
-    </div>
+    </PageContainer>
   );
 }
