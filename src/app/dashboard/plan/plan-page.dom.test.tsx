@@ -107,7 +107,7 @@ describe("PlanPage", () => {
     stubFetch(async () => Response.json(catalog));
     await renderPage();
     expect(
-      screen.getByText("Charging starts 1 January 2027."),
+      screen.getByText("Try Pro free for 30 days. Free stays free."),
     ).toBeInTheDocument();
   });
 

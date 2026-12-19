@@ -97,7 +97,7 @@ export default async function PlanPage({
         <PricingLadder
           catalog={catalog}
           highlight={LADDER_HIGHLIGHT}
-          notice="Charging starts 1 January 2027."
+          notice="Try Pro free for 30 days. Free stays free."
           showEventPass={false}
         />
       ) : (
