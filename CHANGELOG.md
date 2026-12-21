@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Bumped `@merqo/ui` to v0.74.1: `DialogContent` and `AlertDialogContent` default to a `grid-cols-[minmax(0,1fr)]` column, so a wide child can no longer widen a dialog past the viewport. Nothing in loopkit relied on that widening, so no call site changed.
 - Bumped `@merqo/ui` to v0.74.0: the shared `Footer` reserves bottom space for the fixed back-to-top button only when `reserveBackToTop` is passed, so footers on other pages are shorter on phones. loopkit's footer adapter forwards the prop and the landing page, the only page that renders `BackToTop`, passes it.
 - Bumped `@merqo/ui` to v0.73.2: the shared Privacy Policy gains an "Order receipts by email" section and lists Resend as a sub-processor, so vendors re-accept it (legal version 2026-12-06).
+- Ignore `.vercel` and `.env*` files so the local Vercel link and secrets can't be committed; `.env.example` stays tracked.
 
 ### Added
 

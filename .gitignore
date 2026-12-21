@@ -80,3 +80,7 @@ supabase/.temp
 
 # Local Codex CLI working dir (not part of the project)
 .codex/
+
+.vercel
+.env*
+!.env.example
