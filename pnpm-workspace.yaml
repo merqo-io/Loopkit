@@ -8,7 +8,7 @@ allowBuilds:
 # Scoped overrides retain patched floors and compatible major versions.
 overrides:
   postcss@<8.5.23: ">=8.5.23"
-  vite@<=6.4.2: ">=6.4.3 <7"
+  vite@<6.4.6: "6.4.6"
   qs@<6.16.1: ">=6.16.1 <7"
   sharp@<0.35.0: ">=0.35.0"
   nanoid@<3.3.17: ">=3.3.17"
@@ -26,3 +26,5 @@ overrides:
   source-map-js@<1.2.2: ">=1.2.2 <2"
   postcss-selector-parser@<7.1.6: ">=7.1.6 <8"
   zod@<4.6.6: "4.6.6"
+  semver@>=6.0.0 <6.3.2: "6.3.2"
+  semver@>=7.0.0 <7.8.6: "7.8.6"
