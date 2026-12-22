@@ -54,6 +54,24 @@ describe("StampQrDialog", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Nope.");
   });
 
+  it("stops minting once the dialog closes", async () => {
+    const { rerender } = renderDialog();
+    await act(async () => {});
+    expect(mint).toHaveBeenCalledTimes(1);
+    rerender(
+      <StampQrDialog
+        programId="p1"
+        cooldownMinutes={60}
+        open={false}
+        onOpenChange={() => {}}
+      />,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(180_000);
+    });
+    expect(mint).toHaveBeenCalledTimes(1);
+  });
+
   it("does not mint while closed", async () => {
     renderDialog(false);
     await act(async () => {});

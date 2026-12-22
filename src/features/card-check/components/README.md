@@ -28,3 +28,5 @@ Customer-facing copy has no emoji or contractions.
 `use-at-qkit-button.tsx` is the "Use at QKit checkout" control on each voucher: it confirms, calls `spendVoucherAtQkitAction`, then shows the `LK-` code with a copy button; a voucher already spent for a code shows "Show code" instead, which re-calls the action and gets the same code; `use-at-qkit-button.dom.test.tsx` covers it.
 
 `program-card-status.tsx` (retired-card notice) uses the shared `readStored`/`writeStored`/`useMediaQuery` helpers from `@merqo/ui` instead of local storage and media-query code, as do the visits trend, remember-program and serve-cta modules elsewhere in this slice.
+
+The code's copy action in `use-at-qkit-button.tsx` is `@merqo/ui`'s `CopyButton`, with LoopKit's toasts passed as `onCopied` and `onError`.

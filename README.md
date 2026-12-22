@@ -2,6 +2,8 @@
 
 Day keys, short dates and dollars-to-cents conversion come from `@merqo/ui` (`sgDayKey`, `formatShortDate`, `dollarsToCents`), not local helpers.
 
+Sign-in (`/login`) and the password reset page (`/reset-password`) wrap `@merqo/ui`'s shared `LoginForm` and `ResetPasswordForm`; the Terms and Privacy pages render the shared `LegalPage` directly. The Stamp QR dialog rotates its code with `usePolling`, and the QKit voucher code uses `CopyButton`. Text a vendor reads is never below `text-xs`. See `src/features/auth/components/README.md` and `CHANGELOG.md`.
+
 The visits trend, Counter last-program memory, "Serve a customer" button and retired-card notice read and write browser storage and media queries through `@merqo/ui`'s `readStored`/`writeStored`/`useMediaQuery` (see `src/features/card-check/components/README.md`). The account menu's Text size is a Preferences submenu from `@merqo/ui` v0.68.0. Text outside SVG is sized in rem so that setting scales it; SVG text (wheel, scratch card) uses viewBox units and scales with its SVG. The setup Basics step and the schedule-retirement form use `@merqo/ui`'s `FORM_LABEL_CLASS` and `FormError` (see `src/app/setup/README.md`, `CHANGELOG.md`). The `/setup/new` wizard is mobile-first: a compact preview on every step, a sticky action bar, a localStorage draft and a `?step=` URL so an interrupted setup resumes (see `src/app/setup/README.md`, `e2e/README.md`). The Rules step keeps its optional controls in a "More options" `<details>` disclosure (see `CHANGELOG.md` 0.9.1).
 
 Shared UI is pinned to audited commit `989d934c1cc8d957ff383934debf8ef083b6b6a4`. The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
@@ -55,7 +57,7 @@ output instead of a hand-copied string, so it can't drift from what the
 engine actually computes — see
 `../docs/superpowers/specs/2026-08-25-tour-example-badge-drift-fix-design.md`
 in the workspace root. Migrated onto
-the shared `@merqo/ui` component package (pinned at v0.74.0, commit `5b33f82`, in `package.json`; email links land on `/auth/confirm`, see `src/app/auth/README.md`): the
+the shared `@merqo/ui` component package (pinned at v0.76.0, commit `1f2df33`, in `package.json`; email links land on `/auth/confirm`, see `src/app/auth/README.md`): the
 dashboard nav/account dropdown, `useAsyncAction`, `InfoTooltip`,
 `ImageUploader`, `DashboardTour`, the landing page's
 sticky header (`LandingNav`, via `src/components/landing/nav.tsx`), and
@@ -209,9 +211,8 @@ rebrand. Form fields keep their
 primary copy to one short line, pushing rationale/edge-case detail into a
 shared tap-to-open `(i)` info tooltip (`@merqo/ui`'s `InfoTooltip`).
 The login, reset-password and MFA pages render inside `@merqo/ui`'s `AuthShell`, `/admin` inside `AdminShell` (via `src/app/admin/admin-frame.tsx`), the customer search uses `SearchField` and the shop-link copy uses `CopyButton`.
-The login form (`src/features/auth/components/login-form.tsx`) runs on
-React Hook Form + Zod (a `loginSchema` in `src/lib/schemas.ts`) with a
-`zodResolver`, surfacing auth/server errors as inline `role="alert"`
+The login form (`src/features/auth/components/login-form.tsx`) wraps `@merqo/ui`'s `LoginForm`,
+surfacing auth/server errors as inline `role="alert"`
 messages with generic copy (the raw error is logged); its post-navigation success branches `await`
 `navigatingAway()` (from `@merqo/ui`) so the submit button
 doesn't visibly re-enable mid-transition to `/dashboard`. Google OAuth

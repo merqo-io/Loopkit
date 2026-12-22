@@ -31,6 +31,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
   shop QR uses), and renders a setup prompt instead of the form when the
   vendor has no active program yet. Its "Back to dashboard" nav is
   `@merqo/ui`'s `BackButton`.
+- `loading.tsx` — `ReferralsLoading` skeleton in the same `form` `PageContainer` width as the page, so the layout does not jump when it resolves.
 - `referrals-panel.tsx` — client `ReferralsPanel`: the create form The QR well is `bg-paper`, a light surface in both themes so the code stays scannable in dark mode.
   (`useActionState` + `createReferralHostAction`, a program `Select`, phone
   and optional label `Input`s) above the host list; a freshly created host

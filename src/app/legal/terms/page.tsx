@@ -1,9 +1,17 @@
-import { legalPageMetadata } from "@merqo/ui";
+import Link from "next/link";
+import { LegalPage, legalPageMetadata } from "@merqo/ui";
 
-import { LegalPageClient } from "../legal-page-client";
+import { LegalWordmark } from "../wordmark";
 
 export const metadata = legalPageMetadata("terms");
 
 export default function TermsPage() {
-  return <LegalPageClient doc="terms" kit="loopkit" />;
+  return (
+    <LegalPage
+      doc="terms"
+      kit="loopkit"
+      wordmark={<LegalWordmark />}
+      LinkComponent={Link}
+    />
+  );
 }

@@ -52,9 +52,7 @@ describe("ResetPasswordForm", () => {
     await user.type(screen.getByLabelText("Confirm password"), "different");
     await user.click(screen.getByRole("button", { name: "Update password" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Passwords do not match.",
-    );
+    expect(await screen.findByText("Passwords do not match.")).toBeVisible();
     expect(updateUserMock).not.toHaveBeenCalled();
   });
 
@@ -148,7 +146,7 @@ describe("password reset failure recovery", () => {
     await user.type(screen.getByLabelText("New password"), "short");
     await user.type(screen.getByLabelText("Confirm password"), "short");
     await user.click(screen.getByRole("button", { name: "Update password" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("8 and 72");
+    expect(await screen.findByText(/8 and 72/)).toBeVisible();
     expect(updateUserMock).not.toHaveBeenCalled();
   });
 });

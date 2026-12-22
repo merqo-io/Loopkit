@@ -37,3 +37,5 @@ This folder now imports its shared page and dialog components from `@merqo/ui` (
 Status colours here (positive deltas, first-visit marks, program avatars) use the `success`, `warning` and `destructive` tokens, not palette classes.
 
 - `your-programs.tsx` Edit and Serve links grow to 44px on coarse pointers (`pointer-coarse:`).
+
+`recent-activity.tsx` shows its timestamp at `text-xs`, the smallest size used for text a vendor has to read.

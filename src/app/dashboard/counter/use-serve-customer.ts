@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useAsyncAction } from "@merqo/ui";
+import { formatMoney, useAsyncAction } from "@merqo/ui";
 import {
   stampAction,
   recordVisitAction,
@@ -377,7 +377,11 @@ export function useServeCustomer({
       card: next,
       rewardReady: next.stamp_count > 0,
     });
-    pushServed(next.phone, `reward applied, $${dollars} off`, false);
+    pushServed(
+      next.phone,
+      `reward applied, ${formatMoney(Math.round(dollars * 100), { trimWholeDollars: true })} off`,
+      false,
+    );
   }
 
   function handleStampRedeemed(next: StampCard) {
