@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Bumped `@merqo/ui` to v0.81.0: adds `SkeletonReveal`, `showCount` on `Input` and `Textarea`, a skeleton `delayMs` and `animateValue` on `StatTile`. The `TabsList` indicator slides, popovers scale from their trigger, `DataTable` wraps long tokens and the `PricingLadder` toggle is 44px.
 - Pinned the transitive `minimatch` dependency to 11.0.10, which fixes GHSA-3924-r96c-gp9w (Dependabot alert #41, 11.0.6 to 11.0.9).
 - Pinned the transitive `semver` dependency to 6.3.2 and 7.8.6 (scoped overrides for the affected ranges), which fixes Dependabot alerts #42 and #44 (6.0.0 to 6.3.1, and 7.x below 7.8.6).
 - Bumped the `vite` devDependency to 6.4.6 and pinned its override to the same version, which fixes GHSA-p4f5-76q4-ffq7 (Dependabot alerts #43 and #45, critical).
