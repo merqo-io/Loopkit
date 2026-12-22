@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- Pinned the transitive `parse5` dependency to 8.1.1 (scoped override for 7.0.0 to 8.1.0, reached through jsdom), which fixes GHSA-wp8c-jm64-5g84, a high-severity denial of service.
+
 ### Changed
 
 - Pinned the transitive `minimatch` dependency to 11.0.10, which fixes GHSA-3924-r96c-gp9w (Dependabot alert #41, 11.0.6 to 11.0.9).
