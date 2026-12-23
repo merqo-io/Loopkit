@@ -15,7 +15,8 @@ export type VendorMetricCounts = {
   cards: number;
 };
 
-// The contract's order matters: merqo shows the first metric as the headline.
+// The contract's order matters: merqo shows the first metric as the headline,
+// and renders a hint for that one only.
 export function buildVendorMetrics(counts: VendorMetricCounts, nowMs: number) {
   return {
     product: "loopkit",
@@ -29,15 +30,13 @@ export function buildVendorMetrics(counts: VendorMetricCounts, nowMs: number) {
       },
       {
         key: "rewards_7d",
-        label: "Rewards redeemed in the last 7 days",
+        label: "Rewards in the last 7 days",
         value: String(counts.rewards7d),
-        hint: "Redeemed rewards and winning visits",
       },
       {
         key: "customers",
-        label: "Customers with a card",
+        label: "Cards issued",
         value: String(counts.cards),
-        hint: "Counted once for each program they join",
       },
     ],
   };

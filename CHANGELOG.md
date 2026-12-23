@@ -27,7 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `GET /api/merqo/vendor-metrics` gives merqo's vendor dashboard the vendor's own loyalty numbers: visits and rewards redeemed in the last 7 Singapore days, and customers with a card.
+- `GET /api/merqo/vendor-metrics` gives merqo's vendor dashboard the vendor's own loyalty numbers: visits and rewards in the last 7 Singapore days, and cards issued.
 - Vendors can set the QKit reward code to a free menu item: pick one of their QKit booths and a priced item, and the code works only at that booth (migration 0076).
 
 ## [0.10.1] - 2026-12-03

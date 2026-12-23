@@ -28,10 +28,15 @@ describe("buildVendorMetrics", () => {
       Date.parse("2026-12-23T04:00:00.000Z"),
     );
     expect(payload.generated_at).toBe("2026-12-23T04:00:00.000Z");
-    expect(payload.metrics.map((m) => [m.key, m.value])).toEqual([
-      ["visits_7d", "12"],
-      ["rewards_7d", "0"],
-      ["customers", "3"],
+    expect(payload.metrics.map((m) => [m.key, m.label, m.value])).toEqual([
+      ["visits_7d", "Visits in the last 7 days", "12"],
+      ["rewards_7d", "Rewards in the last 7 days", "0"],
+      ["customers", "Cards issued", "3"],
+    ]);
+    expect(payload.metrics.map((m) => "hint" in m)).toEqual([
+      true,
+      false,
+      false,
     ]);
   });
 });
