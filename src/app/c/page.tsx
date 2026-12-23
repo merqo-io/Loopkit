@@ -4,6 +4,7 @@ import { CustomerShell } from "@/components/customer-shell";
 import { createServerClient } from "@/lib/supabase/server";
 import { CheckForm } from "@/features/card-check";
 import { getShopName } from "@/lib/shop-name";
+import { readDeviceProof } from "@/lib/customer-proof";
 
 type CheckPageProps = {
   searchParams: Promise<{ v?: string; ref?: string }>;
@@ -30,6 +31,8 @@ export default async function CheckPage({ searchParams }: CheckPageProps) {
     programs = data ?? [];
   }
   const shopName = v && programs.length > 0 ? await getShopName(v) : null;
+  // Read only: joining and refreshing the cookie belong to a server action.
+  const hasSavedCard = v ? (await readDeviceProof(v)) !== null : false;
 
   return (
     <CustomerShell
@@ -50,7 +53,12 @@ export default async function CheckPage({ searchParams }: CheckPageProps) {
     >
       <div className="rounded-2xl border bg-card px-6 py-8 shadow-sm">
         {v ? (
-          <CheckForm vendorId={v} referralCode={ref} shopName={shopName} />
+          <CheckForm
+            vendorId={v}
+            referralCode={ref}
+            shopName={shopName}
+            hasSavedCard={hasSavedCard}
+          />
         ) : (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">

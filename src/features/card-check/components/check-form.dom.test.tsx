@@ -3,14 +3,19 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 
-const { checkStatusActionMock, forgetProofMock } = vi.hoisted(() => ({
+const { checkStatusActionMock, forgetProofMock, openMock } = vi.hoisted(() => ({
+  openMock: vi.fn(),
   forgetProofMock: vi.fn(),
   checkStatusActionMock: vi.fn(),
 }));
 
 vi.mock("../api/check-status-action", () => ({
   checkStatusAction: checkStatusActionMock,
+}));
+vi.mock("../api/open-saved-card-action", () => ({
+  openSavedCardAction: openMock,
 }));
 vi.mock("../api/card-actions", () => ({}));
 vi.mock("../api/consent-actions", () => ({}));
@@ -225,5 +230,124 @@ describe("CheckForm", () => {
     expect(
       await screen.findByRole("button", { name: "Stop marketing messages" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("CheckForm with a saved card", () => {
+  const found = { status: "found", cards: [], phone: "+6591234567" };
+  beforeEach(() => {
+    vi.clearAllMocks();
+    forgetProofMock.mockResolvedValue({ success: true });
+    openMock.mockResolvedValue(found);
+  });
+
+  it("opens once under StrictMode, shows a busy status, then masks the phone", async () => {
+    let resolve!: (v: typeof found) => void;
+    openMock.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
+    render(
+      <StrictMode>
+        <CheckForm shopName="Kaya" vendorId="v1" hasSavedCard />
+      </StrictMode>,
+    );
+    const busy = screen.getByRole("status");
+    expect(busy).toHaveAttribute("aria-busy", "true");
+    expect(busy).toHaveTextContent("Opening your saved card");
+    expect(
+      screen.queryByLabelText("Your phone number"),
+    ).not.toBeInTheDocument();
+    resolve(found);
+    expect(await screen.findByText("9123 ****")).toBeInTheDocument();
+    expect(screen.queryByText("+6591234567")).not.toBeInTheDocument();
+    expect(openMock).toHaveBeenCalledExactlyOnceWith("v1");
+    expect(checkStatusActionMock).not.toHaveBeenCalled();
+  });
+
+  it("does not open when there is no saved card at mount", () => {
+    const { rerender } = render(<CheckForm shopName="Kaya" vendorId="v1" />);
+    rerender(<CheckForm shopName="Kaya" vendorId="v1" hasSavedCard />);
+    expect(screen.getByLabelText("Your phone number")).toBeInTheDocument();
+    expect(openMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["an idle result", () => openMock.mockResolvedValue({ status: "idle" })],
+    ["a rejected call", () => openMock.mockRejectedValue(new Error("down"))],
+  ])("falls back to the plain form on %s", async (_label, arrange) => {
+    arrange();
+    render(<CheckForm shopName="Kaya" vendorId="v1" hasSavedCard />);
+    expect(
+      await screen.findByLabelText("Your phone number"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("shows the rate limit message with the form", async () => {
+    openMock.mockResolvedValue({
+      status: "error",
+      message: "Too many tries. Please wait a minute and try again.",
+    });
+    render(<CheckForm shopName="Kaya" vendorId="v1" hasSavedCard />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Too many tries",
+    );
+    expect(screen.getByLabelText("Your phone number")).toBeInTheDocument();
+  });
+
+  it("lets a touch user forget the card from the opened view", async () => {
+    const user = userEvent.setup();
+    render(<CheckForm shopName="Kaya" vendorId="v1" hasSavedCard />);
+    await user.pointer({
+      keys: "[TouchA]",
+      target: await screen.findByRole("button", {
+        name: "Forget saved card on this browser",
+      }),
+    });
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Forget card" }),
+    });
+    expect(forgetProofMock).toHaveBeenCalledWith("v1");
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Saved card forgotten",
+    );
+    expect(screen.getByLabelText("Your phone number")).toBeInTheDocument();
+    expect(screen.queryByText("9123 ****")).not.toBeInTheDocument();
+  });
+
+  it("keeps the opened card and says why when forgetting fails", async () => {
+    forgetProofMock.mockResolvedValue({ success: false, error: "Try again." });
+    const user = userEvent.setup();
+    render(<CheckForm shopName="Kaya" vendorId="v1" hasSavedCard />);
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Forget saved card on this browser",
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "Forget card" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Try again.");
+    expect(screen.getByText("9123 ****")).toBeInTheDocument();
+  });
+
+  it("reopens the form from Change number and replaces the card on submit", async () => {
+    checkStatusActionMock.mockResolvedValue({
+      status: "none",
+      message: "No rewards",
+    });
+    const user = userEvent.setup();
+    render(<CheckForm shopName="Kaya" vendorId="v1" hasSavedCard />);
+    await user.pointer({
+      keys: "[TouchA]",
+      target: await screen.findByRole("button", {
+        name: "Not you? Change number",
+      }),
+    });
+    await user.type(screen.getByLabelText("Your phone number"), "98888888");
+    await user.click(screen.getByRole("button", { name: "Check my card" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No rewards");
+    expect(screen.queryByText("9123 ****")).not.toBeInTheDocument();
   });
 });

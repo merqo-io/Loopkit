@@ -1,30 +1,57 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { checkStatusAction } from "../api/check-status-action";
+import { openSavedCardAction } from "../api/open-saved-card-action";
+import { maskPhone } from "@/lib/phone";
 import { forgetCustomerProof } from "@/lib/customer-proof-actions";
-import { STATUS_IDLE } from "../types";
+import { STATUS_IDLE, type StatusState } from "../types";
 import { ProgramCardStatus } from "./program-card-status";
 import { BirthdayField } from "./birthday-field";
 import { MarketingConsentToggle } from "./marketing-consent-toggle";
 import { EraseData } from "./erase-data";
 import { MarketingOptIn } from "@/components/marketing-opt-in";
-import { ConfirmDialog } from "@merqo/ui";
+import { ConfirmDialog, ListSkeleton } from "@merqo/ui";
 import { Button, Input, Label } from "@merqo/ui/primitives";
 
 export function CheckForm({
   vendorId,
   referralCode,
   shopName,
+  hasSavedCard = false,
 }: {
   vendorId: string;
   referralCode?: string;
   shopName: string | null;
+  hasSavedCard?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [submitted, formAction, pending] = useActionState(
     checkStatusAction,
     STATUS_IDLE,
   );
+  // Fixed at mount: saving a card from the form refreshes the page with
+  // hasSavedCard true, which must not trigger a second open.
+  const [openOnMount] = useState(hasSavedCard);
+  const [saved, setSaved] = useState<StatusState | null>(null);
+  const openStarted = useRef(false);
+  useEffect(() => {
+    // The ref survives StrictMode's double effect, so the join runs once.
+    if (!openOnMount || openStarted.current) return;
+    openStarted.current = true;
+    openSavedCardAction(vendorId)
+      .catch(() => STATUS_IDLE)
+      .then(setSaved);
+  }, [openOnMount, vendorId]);
+  // A form submission always replaces whatever opened on its own.
+  const autoOpened = submitted.status === "idle";
+  const state = autoOpened ? (saved ?? submitted) : submitted;
+  const opening = openOnMount && autoOpened && saved === null;
   const [proofForgotten, setProofForgotten] = useState(false);
   const [switchMessage, setSwitchMessage] = useState<string | null>(null);
   const [switching, startSwitch] = useTransition();
@@ -61,6 +88,40 @@ export function CheckForm({
       );
     });
   }
+
+  const forgetButton = (
+    <ConfirmDialog
+      title="Forget this card?"
+      description="This browser will stop showing your saved card. You will need your card code to see it again."
+      confirmLabel="Forget card"
+      cancelLabel="Keep card"
+      onConfirm={switchCustomer}
+      trigger={
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 w-full"
+          aria-disabled={pending || switching}
+          // Stays focusable (not `disabled`) because the dialog returns
+          // focus here after "Forget card" while `switching` is true.
+          onClick={(e) => {
+            if (pending || switching) e.preventDefault();
+          }}
+        >
+          {switching
+            ? "Forgetting saved card…"
+            : "Forget saved card on this browser"}
+        </Button>
+      }
+    />
+  );
+  const switchStatus = switchMessage && (
+    <p role="status" className="text-sm text-muted-foreground">
+      {switchMessage}
+    </p>
+  );
+
+  if (opening) return <ListSkeleton rows={3} label="Opening your saved card" />;
 
   return (
     <div className="space-y-6">
@@ -102,34 +163,8 @@ export function CheckForm({
             </p>
           </div>
           <MarketingOptIn id="card-check-marketing" shopName={shopName} />
-          <ConfirmDialog
-            title="Forget this card?"
-            description="This browser will stop showing your saved card. You will need your card code to see it again."
-            confirmLabel="Forget card"
-            cancelLabel="Keep card"
-            onConfirm={switchCustomer}
-            trigger={
-              <Button
-                type="button"
-                variant="outline"
-                aria-disabled={pending || switching}
-                // Stays focusable (not `disabled`) because the dialog returns
-                // focus here after "Forget card" while `switching` is true.
-                onClick={(e) => {
-                  if (pending || switching) e.preventDefault();
-                }}
-              >
-                {switching
-                  ? "Forgetting saved card…"
-                  : "Forget saved card on this browser"}
-              </Button>
-            }
-          />
-          {switchMessage && (
-            <p role="status" className="text-sm text-muted-foreground">
-              {switchMessage}
-            </p>
-          )}
+          {forgetButton}
+          {switchStatus}
           <Button
             type="submit"
             disabled={pending || switching}
@@ -139,19 +174,27 @@ export function CheckForm({
           </Button>
         </form>
       ) : (
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            Showing{" "}
-            <span className="font-medium text-foreground">{state.phone}</span>
-          </p>
-          <Button
-            type="button"
-            variant="link"
-            onClick={() => setEditingRequested(true)}
-            className="min-h-11 shrink-0 px-2 text-xs font-semibold"
-          >
-            Not you? Change number
-          </Button>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              Showing{" "}
+              <span className="font-medium text-foreground">
+                {autoOpened && state.phone
+                  ? maskPhone(state.phone)
+                  : state.phone}
+              </span>
+            </p>
+            <Button
+              type="button"
+              variant="link"
+              onClick={() => setEditingRequested(true)}
+              className="min-h-11 shrink-0 px-2 text-xs font-semibold"
+            >
+              Not you? Change number
+            </Button>
+          </div>
+          {autoOpened && forgetButton}
+          {autoOpened && switchStatus}
         </div>
       )}
 

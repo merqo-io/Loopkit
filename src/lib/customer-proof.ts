@@ -1,4 +1,5 @@
 import "server-only";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { z } from "zod";
 
@@ -7,6 +8,21 @@ export const customerTokenSchema = z.string().regex(/^[a-f0-9]{32}$/);
 
 function cookieName(vendorId: string) {
   return "loopkit_customer_" + vendorIdSchema.parse(vendorId);
+}
+
+function deviceCookieName(vendorId: string) {
+  return "loopkit_device_" + vendorIdSchema.parse(vendorId);
+}
+
+// The card token is printed on the card as its QR and code, so anyone who
+// photographs it holds the token. The marker proves this browser was given the
+// card after a phone-checked request, which a copied token cannot reproduce.
+function deviceMarker(vendorId: string, token: string): string | null {
+  const secret = process.env.STAMP_QR_SECRET;
+  if (!secret || secret.length < 32) return null;
+  return createHmac("sha256", secret)
+    .update(`loopkit-device-v1:${vendorId}:${token}`)
+    .digest("base64url");
 }
 
 export async function readCustomerProof(
@@ -19,22 +35,49 @@ export async function readCustomerProof(
   return parsed.success ? parsed.data : null;
 }
 
+/**
+ * The saved card token, only when this browser also holds the matching device
+ * marker. Use it wherever a card is opened without the phone being typed.
+ */
+export async function readDeviceProof(
+  vendorId: string,
+): Promise<string | null> {
+  if (!vendorIdSchema.safeParse(vendorId).success) return null;
+  const token = await readCustomerProof(vendorId);
+  if (!token) return null;
+  const expected = deviceMarker(vendorId, token);
+  const store = await cookies();
+  const given = store.get(deviceCookieName(vendorId))?.value;
+  if (!expected || !given) return null;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b) ? token : null;
+}
+
 export async function clearCustomerProof(vendorId: string): Promise<void> {
   const name = cookieName(vendorId);
   const store = await cookies();
   store.delete(name);
+  store.delete(deviceCookieName(vendorId));
 }
 
 export async function saveCustomerProof(
   vendorId: string,
   token: string,
 ): Promise<void> {
-  const store = await cookies();
-  store.set(cookieName(vendorId), customerTokenSchema.parse(token), {
+  const name = cookieName(vendorId);
+  const value = customerTokenSchema.parse(token);
+  const options = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: "lax" as const,
     path: "/",
     maxAge: 365 * 24 * 60 * 60,
-  });
+  };
+  const store = await cookies();
+  store.set(name, value, options);
+  // Without a usable secret the card still saves; only auto-open is off.
+  const marker = deviceMarker(vendorId, value);
+  if (marker) store.set(deviceCookieName(vendorId), marker, options);
+  else store.delete(deviceCookieName(vendorId));
 }

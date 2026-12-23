@@ -338,3 +338,37 @@ describe("customer cycle recovery boundary", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("ProgramCardStatus reward expiry", () => {
+  const voucher = (expiresAt: string | null) => ({
+    id: "v1",
+    rewardText: "Free kopi",
+    expiresAt,
+    codeIssued: false,
+    qr: "<svg></svg>",
+  });
+
+  // 16:30 UTC is already the next day in Singapore.
+  it.each([
+    ["2027-01-04T15:59:00Z", "Use by 4 Jan 2027"],
+    ["2027-01-04T16:30:00Z", "Use by 5 Jan 2027"],
+  ])("shows %s as the Singapore date", (expiresAt, text) => {
+    render(
+      <ProgramCardStatus
+        card={baseCard({ activeVouchers: [voucher(expiresAt)] })}
+        phone="+6591234567"
+      />,
+    );
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
+
+  it("shows nothing for a reward that does not expire", () => {
+    render(
+      <ProgramCardStatus
+        card={baseCard({ activeVouchers: [voucher(null)] })}
+        phone="+6591234567"
+      />,
+    );
+    expect(screen.queryByText(/use by/i)).not.toBeInTheDocument();
+  });
+});
