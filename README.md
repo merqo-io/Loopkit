@@ -455,7 +455,10 @@ policies). A vendor whose acceptance is missing or older than `@merqo/ui`'s
 `LEGAL_VERSIONS` is redirected to `/legal/accept`, which posts to merqo's
 `POST /api/merqo/legal-accept` once per doc type (`terms`, `privacy`) with
 the vendor's IP and user agent, then primes the local cache and redirects
-onward. `/legal/terms` and `/legal/privacy` render `@merqo/ui`'s shared
+onward. The IP is read only from `x-vercel-forwarded-for` or `x-real-ip`
+(never the client-controlled `x-forwarded-for`) and recorded as `unknown`
+when neither holds one; an unset or empty `MERQO_BASE_URL` means
+`https://www.merqo.io`. `/legal/terms` and `/legal/privacy` render `@merqo/ui`'s shared
 `<LegalDocument>` content (now with a "← Back" button) and are also linked
 from the landing footer. As of `@merqo/ui` v0.25.0, acceptance no longer
 collects a typed legal name — just the agree checkbox — since a plain
