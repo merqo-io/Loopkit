@@ -177,7 +177,9 @@ per-row Serve (the default customers view is keyset-paged at 50; other segments 
 
 Vendors run a stamp/points program from `/dashboard` (programs, cards,
 stamping, flame progress, "lucky" chance rewards); customers collect and view
-cards from a phone-friendly `/c` flow via QR. A vendor's day-2 correction
+cards from a phone-friendly `/c` flow via QR. A returning customer on the
+device where a card was saved sees it without retyping their phone (shown
+masked); referral links still go through the form. A vendor's day-2 correction
 tool for a classic Stamp card — a reasoned `+`/`-` adjustment, not a full
 card reset — lives on each customer's own `/dashboard/customers/[phone]`
 detail page, alongside their cards across every program and full activity

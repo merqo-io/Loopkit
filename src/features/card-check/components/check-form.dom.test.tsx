@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // src/features/card-check/components/check-form.dom.test.tsx
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 
@@ -314,8 +314,59 @@ describe("CheckForm with a saved card", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Saved card forgotten",
     );
-    expect(screen.getByLabelText("Your phone number")).toBeInTheDocument();
+    const phone = screen.getByLabelText("Your phone number");
+    await waitFor(() => expect(phone).toHaveFocus());
+    expect(phone).toHaveAccessibleDescription(/Saved card forgotten/);
     expect(screen.queryByText("9123 ****")).not.toBeInTheDocument();
+  });
+
+  it("does not open over a referral link, so the code is still submitted", async () => {
+    checkStatusActionMock.mockResolvedValue({ status: "none", message: "No" });
+    const user = userEvent.setup();
+    render(
+      <CheckForm
+        shopName="Kaya"
+        vendorId="v1"
+        referralCode="HOST1"
+        hasSavedCard
+      />,
+    );
+    await user.type(screen.getByLabelText("Your phone number"), "91234567");
+    await user.click(screen.getByRole("button", { name: "Check my card" }));
+    expect(openMock).not.toHaveBeenCalled();
+    const sent = checkStatusActionMock.mock.calls[0]![1] as FormData;
+    expect(sent.get("ref")).toBe("HOST1");
+  });
+
+  it("lets a touch user type a number while the card is still opening", async () => {
+    let resolve!: (v: typeof found) => void;
+    openMock.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
+    const user = userEvent.setup();
+    render(<CheckForm shopName="Kaya" vendorId="v1" hasSavedCard />);
+    const skip = screen.getByRole("button", { name: "Enter number instead" });
+    expect(skip).toHaveClass("min-h-11");
+    await user.pointer({ keys: "[TouchA]", target: skip });
+    const phone = screen.getByLabelText("Your phone number");
+    expect(phone).toHaveFocus();
+    await user.type(phone, "9888");
+
+    await act(async () => resolve(found));
+
+    expect(screen.getByLabelText("Your phone number")).toHaveValue("9888");
+    expect(screen.queryByText("9123 ****")).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("drops the Enter number button once the card has opened", async () => {
+    render(<CheckForm shopName="Kaya" vendorId="v1" hasSavedCard />);
+    expect(await screen.findByText("9123 ****")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Enter number instead" }),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps the opened card and says why when forgetting fails", async () => {

@@ -8,10 +8,10 @@ import {
   useTransition,
 } from "react";
 import { checkStatusAction } from "../api/check-status-action";
-import { openSavedCardAction } from "../api/open-saved-card-action";
+import { useSavedCard } from "./use-saved-card";
 import { maskPhone } from "@/lib/phone";
 import { forgetCustomerProof } from "@/lib/customer-proof-actions";
-import { STATUS_IDLE, type StatusState } from "../types";
+import { STATUS_IDLE } from "../types";
 import { ProgramCardStatus } from "./program-card-status";
 import { BirthdayField } from "./birthday-field";
 import { MarketingConsentToggle } from "./marketing-consent-toggle";
@@ -35,23 +35,16 @@ export function CheckForm({
     checkStatusAction,
     STATUS_IDLE,
   );
-  // Fixed at mount: saving a card from the form refreshes the page with
-  // hasSavedCard true, which must not trigger a second open.
-  const [openOnMount] = useState(hasSavedCard);
-  const [saved, setSaved] = useState<StatusState | null>(null);
-  const openStarted = useRef(false);
-  useEffect(() => {
-    // The ref survives StrictMode's double effect, so the join runs once.
-    if (!openOnMount || openStarted.current) return;
-    openStarted.current = true;
-    openSavedCardAction(vendorId)
-      .catch(() => STATUS_IDLE)
-      .then(setSaved);
-  }, [openOnMount, vendorId]);
-  // A form submission always replaces whatever opened on its own.
-  const autoOpened = submitted.status === "idle";
-  const state = autoOpened ? (saved ?? submitted) : submitted;
-  const opening = openOnMount && autoOpened && saved === null;
+  // A referral link can credit the host for an existing customer too, and only
+  // the submitted form carries the code, so it never opens on its own.
+  const { state, autoOpened, opening, skip } = useSavedCard({
+    vendorId,
+    enabled: hasSavedCard && !referralCode,
+    submitted,
+  });
+  // Set when the focused button is about to unmount.
+  const focusPhone = useRef(false);
+  const phoneRef = useRef<HTMLInputElement>(null);
   const [proofForgotten, setProofForgotten] = useState(false);
   const [switchMessage, setSwitchMessage] = useState<string | null>(null);
   const [switching, startSwitch] = useTransition();
@@ -70,7 +63,15 @@ export function CheckForm({
   }
   const showForm = !found || editingRequested;
 
+  useEffect(() => {
+    // The input is only mounted once the form shows.
+    if (!focusPhone.current || !phoneRef.current) return;
+    focusPhone.current = false;
+    phoneRef.current.focus();
+  });
+
   function switchCustomer() {
+    const fromHeader = !showForm;
     startSwitch(async () => {
       setSwitchMessage(null);
       const result = await forgetCustomerProof(vendorId).catch(() => ({
@@ -83,6 +84,7 @@ export function CheckForm({
       }
       setProofForgotten(true);
       setEditingRequested(true);
+      if (fromHeader) focusPhone.current = true;
       setSwitchMessage(
         "Saved card forgotten on this browser. Enter another number to join, or paste a saved card code.",
       );
@@ -116,12 +118,32 @@ export function CheckForm({
     />
   );
   const switchStatus = switchMessage && (
-    <p role="status" className="text-sm text-muted-foreground">
+    <p
+      id="card-switch-status"
+      role="status"
+      className="text-sm text-muted-foreground"
+    >
       {switchMessage}
     </p>
   );
 
-  if (opening) return <ListSkeleton rows={3} label="Opening your saved card" />;
+  if (opening)
+    return (
+      <div className="space-y-4">
+        <ListSkeleton rows={3} label="Opening your saved card" />
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 w-full"
+          onClick={() => {
+            skip();
+            focusPhone.current = true;
+          }}
+        >
+          Enter number instead
+        </Button>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
@@ -141,6 +163,12 @@ export function CheckForm({
             <Input
               id="phone"
               name="phone"
+              ref={phoneRef}
+              // Focus lands here after a forget, so the outcome is read out
+              // even though the status line has only just mounted.
+              aria-describedby={
+                switchMessage ? "card-switch-status" : undefined
+              }
               type="tel"
               required
               placeholder="9123 4567"

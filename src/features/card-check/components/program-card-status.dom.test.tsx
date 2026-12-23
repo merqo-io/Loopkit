@@ -6,11 +6,13 @@ import userEvent from "@testing-library/user-event";
 import { ProgramCardStatus } from "./program-card-status";
 import type { CardStatus } from "../types";
 
-const { regenerateCardActionMock } = vi.hoisted(() => ({
+const { regenerateCardActionMock, selectRewardMock } = vi.hoisted(() => ({
+  selectRewardMock: vi.fn(),
   regenerateCardActionMock: vi.fn(),
 }));
 vi.mock("../api/card-actions", () => ({
   regenerateCardAction: regenerateCardActionMock,
+  selectPointsRewardAction: selectRewardMock,
 }));
 
 function baseCard(overrides: Partial<CardStatus>): CardStatus {
@@ -370,5 +372,39 @@ describe("ProgramCardStatus reward expiry", () => {
       />,
     );
     expect(screen.queryByText(/use by/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("ProgramCardStatus freshly picked reward", () => {
+  it("shows its expiry straight away", async () => {
+    selectRewardMock.mockResolvedValue({
+      success: true,
+      id: "v9",
+      phone: "+6591234567",
+      rewardText: "Free toast",
+      expiresAt: "2027-01-04T16:30:00Z",
+      qr: "<svg></svg>",
+    });
+    const user = userEvent.setup();
+    render(
+      <ProgramCardStatus
+        card={baseCard({
+          view: {
+            kind: "dots",
+            filled: 50,
+            total: 50,
+            variant: "points",
+            redemptionMode: "catalog",
+            catalog: [
+              { id: "a", label: "Free toast", cost: 10, affordable: true },
+            ],
+          } as CardStatus["view"],
+        })}
+        phone="+6591234567"
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: /free toast/i }));
+    await user.click(screen.getByRole("button", { name: "Redeem" }));
+    expect(await screen.findByText("Use by 5 Jan 2027")).toBeInTheDocument();
   });
 });

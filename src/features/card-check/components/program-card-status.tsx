@@ -42,7 +42,7 @@ export function ProgramCardStatus({
   const [noticeOpen, setNoticeOpen] = useState(false);
 
   const [freshVouchers, setFreshVouchers] = useState<
-    { id: string; rewardText: string; qr: string }[]
+    Omit<CardStatus["activeVouchers"][number], "codeIssued">[]
   >([]);
 
   useEffect(() => {
@@ -149,11 +149,7 @@ export function ProgramCardStatus({
           </p>
           {[
             ...card.activeVouchers,
-            ...freshVouchers.map((v) => ({
-              ...v,
-              codeIssued: false,
-              expiresAt: null,
-            })),
+            ...freshVouchers.map((v) => ({ ...v, codeIssued: false })),
           ].map((v) => (
             <div
               key={v.id}
