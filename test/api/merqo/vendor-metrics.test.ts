@@ -89,7 +89,7 @@ function mockTables(tables: Partial<Record<Table, Row[]>>, failing?: Table) {
   );
 }
 
-// Window for the frozen clock starts at 2026-12-16T16:00:00Z (17 Dec, SGT).
+// The frozen clock puts the window start at Singapore midnight six days back.
 const NOW = "2026-12-23T04:00:00.000Z";
 const INSIDE = "2026-12-20T02:00:00.000Z";
 
