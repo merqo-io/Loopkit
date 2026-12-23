@@ -13,12 +13,13 @@ QKit earn-config, and push-provisions a vendor onto LoopKit.
 - `vendor-activity/` — `GET` endpoint resolving one vendor's programs,
   cards, and stamp/redeem activity by email, for merqo's cross-kit
   `/admin/vendors/[email]` detail view.
+- `vendor-metrics/` — `GET` endpoint returning one vendor's own loyalty numbers (visits and rewards in the last 7 days, cards issued) for merqo's vendor dashboard.
 - `vendor-provision/` — `POST` endpoint that creates a free-tier `vendors` row (and a default "Stamp card" stamp program) for a vendor id the merqo hub is one-click-activating on LoopKit.
 - `vendor-status/`
 
 ## Connectivity
 
-`metrics/`, `vendor-status/`, and `vendor-activity/`
+`metrics/`, `vendor-status/`, `vendor-activity/` and `vendor-metrics/`
 each expose a single GET `route.ts` and share the same constant-time
 Bearer-token check — `bearerOk(request, "MERQO_METRICS_SECRET")`
 (`@/lib/merqo-auth`) — against `MERQO_METRICS_SECRET`. `vendor-provision/`
@@ -39,7 +40,7 @@ vendor absent from `auth.users` entirely 404s rather than returning
 `active: false`. `entitlement/` shares `vendor-provision/`'s `MERQO_PROVISION_SECRET` bearer check because it is a write; it resolves the email through `listAllUsers`, validates the body with `entitlementPayloadSchema` (`@/lib/merqo-entitlement-contract`) and applies it through the service-role `upsert_vendor_entitlement` function, which ignores a push whose `issued_at` is not newer. `vendor-provision/` calls
 `loopkit.provision_default_program` (idempotent, keyed on whether the
 vendor already has any program row) via `supabase.rpc(...)` on the
-service-role client. `vendor-provision/` is the only one of the six that
+service-role client. `vendor-provision/` is the only one of these that
 mutates a vendor's access on merqo's behalf, so it's also the only one that
 calls `recordAudit` (`@/lib/admin-audit`) — attributed to the provisioned
 vendor's own id with `detail.actor: "merqo_system"`, since there's no

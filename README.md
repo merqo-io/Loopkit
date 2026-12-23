@@ -41,7 +41,9 @@ the grant level (`service_role` can no longer `UPDATE`/`DELETE` it, only
 `SELECT`/`INSERT`) — see `docs/DATA-MODEL.md` for the retention policy. `GET /api/merqo/vendor-activity`
 gives merqo's cross-kit vendor detail view real per-vendor loyalty activity
 (programs, cards, stamps/rewards in the last 30 days) instead of nothing —
-see `src/app/api/merqo/vendor-activity/README.md`. No per-IP rate
+see `src/app/api/merqo/vendor-activity/README.md`. `GET /api/merqo/vendor-metrics`
+gives merqo's vendor dashboard the vendor's own visits and rewards in the last 7
+days and cards issued (`src/app/api/merqo/vendor-metrics/README.md`). No per-IP rate
 limiting on public actions (never provisioned in production, so it was a
 fail-open no-op) — `supabase/config.toml` matches the local-dev CLI
 config the other 4 merqo kits already share. The dashboard's onboarding
