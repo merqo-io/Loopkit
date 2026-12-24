@@ -54,6 +54,26 @@ export async function readDeviceProof(
   return a.length === b.length && timingSafeEqual(a, b) ? token : null;
 }
 
+/**
+ * Every shop whose card this browser can open, capped at 20. Cookie names are
+ * client input, so each passes the marker check before a caller touches the
+ * database with it.
+ */
+export async function listDeviceProofs(): Promise<
+  { vendorId: string; token: string }[]
+> {
+  const store = await cookies();
+  const proofs: { vendorId: string; token: string }[] = [];
+  for (const { name } of store.getAll()) {
+    if (proofs.length >= 20) break;
+    if (!name.startsWith("loopkit_customer_")) continue;
+    const vendorId = name.slice("loopkit_customer_".length);
+    const token = await readDeviceProof(vendorId);
+    if (token) proofs.push({ vendorId, token });
+  }
+  return proofs;
+}
+
 export async function clearCustomerProof(vendorId: string): Promise<void> {
   const name = cookieName(vendorId);
   const store = await cookies();

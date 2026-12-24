@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A customer who has opened their card sees "Recent visits": the last 10 things that happened on their cards at that shop, in Singapore time. Staff adjustment reasons are never shown.
+
 ### Security
 
 - Pinned the transitive `parse5` dependency to 8.1.1 (scoped override for 7.0.0 to 8.1.0, reached through jsdom), which fixes GHSA-wp8c-jm64-5g84, a high-severity denial of service.
@@ -29,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `/earn` offers a one-tap "Claim stamp" with the masked saved number when the browser holds a proven card for that shop, on both order links and counter codes. "Use another number" opens the typed form, where the saved card is only sent for the saved number, so a second person on the same browser can join. The success screen links to the card, and the recovery message mentions in-app browsers.
+- Opening `/c` without a shop link now lists the cards saved on this browser, one row per shop with its progress, each linking to that shop's card. Only shops with a valid device marker are listed; with none, the page keeps the scan-the-QR message and the link home.
 - A returning customer who opens `/c?v=<shop>` on the device where their card is saved now sees it without retyping their phone, shown masked. A second HttpOnly cookie signed with `STAMP_QR_SECRET` marks the device, so a photographed card QR or code cannot open the card. Customers who saved a card before this type their phone once more. Without the secret the form behaves as before.
 - Earned rewards on the card page show their "Use by" date.
 - `GET /api/merqo/vendor-metrics` gives merqo's vendor dashboard the vendor's own loyalty numbers: visits and rewards in the last 7 Singapore days, and cards issued.
