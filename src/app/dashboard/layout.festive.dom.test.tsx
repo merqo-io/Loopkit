@@ -1,12 +1,27 @@
 // @vitest-environment jsdom
 // Renders the layout with the real nav, which layout.test.tsx replaces.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
+import { useSyncExternalStore } from "react";
 import DashboardLayout from "./layout";
 
-const nav = vi.hoisted(() => ({ path: "/dashboard" }));
+// Subscribers are told of a new path, as the router's context would tell them.
+const nav = vi.hoisted(() => {
+  const listeners = new Set<() => void>();
+  return {
+    path: "/dashboard",
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    go(path: string) {
+      this.path = path;
+      listeners.forEach((listener) => listener());
+    },
+  };
+});
 
 vi.mock("@/features/auth", () => ({
   requireVendor: vi.fn().mockResolvedValue({
@@ -32,7 +47,10 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("next/navigation", () => ({
   redirect: vi.fn(),
-  usePathname: () => nav.path,
+  usePathname: () => {
+    const read = () => nav.path;
+    return useSyncExternalStore(nav.subscribe, read, read);
+  },
 }));
 vi.mock("@/components/dashboard-tour", () => ({
   DashboardTour: () => null,
@@ -133,5 +151,32 @@ describe("DashboardLayout festive decorations", () => {
     const { container } = render(await page());
     expect(container.querySelector(FESTIVE)).toBeNull();
     expect(container.querySelector("main")!.childElementCount).toBe(1);
+  });
+
+  // The layout stays mounted across client navigation, so only the path changes.
+  const found = () =>
+    [
+      '[data-festive="strip"]',
+      '[data-festive="backdrop"]',
+      ".festive-beside",
+    ].map((selector) => document.querySelector(selector) !== null);
+
+  it("clears the decorations on client navigation to the counter", async () => {
+    render(await page());
+    expect(found()).toEqual([true, true, true]);
+
+    act(() => nav.go("/dashboard/counter"));
+
+    expect(found()).toEqual([false, false, false]);
+  });
+
+  it("brings the decorations back on client navigation from the counter", async () => {
+    nav.path = "/dashboard/counter";
+    render(await page());
+    expect(found()).toEqual([false, false, false]);
+
+    act(() => nav.go("/dashboard"));
+
+    expect(found()).toEqual([true, true, true]);
   });
 });
