@@ -1,18 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const { get, set, remove } = vi.hoisted(() => ({
+const { get, getAll, set, remove } = vi.hoisted(() => ({
   get: vi.fn(),
+  getAll: vi.fn(),
   set: vi.fn(),
   remove: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({
-  cookies: vi.fn(async () => ({ get, set, delete: remove })),
+  cookies: vi.fn(async () => ({ get, getAll, set, delete: remove })),
 }));
 import {
   readCustomerProof,
   saveCustomerProof,
   clearCustomerProof,
   readDeviceProof,
+  listDeviceProofs,
 } from "./customer-proof";
 const vendor = "91111111-1111-4111-8111-111111111111";
 const token = "11111111111111111111111111111111";
@@ -134,5 +136,44 @@ describe("device marker", () => {
     await clearCustomerProof(vendor);
     expect(jar.size).toBe(0);
     expect(await readDeviceProof("../other-cookie")).toBeNull();
+  });
+
+  describe("listDeviceProofs", () => {
+    beforeEach(() =>
+      getAll.mockImplementation(() =>
+        [...jar].map(([name, value]) => ({ name, value })),
+      ),
+    );
+
+    it("lists only the shops whose marker matches", async () => {
+      await saveCustomerProof(vendor, token);
+      jar.set("loopkit_customer_" + otherVendor, token);
+      expect(await listDeviceProofs()).toEqual([{ vendorId: vendor, token }]);
+      jar.set("loopkit_device_" + otherVendor, "wrong");
+      expect(await listDeviceProofs()).toEqual([{ vendorId: vendor, token }]);
+    });
+
+    it("skips malformed cookie names", async () => {
+      jar.set("loopkit_customer_not-a-uuid", token);
+      jar.set("loopkit_customer_", token);
+      jar.set("unrelated", token);
+      expect(await listDeviceProofs()).toEqual([]);
+    });
+
+    it("caps the list at 20 valid shops", async () => {
+      jar.set("loopkit_customer_" + otherVendor, token);
+      for (let i = 10; i < 35; i++)
+        await saveCustomerProof(
+          `93333333-3333-4333-8333-3333333333${i}`,
+          token,
+        );
+      expect(await listDeviceProofs()).toHaveLength(20);
+    });
+
+    it("lists nothing without the secret", async () => {
+      await saveCustomerProof(vendor, token);
+      vi.stubEnv("STAMP_QR_SECRET", "");
+      expect(await listDeviceProofs()).toEqual([]);
+    });
   });
 });

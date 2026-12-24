@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Opening `/c` without a shop link now lists the cards saved on this browser, one row per shop with its progress, each linking to that shop's card. Only shops with a valid device marker are listed; with none, the page keeps the scan-the-QR message and the link home.
 - A returning customer who opens `/c?v=<shop>` on the device where their card is saved now sees it without retyping their phone, shown masked. A second HttpOnly cookie signed with `STAMP_QR_SECRET` marks the device, so a photographed card QR or code cannot open the card. Customers who saved a card before this type their phone once more. Without the secret the form behaves as before.
 - Earned rewards on the card page show their "Use by" date.
 - `GET /api/merqo/vendor-metrics` gives merqo's vendor dashboard the vendor's own loyalty numbers: visits and rewards in the last 7 Singapore days, and cards issued.
