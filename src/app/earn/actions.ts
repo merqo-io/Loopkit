@@ -235,13 +235,17 @@ function orderLink(order: string): EarnLink {
       }),
     // A typed phone is unproven: a distinct message would reveal whether it is
     // registered.
-    claimError: (message, oneTap) => ({
-      status: "error",
-      message:
-        oneTap && message === "order already claimed"
-          ? "This order's stamp was already claimed with another number."
-          : recoveryMessage,
-    }),
+    claimError: (message, oneTap) => {
+      if (!oneTap) return { status: "error", message: recoveryMessage };
+      // The holder is already proven, so any other error is not a lost card.
+      return message === "order already claimed"
+        ? {
+            status: "error",
+            message:
+              "This order's stamp was already claimed with another number.",
+          }
+        : failed;
+    },
   };
 }
 

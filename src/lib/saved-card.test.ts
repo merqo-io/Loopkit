@@ -55,10 +55,19 @@ describe("readSavedCard", () => {
 
   it.each([
     ["no card", { data: null, error: null }],
-    ["a lookup error", { data: null, error: { message: "boom" } }],
     ["a malformed phone", { data: { phone: "123" }, error: null }],
   ])("returns null on %s", async (_label, result) => {
     query.maybeSingle.mockResolvedValue(result);
     expect(await readSavedCard(vendor)).toBeNull();
+  });
+
+  it("throws on a lookup error without repeating the database message", async () => {
+    query.maybeSingle.mockResolvedValue({
+      data: null,
+      error: { message: "boom +6591234567" },
+    });
+    await expect(readSavedCard(vendor)).rejects.toThrow(
+      /^saved card lookup failed$/,
+    );
   });
 });

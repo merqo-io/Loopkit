@@ -401,7 +401,7 @@ so customers can earn a stamp from a completed
 QKit order (`src/app/dashboard/qkit-earn-settings.tsx`) — this is a pull-model
 claim link, not push automation: QKit shows a stamp card on the
 customer's order page, which sends them to LoopKit's own `/earn?order=...`
-page to enter their phone number and claim it (`src/app/earn/`). Existing customers must also supply their saved card token, directly or through the HttpOnly proof cookie; the shop assists with lost-card recovery. This is a claim flow rather than
+page to enter their phone number and claim it (`src/app/earn/`). A browser that already holds a proven saved card gets a one-tap "Claim stamp" showing the masked number instead (order links and counter codes alike), with "Use another number" to switch to the typed form. Existing customers must also supply their saved card token, directly or through the HttpOnly proof cookie; the shop assists with lost-card recovery. This is a claim flow rather than
 the stamp being awarded automatically the moment the QKit order completes.
 
 Host/couple-facing referral mechanic for event-cart vendors (migration

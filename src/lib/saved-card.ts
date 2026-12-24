@@ -13,7 +13,8 @@ const holderSchema = z.object({
  * The card saved on this browser for a shop, with its holder's phone. Null
  * unless the browser holds the device marker: the token alone is printed on the
  * card. `admit` lets a caller rate limit on the token before the phone lookup.
- * The phone and token are for server use only.
+ * The phone and token are for server use only. Throws when the lookup fails, so
+ * an outage is not read as having no saved card.
  */
 export async function readSavedCard(
   vendorId: string,
@@ -37,7 +38,7 @@ export async function readSavedCard(
     .eq("card_token", token)
     .eq("programs.vendor_id", vendorId)
     .maybeSingle();
-  if (error) return null;
+  if (error) throw new Error("saved card lookup failed");
   const holder = holderSchema.safeParse(data);
   return holder.success ? { phone: holder.data.phone, token } : null;
 }

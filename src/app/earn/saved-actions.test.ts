@@ -235,6 +235,55 @@ describe("one-tap errors", () => {
     expect(typed.message).toEqual(recovery);
   });
 
+  const generic = {
+    status: "error",
+    message: "Something went wrong. Please try again.",
+  };
+
+  it("keeps one-tap on any other order claim error", async () => {
+    saveCard();
+    claimReply = { data: null, error: { message: "deadlock detected" } };
+    expect(await orderTap()).toEqual(generic);
+    // The typed path keeps one message for every order error.
+    expect(
+      (await claimEarnAction(idle, form({ order, phone: "91234567" }))).message,
+    ).toEqual(recovery);
+  });
+
+  it.each(links)(
+    "keeps one-tap on a $kind claim when the saved card lookup fails",
+    async (link) => {
+      saveCard();
+      query.maybeSingle.mockResolvedValue({
+        data: null,
+        error: { message: "boom" },
+      });
+      expect(
+        await link.action(idle, form({ ...link.fields(), mode: "saved" })),
+      ).toEqual(generic);
+      expect(claimCalls()).toEqual([]);
+    },
+  );
+
+  it.each(links)(
+    "answers every other number alike on a $kind claim when the lookup fails",
+    async (link) => {
+      saveCard();
+      query.maybeSingle.mockResolvedValue({
+        data: null,
+        error: { message: "boom" },
+      });
+      for (const typed of ["91234567", "98765432"])
+        expect(
+          await link.action(
+            idle,
+            form({ ...link.fields(), mode: "other", phone: typed }),
+          ),
+        ).toEqual(generic);
+      expect(claimCalls()).toEqual([]);
+    },
+  );
+
   it.each([
     ["scan_cooldown:12", "Come back in about 12 minutes."],
     ["scan_duplicate", "You already collected a stamp with this code."],
