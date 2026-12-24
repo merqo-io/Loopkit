@@ -6,6 +6,16 @@ Vendor console root: the Overview (a daily briefing: regulars and cadence, self-
 
 Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`.
 
+During a festival run `layout.tsx` hangs `FestiveStrip` under the header,
+`dashboard-nav.tsx` hangs `FestiveMotif` beside the wordmark and turns on
+`festiveSwitch` (a per-device Subtle, Colour or Off row in the account menu),
+and `FestiveBackdrop` paints the empty space at the end of `main`. The layout
+passes one server instant as `now`, so the server HTML already holds them;
+`main` is a flex column for the pattern and a block again in print. The counter
+screen (`/dashboard/counter`) stays plain because customers read it and its
+poster is printed: the decorations check the path on the client, since the
+layout does not re-render on navigation (`layout.festive.dom.test.tsx`).
+
 ## Contents
 
 - Pages here (`page.tsx`, `activity/`, `counter/`, `customers/`, `stats/`) open with `@merqo/ui`'s `PageHeader` and show its `EmptyState` with a call to action when there is nothing to list; `layout.tsx`'s `<main>` padding is `px-5 py-7`.

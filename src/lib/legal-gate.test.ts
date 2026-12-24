@@ -126,6 +126,40 @@ describe("checkLegalAcceptance", () => {
     expect(await checkLegalAcceptance("vendor@example.com")).toBe(false);
   });
 
+  it("keeps a recently accepted vendor in when merqo gives no answer", async () => {
+    const stale = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    const { client, upsert } = clientWith({
+      cached: { checked_at: stale, is_current: true },
+    });
+    vi.mocked(createServiceClient).mockResolvedValue(client as never);
+    global.fetch = vi.fn().mockRejectedValue(new Error("network")) as never;
+
+    expect(await checkLegalAcceptance("vendor@example.com")).toBe(true);
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a current row is 25 hours old", 25, true],
+    ["a recent row says not current", 1, false],
+  ])(
+    "fails closed when merqo gives no answer and %s",
+    async (_case, hoursAgo, isCurrent) => {
+      const checkedAt = new Date(Date.now() - hoursAgo * 60 * 60 * 1000);
+      const { client } = clientWith({
+        cached: {
+          checked_at: checkedAt.toISOString(),
+          is_current: isCurrent,
+        },
+      });
+      vi.mocked(createServiceClient).mockResolvedValue(client as never);
+      const fetchSpy = vi.fn().mockRejectedValue(new Error("network"));
+      global.fetch = fetchSpy as never;
+
+      expect(await checkLegalAcceptance("vendor@example.com")).toBe(false);
+      expect(fetchSpy).toHaveBeenCalled();
+    },
+  );
+
   it("fails closed (returns false) when merqo is unreachable", async () => {
     const { client } = clientWith({ cached: null });
     vi.mocked(createServiceClient).mockResolvedValue(client as never);

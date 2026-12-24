@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -27,6 +27,20 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 
 import { LoginForm } from "./login-form";
+
+// Decorations follow the calendar, so the clock is pinned: ORDINARY_DAY by
+// default, CHRISTMAS_DAY where a run is wanted.
+const ORDINARY_DAY = new Date("2027-04-15T04:00:00Z");
+const CHRISTMAS_DAY = new Date("2026-12-10T04:00:00Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(ORDINARY_DAY);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("LoginForm", () => {
   beforeEach(() => {
@@ -396,5 +410,46 @@ describe("LoginForm", () => {
     expect(
       await screen.findByRole("heading", { name: "Check your inbox" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("LoginForm festive decorations", () => {
+  beforeEach(() => {
+    searchParamsValue.current = "";
+    // jsdom has no matchMedia, which the festive strip reads to size itself.
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: false })),
+    );
+    vi.setSystemTime(CHRISTMAS_DAY);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("decorates the page, the card corner and the wordmark during a run", () => {
+    const { container } = render(<LoginForm />);
+
+    expect(
+      container.querySelector('[data-festive="login"]'),
+    ).toBeInTheDocument();
+    const motif = container.querySelector(".festive-beside")!;
+    expect(motif).not.toBeNull();
+    expect(motif.closest("a")).toBeNull();
+    expect(
+      container
+        .querySelector("h1")!
+        .previousElementSibling?.querySelector("svg"),
+    ).toBeInTheDocument();
+  });
+
+  it("renders nothing festive outside a run", () => {
+    vi.setSystemTime(ORDINARY_DAY);
+    const { container } = render(<LoginForm />);
+
+    expect(
+      container.querySelector("[data-festive], .festive-beside"),
+    ).toBeNull();
   });
 });

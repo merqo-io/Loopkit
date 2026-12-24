@@ -7,7 +7,11 @@ import { isPro } from "@/lib/program";
 import { getVendorProfile } from "@/lib/vendor";
 import { createServerClient } from "@/lib/supabase/server";
 import { stampTourSeen } from "@/lib/tour-prefs";
-import { DashboardNav } from "@/app/dashboard/dashboard-nav";
+import {
+  DashboardFestiveBackdrop,
+  DashboardFestiveStrip,
+  DashboardNav,
+} from "@/app/dashboard/dashboard-nav";
 import { DashboardTour } from "@/components/dashboard-tour";
 import { Footer } from "@/components/landing/footer";
 
@@ -51,6 +55,9 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
+  // One instant for every decoration, so the server HTML already holds them.
+  const now = new Date().toISOString();
+
   return (
     <div className="flex min-h-screen flex-col">
       {/* @merqo/ui's DashboardNav renders its own <header> (sticky/border/
@@ -67,9 +74,11 @@ export default async function DashboardLayout({
             accountName={accountLabel(user, vendorProfile.name)}
             avatarUrl={user.user_metadata?.avatar_url ?? null}
             tier={pro ? "pro" : "free"}
+            now={now}
           />
         </Suspense>
       </div>
+      <DashboardFestiveStrip now={now} />
       {/* Single canonical content container for every /dashboard page — mirrors
           qkit's dashboard/layout.tsx <main>, so the nav's inner max-w-7xl and
           this container's max-w-7xl line up at the same edge. Individual pages
@@ -77,8 +86,10 @@ export default async function DashboardLayout({
           plain <div> (no landmark clash with this <main>) and may still nest a
           narrower wrapper inside here when content genuinely reads better
           narrower (profile/counter/plan/settings). */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-7">
+      {/* A flex column so the festive pattern can fill the room under a short page. */}
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-7 print:block">
         {children}
+        <DashboardFestiveBackdrop now={now} />
       </main>
       {/* Family footer: no sign-in link (signed in), hidden in print. */}
       <div className="contents print:hidden">

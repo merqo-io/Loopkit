@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DashboardNav } from "./dashboard-nav";
@@ -24,6 +24,17 @@ const { submitSupportMock } = vi.hoisted(() => ({
 vi.mock("@/app/actions/support", () => ({
   submitSupportMessageAction: submitSupportMock,
 }));
+
+// A festival run adds a row to the account menu, so the clock is pinned to an
+// ordinary day; layout.festive.dom.test.tsx covers the decorations.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2027-04-15T04:00:00Z"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("DashboardNav", () => {
   const baseProps = {

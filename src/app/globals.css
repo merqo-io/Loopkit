@@ -469,6 +469,12 @@ body {
     );
 }
 
+/* The festive sign-in page clears a flat bg-background area behind the wordmark
+   and tagline, which shows as a box over the glows. */
+body:has([data-festive="login"]) .warm-wash {
+  display: none;
+}
+
 /* Display headings tuned for Fraunces optical sizing (shared family face). */
 .font-display {
   font-family: var(--font-display);

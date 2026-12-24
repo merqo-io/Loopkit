@@ -9,7 +9,8 @@ import { createServiceClient } from "@/lib/supabase/server";
  * Is this vendor's terms + privacy acceptance current with the versions
  * @merqo/ui's LEGAL_VERSIONS requires? The shared check asks merqo over HTTP and
  * caches the answer in this kit's loopkit.legal_check_state; this wrapper binds
- * the service client and the merqo env. Fails closed.
+ * the service client and the merqo env. Fails closed, except that a cached
+ * "current" less than 24 hours old stands while merqo gives no answer.
  */
 export function checkLegalAcceptance(email: string): Promise<boolean> {
   return sharedCheckLegalAcceptance(email, {
