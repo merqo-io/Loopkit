@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const { claimEarnActionMock, claimScanActionMock } = vi.hoisted(() => ({
@@ -129,5 +129,100 @@ describe("EarnForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "could not save your offers choice",
     );
+  });
+
+  describe("with a saved card", () => {
+    const renderSaved = () =>
+      render(<EarnForm shopName="Kaya" orderId="o1" savedPhone="9123 ****" />);
+
+    it("offers one tap without asking for anything", () => {
+      const { container } = renderSaved();
+      expect(screen.getByText("Saved card for 9123 ****")).toBeInTheDocument();
+      expect(screen.queryByLabelText("Your phone number")).toBeNull();
+      expect(container.querySelector('input[name="mode"]')).toHaveValue(
+        "saved",
+      );
+      expect(container.querySelector('input[name="order"]')).toHaveValue("o1");
+    });
+
+    it("shows the typed form with focus in the phone field for another number", async () => {
+      const user = userEvent.setup();
+      const { container } = renderSaved();
+      await user.click(
+        screen.getByRole("button", { name: "Use another number" }),
+      );
+      expect(screen.getByLabelText("Your phone number")).toHaveFocus();
+      expect(container.querySelector('input[name="mode"]')).toHaveValue(
+        "other",
+      );
+      expect(
+        screen.getByRole("link", { name: "Privacy Policy" }),
+      ).toBeInTheDocument();
+    });
+
+    it("falls back to the typed form as today, with focus in the phone field", async () => {
+      claimEarnActionMock.mockResolvedValue({
+        status: "error",
+        message: "Open your saved card.",
+        fallback: true,
+      });
+      const user = userEvent.setup();
+      const { container } = renderSaved();
+      await user.click(screen.getByRole("button", { name: "Claim stamp" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Open your saved card.",
+      );
+      expect(screen.getByLabelText("Your phone number")).toHaveFocus();
+      expect(container.querySelector('input[name="mode"]')).toBeNull();
+    });
+
+    it("stays on one tap after an ordinary error and drops it on another number", async () => {
+      claimEarnActionMock.mockResolvedValue({
+        status: "error",
+        message: "Come back later.",
+      });
+      const user = userEvent.setup();
+      renderSaved();
+      await user.click(screen.getByRole("button", { name: "Claim stamp" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Come back later.",
+      );
+      await user.click(
+        screen.getByRole("button", { name: "Use another number" }),
+      );
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("disables both controls while claiming", async () => {
+      let finish = (_state: { status: string }) => {};
+      claimEarnActionMock.mockReturnValue(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      );
+      const user = userEvent.setup();
+      renderSaved();
+      await user.click(screen.getByRole("button", { name: "Claim stamp" }));
+      for (const button of screen.getAllByRole("button"))
+        expect(button).toBeDisabled();
+      // React entangles async actions, so a pending one would stall later tests.
+      await act(async () => finish({ status: "idle" }));
+    });
+  });
+
+  it("links to the shop's card after a claim", async () => {
+    claimEarnActionMock.mockResolvedValue({
+      status: "success",
+      stampCount: 4,
+      stampsRequired: 10,
+      vendorId: "v1",
+    });
+    const user = userEvent.setup();
+    render(<EarnForm shopName="Kaya" orderId="o1" />);
+    await user.type(screen.getByLabelText("Your phone number"), "91234567");
+    await user.click(screen.getByRole("button", { name: "Claim stamp" }));
+    expect(
+      await screen.findByRole("link", { name: "See your card" }),
+    ).toHaveAttribute("href", "/c?v=v1");
   });
 });
