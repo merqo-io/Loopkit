@@ -7,29 +7,14 @@ import { z } from "zod";
 // eslint-disable-next-line no-restricted-imports -- RLS has no client policy for this write; the caller is verified first
 import { createServerClient, createServiceClient } from "@/lib/supabase/server";
 import { safeRedirectPath } from "@merqo/ui";
+import { merqoBaseUrl } from "@merqo/ui/kit-api";
 import { getLegalDocSource, LEGAL_VERSIONS } from "@merqo/ui/legal";
+import { clientIp } from "@/lib/rate-limit";
 
 const DOC_TYPES = ["terms", "privacy"] as const;
 
 function sha256(input: string): string {
   return createHash("sha256").update(input).digest("hex");
-}
-
-/**
- * Best-effort client IP from the standard forwarding headers. NOT trusted
- * (client-spoofable behind a permissive proxy) — this is an audit field on
- * the acceptance record, not an authz signal.
- */
-function clientIp(hdrs: Headers): string {
-  return (
-    hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    hdrs.get("x-real-ip") ||
-    "unknown"
-  );
-}
-
-function merqoBaseUrl(): string {
-  return process.env.MERQO_BASE_URL ?? "https://www.merqo.io";
 }
 
 /**
@@ -67,7 +52,7 @@ export async function acceptLegalTerms(formData: FormData): Promise<void> {
   }
 
   const reqHeaders = await headers();
-  const ip = clientIp(reqHeaders);
+  const ip = clientIp(reqHeaders) ?? "unknown";
   const userAgent = reqHeaders.get("user-agent") || "unknown";
 
   for (const docType of DOC_TYPES) {

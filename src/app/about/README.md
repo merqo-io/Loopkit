@@ -6,7 +6,7 @@ The public "Why merqo" page. Content is `@merqo/ui`'s shared `AboutMerqo`
 component (the QKit origin story), not local copy — one source reused by
 merqo and every kit's own `/about` page.
 
-Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`; only `badge`, `alert-dialog`, `avatar`, `dropdown-menu`, `popover`, `table`, `toggle` and `toggle-group` remain in `src/components/ui/`.
+Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`.
 
 ## Contents
 
