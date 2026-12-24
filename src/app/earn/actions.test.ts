@@ -97,6 +97,7 @@ describe("claimEarnAction capability boundary", () => {
       stampCount: 4,
       stampsRequired: 10,
       rewardText: "Free coffee",
+      vendorId: vendor,
     });
     expect(rpc).toHaveBeenLastCalledWith("customer_qkit_earn_claim", {
       p_order_id: order,

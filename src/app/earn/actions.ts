@@ -16,6 +16,7 @@ import {
   shownShopName,
 } from "@/lib/marketing-consent";
 import { shownConsentWording } from "@/lib/shop-name";
+import { readSavedCard } from "@/lib/saved-card";
 import { verifyStampToken } from "@/lib/stamp-token";
 
 export type EarnState = {
@@ -25,6 +26,9 @@ export type EarnState = {
   stampsRequired?: number;
   rewardText?: string;
   marketingSaveFailed?: boolean;
+  vendorId?: string;
+  /** The one-tap claim cannot proceed, so the phone form is needed. */
+  fallback?: boolean;
 };
 
 const inputSchema = z.object({
@@ -47,7 +51,12 @@ const resultSchema = z.object({
   reward_text: z.string(),
 });
 const recoveryMessage =
-  "Open your saved card or paste its card token. If you cannot access it, ask the shop to recover your card.";
+  "Open your saved card or paste its card token. If you cannot access it, ask the shop to recover your card. If this link opened inside another app, open it in your usual browser.";
+const failed: EarnState = {
+  status: "error",
+  message: "Something went wrong. Please try again.",
+};
+const limited: EarnState = { status: "error", message: RATE_LIMIT_MESSAGE };
 
 // Stores the wording the form showed; refuses when that shop name is stale.
 async function recordEarnOptIn(
@@ -85,17 +94,167 @@ async function admitPhone(
       },
     };
   if (!(await allowAnonymousAction("earn", normalized.phone)))
-    return {
-      ok: false,
-      state: { status: "error", message: RATE_LIMIT_MESSAGE },
-    };
+    return { ok: false, state: limited };
   return { ok: true, phone: normalized.phone };
+}
+
+type ServiceClient = Awaited<ReturnType<typeof createServiceClient>>;
+type RpcReply = PromiseLike<{
+  data: unknown;
+  error: { message: string } | null;
+}>;
+type Claimant = { phone: string; name: string | null; token: string | null };
+
+// What differs between an order link and a counter code.
+type EarnLink = {
+  resolveVendor: (db: ServiceClient) => RpcReply;
+  unresolved: string;
+  claim: (db: ServiceClient, claimant: Claimant) => RpcReply;
+  claimError: (message: string, oneTap: boolean) => EarnState;
+};
+
+// A second person sharing the browser must not be refused because of the
+// first person's cookie, so the saved token only goes with the saved phone.
+async function typedToken(
+  vendorId: string,
+  phone: string,
+  code: string,
+  anotherNumber: boolean,
+): Promise<string | null> {
+  if (code) return code;
+  if (!anotherNumber) return readCustomerProof(vendorId);
+  const saved = await readSavedCard(vendorId);
+  return saved?.phone === phone ? saved.token : null;
+}
+
+async function claimTyped(
+  link: EarnLink,
+  input: { phone: string; name: string; token: string },
+  formData: FormData,
+): Promise<EarnState> {
+  const admitted = await admitPhone(input.phone);
+  if (!admitted.ok) return admitted.state;
+  const { phone } = admitted;
+  try {
+    const db = await createServiceClient();
+    const vendor = await link.resolveVendor(db);
+    const vendorId = z.uuid().safeParse(vendor.data);
+    if (vendor.error || !vendorId.success)
+      return { status: "error", message: link.unresolved };
+    const token = await typedToken(
+      vendorId.data,
+      phone,
+      input.token,
+      formData.get("mode") === "other",
+    );
+    const reply = await link.claim(db, {
+      phone,
+      name: input.name || null,
+      token,
+    });
+    if (reply.error) return link.claimError(reply.error.message, false);
+    return await finishClaim(
+      vendorId.data,
+      phone,
+      reply.data,
+      marketingOptedIn(formData) ? shownShopName(formData) : null,
+    );
+  } catch {
+    return failed;
+  }
+}
+
+// Takes nothing about the customer from the request: phone and token come from
+// the device-proven saved card.
+async function claimSaved(link: EarnLink): Promise<EarnState> {
+  const unavailable: EarnState = {
+    status: "error",
+    message: recoveryMessage,
+    fallback: true,
+  };
+  try {
+    const db = await createServiceClient();
+    const vendor = await link.resolveVendor(db);
+    const vendorId = z.uuid().safeParse(vendor.data);
+    if (vendor.error || !vendorId.success)
+      return { status: "error", message: link.unresolved };
+    const saved = await readSavedCard(vendorId.data, (token) =>
+      allowAnonymousAction("earn", token),
+    );
+    if (saved === "limited") return limited;
+    if (!saved) return unavailable;
+    if (!(await allowAnonymousAction("earn", saved.phone))) return limited;
+    const reply = await link.claim(db, { ...saved, name: null });
+    if (reply.error)
+      return reply.error.message === "customer proof required"
+        ? unavailable
+        : link.claimError(reply.error.message, true);
+    return await finishClaim(vendorId.data, saved.phone, reply.data, null);
+  } catch {
+    return failed;
+  }
+}
+
+async function finishClaim(
+  vendorId: string,
+  phone: string,
+  data: unknown,
+  optInShop: string | null,
+): Promise<EarnState> {
+  const result = resultSchema.safeParse(data);
+  if (!result.success || result.data.vendor_id !== vendorId) return failed;
+  await saveCustomerProof(vendorId, result.data.card_token);
+  const marketingSaveFailed =
+    optInShop !== null &&
+    !(await recordEarnOptIn(
+      vendorId,
+      phone,
+      result.data.card_token,
+      optInShop,
+    ));
+  return {
+    status: "success",
+    stampCount: result.data.stamp_count,
+    stampsRequired: result.data.stamps_required,
+    rewardText: result.data.reward_text,
+    marketingSaveFailed: marketingSaveFailed || undefined,
+    vendorId,
+  };
+}
+
+function orderLink(order: string): EarnLink {
+  return {
+    resolveVendor: (db) => db.rpc("qkit_earn_vendor", { p_order_id: order }),
+    unresolved: "This link isn't valid.",
+    claim: (db, { phone, name, token }) =>
+      db.rpc("customer_qkit_earn_claim", {
+        p_order_id: order,
+        p_phone: phone,
+        p_name: name,
+        p_token: token,
+      }),
+    // A typed phone is unproven: a distinct message would reveal whether it is
+    // registered.
+    claimError: (message, oneTap) => ({
+      status: "error",
+      message:
+        oneTap && message === "order already claimed"
+          ? "This order's stamp was already claimed with another number."
+          : recoveryMessage,
+    }),
+  };
 }
 
 export async function claimEarnAction(
   _prev: EarnState,
   formData: FormData,
 ): Promise<EarnState> {
+  if (formData.get("mode") === "saved") {
+    const order = inputSchema.shape.order.safeParse(formData.get("order"));
+    return order.success
+      ? claimSaved(orderLink(order.data))
+      : { status: "error", message: "This link isn't valid." };
+  }
   const input = inputSchema.safeParse({
     order: formData.get("order"),
     phone: formData.get("phone"),
@@ -107,53 +266,7 @@ export async function claimEarnAction(
       status: "error",
       message: "Check the order link, name and saved card token.",
     };
-  const normalized = await admitPhone(input.data.phone);
-  if (!normalized.ok) return normalized.state;
-  try {
-    const supabase = await createServiceClient();
-    const { data: vendor, error: vendorError } = await supabase.rpc(
-      "qkit_earn_vendor",
-      { p_order_id: input.data.order },
-    );
-    const vendorId = z.uuid().safeParse(vendor);
-    if (vendorError || !vendorId.success)
-      return { status: "error", message: "This link isn't valid." };
-    const token = input.data.token || (await readCustomerProof(vendorId.data));
-    const { data, error } = await supabase.rpc("customer_qkit_earn_claim", {
-      p_order_id: input.data.order,
-      p_phone: normalized.phone,
-      p_name: input.data.name || null,
-      p_token: token,
-    });
-    if (error) return { status: "error", message: recoveryMessage };
-    const result = resultSchema.safeParse(data);
-    if (!result.success || result.data.vendor_id !== vendorId.data)
-      return {
-        status: "error",
-        message: "Something went wrong. Please try again.",
-      };
-    await saveCustomerProof(vendorId.data, result.data.card_token);
-    const marketingSaveFailed = marketingOptedIn(formData)
-      ? !(await recordEarnOptIn(
-          vendorId.data,
-          normalized.phone,
-          result.data.card_token,
-          shownShopName(formData),
-        ))
-      : false;
-    return {
-      status: "success",
-      stampCount: result.data.stamp_count,
-      stampsRequired: result.data.stamps_required,
-      rewardText: result.data.reward_text,
-      marketingSaveFailed: marketingSaveFailed || undefined,
-    };
-  } catch {
-    return {
-      status: "error",
-      message: "Something went wrong. Please try again.",
-    };
-  }
+  return claimTyped(orderLink(input.data.order), input.data, formData);
 }
 
 const scanMessages = {
@@ -202,10 +315,35 @@ function checkStampToken(
   }
 }
 
+function scanLink(stamp: { programId: string; nonce: string }): EarnLink {
+  return {
+    resolveVendor: (db) =>
+      db.rpc("scan_stamp_vendor", { p_program: stamp.programId }),
+    unresolved: scanMessages.inactive,
+    claim: (db, { phone, name, token }) =>
+      db.rpc("customer_scan_stamp_claim", {
+        p_program: stamp.programId,
+        p_nonce: stamp.nonce,
+        p_phone: phone,
+        p_name: name,
+        p_token: token,
+      }),
+    claimError: scanClaimError,
+  };
+}
+
 export async function claimScanAction(
   _prev: EarnState,
   formData: FormData,
 ): Promise<EarnState> {
+  if (formData.get("mode") === "saved") {
+    const t = scanInputSchema.shape.t.safeParse(formData.get("t"));
+    if (!t.success) return { status: "error", message: scanMessages.invalid };
+    const stamp = checkStampToken(t.data);
+    return stamp.ok
+      ? claimSaved(scanLink(stamp))
+      : { status: "error", message: stamp.message };
+  }
   const input = scanInputSchema.safeParse({
     t: formData.get("t"),
     phone: formData.get("phone"),
@@ -219,51 +357,5 @@ export async function claimScanAction(
     };
   const stamp = checkStampToken(input.data.t);
   if (!stamp.ok) return { status: "error", message: stamp.message };
-  const normalized = await admitPhone(input.data.phone);
-  if (!normalized.ok) return normalized.state;
-  try {
-    const supabase = await createServiceClient();
-    const { data: vendor } = await supabase.rpc("scan_stamp_vendor", {
-      p_program: stamp.programId,
-    });
-    const vendorId = z.uuid().safeParse(vendor);
-    if (!vendorId.success)
-      return { status: "error", message: scanMessages.inactive };
-    const token = input.data.token || (await readCustomerProof(vendorId.data));
-    const { data, error } = await supabase.rpc("customer_scan_stamp_claim", {
-      p_program: stamp.programId,
-      p_nonce: stamp.nonce,
-      p_phone: normalized.phone,
-      p_name: input.data.name || null,
-      p_token: token,
-    });
-    if (error) return scanClaimError(error.message);
-    const result = resultSchema.safeParse(data);
-    if (!result.success || result.data.vendor_id !== vendorId.data)
-      return {
-        status: "error",
-        message: "Something went wrong. Please try again.",
-      };
-    await saveCustomerProof(vendorId.data, result.data.card_token);
-    const marketingSaveFailed = marketingOptedIn(formData)
-      ? !(await recordEarnOptIn(
-          vendorId.data,
-          normalized.phone,
-          result.data.card_token,
-          shownShopName(formData),
-        ))
-      : false;
-    return {
-      status: "success",
-      stampCount: result.data.stamp_count,
-      stampsRequired: result.data.stamps_required,
-      rewardText: result.data.reward_text,
-      marketingSaveFailed: marketingSaveFailed || undefined,
-    };
-  } catch {
-    return {
-      status: "error",
-      message: "Something went wrong. Please try again.",
-    };
-  }
+  return claimTyped(scanLink(stamp), input.data, formData);
 }

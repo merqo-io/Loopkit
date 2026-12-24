@@ -71,6 +71,7 @@ describe("claimScanAction", () => {
       stampCount: 3,
       stampsRequired: 10,
       rewardText: "Free coffee",
+      vendorId: vendor,
     });
     expect(rpc).toHaveBeenLastCalledWith(
       "customer_scan_stamp_claim",
