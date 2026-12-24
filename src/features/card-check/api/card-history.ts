@@ -32,8 +32,13 @@ function visitLabel(event: HistoryEvent, row: VendorJoinRow): string | null {
   if (isWonVisit({ kind: event.kind, payload: { won: event.won } }))
     return LABELS.win!;
   if (event.kind === "stamp" && isPointsProgram(row)) return "Points added";
-  if (event.kind === "adjust" && typeof event.delta === "number")
-    return `${LABELS.adjust}: ${event.delta > 0 ? "+" : ""}${event.delta}`;
+  // adjust_stamp clamps the count at 0 but records the requested delta, so a
+  // removal's number can overstate what the customer lost.
+  if (event.kind === "adjust" && typeof event.delta === "number") {
+    if (event.delta > 0) return `${LABELS.adjust}: +${event.delta}`;
+    const unit = isPointsProgram(row) ? "points" : "stamps";
+    return `${LABELS.adjust}: ${unit} removed`;
+  }
   return LABELS[event.kind]!;
 }
 

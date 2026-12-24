@@ -128,7 +128,7 @@ describe("recent visits", () => {
       "Reward won",
       "Reward used",
       "Corrected by the shop: +2",
-      "Corrected by the shop: -1",
+      "Corrected by the shop: stamps removed",
       "New card started",
       "Points reward chosen",
       "Points discount used",
@@ -172,11 +172,19 @@ describe("recent visits", () => {
       data: { cards: [row, pointsRow] },
       error: null,
     });
-    setup([event(1, "stamp", {}, "c2"), event(2, "stamp")], cardRows);
+    setup(
+      [
+        event(1, "stamp", {}, "c2"),
+        event(2, "stamp"),
+        event(3, "adjust", { delta: -5 }, "c2"),
+      ],
+      cardRows,
+    );
     const state = await open();
     expect(state.history).toMatchObject([
       { label: "Points added", programName: "Points Club" },
       { label: "Stamp added", programName: "Coffee" },
+      { label: "Corrected by the shop: points removed" },
     ]);
   });
 
