@@ -16,6 +16,7 @@ import { ProgramCardStatus } from "./program-card-status";
 import { BirthdayField } from "./birthday-field";
 import { MarketingConsentToggle } from "./marketing-consent-toggle";
 import { EraseData } from "./erase-data";
+import { RecentVisits } from "./recent-visits";
 import { MarketingOptIn } from "@/components/marketing-opt-in";
 import { ConfirmDialog, ListSkeleton } from "@merqo/ui";
 import { Button, Input, Label } from "@merqo/ui/primitives";
@@ -243,6 +244,7 @@ export function CheckForm({
               vendorAvatarUrl={state.vendorAvatarUrl ?? null}
             />
           ))}
+          <RecentVisits visits={state.history ?? []} />
           <BirthdayField vendorId={vendorId} phone={state.phone!} />
           {state.marketing && (
             <MarketingConsentToggle

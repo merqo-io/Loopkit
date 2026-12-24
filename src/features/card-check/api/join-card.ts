@@ -4,6 +4,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import { saveCustomerProof } from "@/lib/customer-proof";
 import type { StatusState } from "../types";
+import { loadCardHistory } from "./card-history";
 import { buildCardStatus } from "./card-status-builder";
 import {
   creditReferralHost,
@@ -71,5 +72,6 @@ export async function joinAndBuildState({
     phone,
     vendorAvatarUrl: rows[0]?.vendor_avatar_url ?? null,
     marketing,
+    history: await loadCardHistory(supabase, rows),
   };
 }
