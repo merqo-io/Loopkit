@@ -46,6 +46,7 @@ profile/status).
 - `merqo-vendor-status.ts`: `resolveVendorStatus`: pure lookup mapping an email + auth-user list + program/pro vendor-id lists to `{active, plan}`, since neither `programs` nor `vendor_entitlements` carries an email column
 - `metrics.ts`: `isWonVisit` (pure) and `computeLoopkitMetrics`: maps LoopKit's stamp-card domain onto merqo's QKit-shaped metrics payload (programs→vendors, stamp/visit events→orders, paid unexpired entitlements→pro vendors, no revenue/GMV in v1)
 - `merqo-entitlement-contract.ts`: `entitlementPayloadSchema`: Zod wire contract for merqo's entitlement push, copied verbatim from merqo; keep the two in step
+- `merqo-vendor-metrics.ts` — `sevenDayWindowStart` (Singapore days) and `buildVendorMetrics`: pure helpers behind `GET /api/merqo/vendor-metrics`
 - `merqo-vendor-activity.ts` — `computeVendorActivity`: pure, rolls up one vendor's programs/cards/stamp events into the `{active, plan, status, metrics, lastActivityAt}` shape `GET /api/merqo/vendor-activity` returns; `status` is always `null` (LoopKit has no per-vendor health concept yet)
 - `money.ts` — `rewardCostCents`: form dollars to `programs.reward_cost_cents` via `@merqo/ui`'s `dollarsToCents`; blank stays `null`, zero stays `0`
 - `db-types/functions.ts` carries the `customer_erase(p_vendor, p_phone, p_token)` RPC from migration `0065` (boolean result).
