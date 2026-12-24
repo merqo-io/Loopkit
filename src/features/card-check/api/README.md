@@ -13,6 +13,8 @@ Responses are schema validated. Transport and malformed-response failures produc
 ## Contents
 
 - `check-status-action.ts` — `checkStatusAction`: validates the join form, rate limits, calls `customer_join`, saves the proof cookie, syncs marketing consent, credits a pending referral and builds the card view
+- `open-saved-card-action.ts` — `openSavedCardAction`: re-opens the cards saved on this device. It requires a valid device marker, rate limits on the token (`card-open`), finds the phone from the card token at this shop, then joins with no referral code and no marketing opt-in. Every failure returns the idle state (rate limiting returns the limit message). Tested in `open-saved-card-action.test.ts`
+- `join-card.ts` — `joinAndBuildState`: the join, proof save, consent read and card view shared by both actions
 - `card-actions.ts` — `regenerateCardAction`, `setCustomerBirthdayAction` and `selectPointsRewardAction` and `spendVoucherAtQkitAction` (spends a voucher for a QKit `LK-` code): proof-checked card mutations that each return a generic retry message on failure
 - `consent-actions.ts` — `setMarketingConsentAction` (the card-view switch) and `eraseMyDataAction` (self-service erase with one generic failure message)
 - `join-payload.ts` — `joinPayloadSchema` and `VendorJoinRow` for the `customer_join` response, plus the best-effort referral credit helpers

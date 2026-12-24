@@ -520,7 +520,12 @@ describe("selectPointsRewardAction", () => {
 
   it("returns the new voucher's id/reward text/qr on success", async () => {
     rpcMock.mockResolvedValue({
-      data: { id: "v2", voucher_token: "vtok2", reward_text: "Free meal" },
+      data: {
+        id: "v2",
+        voucher_token: "vtok2",
+        reward_text: "Free meal",
+        expires_at: "2027-01-04T16:30:00Z",
+      },
       error: null,
     });
     const res = await selectPointsRewardAction(
@@ -543,6 +548,7 @@ describe("selectPointsRewardAction", () => {
       id: "v2",
       phone: "+6591234567",
       rewardText: "Free meal",
+      expiresAt: "2027-01-04T16:30:00Z",
       qr: expect.stringContaining("<svg"),
     });
   });

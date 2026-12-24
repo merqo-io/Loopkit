@@ -34,6 +34,7 @@ describe("PointsCatalogPicker", () => {
       id: "v1",
       phone: "+6591234567",
       rewardText: "Free drink",
+      expiresAt: "2027-01-04T16:30:00Z",
       qr: "<svg>mock</svg>",
     });
     const onSelected = vi.fn();
@@ -52,6 +53,7 @@ describe("PointsCatalogPicker", () => {
     expect(onSelected).toHaveBeenCalledWith({
       id: "v1",
       rewardText: "Free drink",
+      expiresAt: "2027-01-04T16:30:00Z",
       qr: "<svg>mock</svg>",
     });
   });

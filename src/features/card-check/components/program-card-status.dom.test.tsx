@@ -6,11 +6,13 @@ import userEvent from "@testing-library/user-event";
 import { ProgramCardStatus } from "./program-card-status";
 import type { CardStatus } from "../types";
 
-const { regenerateCardActionMock } = vi.hoisted(() => ({
+const { regenerateCardActionMock, selectRewardMock } = vi.hoisted(() => ({
+  selectRewardMock: vi.fn(),
   regenerateCardActionMock: vi.fn(),
 }));
 vi.mock("../api/card-actions", () => ({
   regenerateCardAction: regenerateCardActionMock,
+  selectPointsRewardAction: selectRewardMock,
 }));
 
 function baseCard(overrides: Partial<CardStatus>): CardStatus {
@@ -336,5 +338,73 @@ describe("customer cycle recovery boundary", () => {
     expect(
       screen.queryByRole("button", { name: /get a new card|lost your code/i }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("ProgramCardStatus reward expiry", () => {
+  const voucher = (expiresAt: string | null) => ({
+    id: "v1",
+    rewardText: "Free kopi",
+    expiresAt,
+    codeIssued: false,
+    qr: "<svg></svg>",
+  });
+
+  // 16:30 UTC is already the next day in Singapore.
+  it.each([
+    ["2027-01-04T15:59:00Z", "Use by 4 Jan 2027"],
+    ["2027-01-04T16:30:00Z", "Use by 5 Jan 2027"],
+  ])("shows %s as the Singapore date", (expiresAt, text) => {
+    render(
+      <ProgramCardStatus
+        card={baseCard({ activeVouchers: [voucher(expiresAt)] })}
+        phone="+6591234567"
+      />,
+    );
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
+
+  it("shows nothing for a reward that does not expire", () => {
+    render(
+      <ProgramCardStatus
+        card={baseCard({ activeVouchers: [voucher(null)] })}
+        phone="+6591234567"
+      />,
+    );
+    expect(screen.queryByText(/use by/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("ProgramCardStatus freshly picked reward", () => {
+  it("shows its expiry straight away", async () => {
+    selectRewardMock.mockResolvedValue({
+      success: true,
+      id: "v9",
+      phone: "+6591234567",
+      rewardText: "Free toast",
+      expiresAt: "2027-01-04T16:30:00Z",
+      qr: "<svg></svg>",
+    });
+    const user = userEvent.setup();
+    render(
+      <ProgramCardStatus
+        card={baseCard({
+          view: {
+            kind: "dots",
+            filled: 50,
+            total: 50,
+            variant: "points",
+            redemptionMode: "catalog",
+            catalog: [
+              { id: "a", label: "Free toast", cost: 10, affordable: true },
+            ],
+          } as CardStatus["view"],
+        })}
+        phone="+6591234567"
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: /free toast/i }));
+    await user.click(screen.getByRole("button", { name: "Redeem" }));
+    expect(await screen.findByText("Use by 5 Jan 2027")).toBeInTheDocument();
   });
 });
