@@ -85,9 +85,8 @@ export default async function DashboardLayout({
           used to each set their own (inconsistent) width; they now render a
           plain <div> (no landmark clash with this <main>) and may still nest a
           narrower wrapper inside here when content genuinely reads better
-          narrower (profile/counter/plan/settings).
-          A flex column so the festive pattern can fill the room under a short
-          page. */}
+          narrower (profile/counter/plan/settings). */}
+      {/* A flex column so the festive pattern can fill the room under a short page. */}
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-7 print:block">
         {children}
         <DashboardFestiveBackdrop now={now} />
