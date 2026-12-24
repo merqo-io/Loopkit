@@ -33,6 +33,8 @@ vi.mock("@/app/dashboard/dashboard-nav", () => ({
   DashboardNav: ({ accountName }: { accountName: string }) => (
     <div data-testid="dashboard-nav" data-account-name={accountName} />
   ),
+  DashboardFestiveStrip: () => null,
+  DashboardFestiveBackdrop: () => null,
 }));
 vi.mock("@/components/dashboard-tour", () => ({
   DashboardTour: ({ seen }: { seen: boolean }) => (

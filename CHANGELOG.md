@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Festive decorations on the vendor dashboard and the sign-in page during the Chinese New Year, Hari Raya Puasa, National Day, Deepavali and Christmas runs (Singapore dates): a strip under the nav, an ornament beside the wordmark and a pattern in the empty space. The account menu has a per-device Subtle, Colour or Off choice while a run is on. Nothing shows outside a run, on customer pages, on admin pages, on the counter screen or in print.
 - A customer who has opened their card sees "Recent visits": the last 10 things that happened on their cards at that shop, in Singapore time. Staff adjustment reasons are never shown.
 
 ### Security
@@ -17,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Bumped `@merqo/ui` to v0.84.0: the festive components, plus the shared fixes from 0.82.0 (audit log columns line up with their values, the admin tab strip shows that more tabs are off-screen). A vendor whose terms were accepted stays signed in for up to 24 hours when merqo gives no answer, instead of being sent to the accept page.
 - Bumped `@merqo/ui` to v0.81.0: adds `SkeletonReveal`, `showCount` on `Input` and `Textarea`, a skeleton `delayMs` and `animateValue` on `StatTile`. The `TabsList` indicator slides, popovers scale from their trigger, `DataTable` wraps long tokens and the `PricingLadder` toggle is 44px.
 - Pinned the transitive `minimatch` dependency to 11.0.10, which fixes GHSA-3924-r96c-gp9w (Dependabot alert #41, 11.0.6 to 11.0.9).
 - Pinned the transitive `semver` dependency to 6.3.2 and 7.8.6 (scoped overrides for the affected ranges), which fixes Dependabot alerts #42 and #44 (6.0.0 to 6.3.1, and 7.x below 7.8.6).
