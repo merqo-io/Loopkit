@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A customer who has opened their card sees "Recent visits": the last 10 things that happened on their cards at that shop, in Singapore time. Staff adjustment reasons are never shown.
+
 ### Security
 
 - Pinned the transitive `parse5` dependency to 8.1.1 (scoped override for 7.0.0 to 8.1.0, reached through jsdom), which fixes GHSA-wp8c-jm64-5g84, a high-severity denial of service.

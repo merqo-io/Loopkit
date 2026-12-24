@@ -179,7 +179,9 @@ Vendors run a stamp/points program from `/dashboard` (programs, cards,
 stamping, flame progress, "lucky" chance rewards); customers collect and view
 cards from a phone-friendly `/c` flow via QR. A returning customer on the
 device where a card was saved sees it without retyping their phone (shown
-masked); referral links still go through the form. A vendor's day-2 correction
+masked); referral links still go through the form. An opened card also lists
+"Recent visits", the last 10 card events at that shop in Singapore time, without
+staff adjustment reasons. A vendor's day-2 correction
 tool for a classic Stamp card — a reasoned `+`/`-` adjustment, not a full
 card reset — lives on each customer's own `/dashboard/customers/[phone]`
 detail page, alongside their cards across every program and full activity

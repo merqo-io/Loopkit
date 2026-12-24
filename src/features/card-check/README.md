@@ -18,7 +18,8 @@ Lost capability recovery requires the owning shop, which rotates credentials whi
   active voucher's own id/reward text/expiry/pre-rendered QR.
   Each voucher also carries `codeIssued`, true once it was spent for a QKit code (shown as "QKit code issued" with a "Show code" button).
   `MarketingStatus` (`StatusState.marketing`) carries the current consent
-  state, the shop name its wording is rendered from and whether a save failed
+  state, the shop name its wording is rendered from and whether a save failed.
+  `CardVisit` (`StatusState.history`) is one "Recent visits" line: id, customer wording, program name (only with several cards) and time
 
 ## Connectivity
 

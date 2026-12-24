@@ -401,4 +401,38 @@ describe("CheckForm with a saved card", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("No rewards");
     expect(screen.queryByText("9123 ****")).not.toBeInTheDocument();
   });
+
+  const withHistory = {
+    status: "found" as const,
+    cards: [],
+    phone: "+6591234567",
+    history: [
+      {
+        id: "e1",
+        label: "Stamp added",
+        programName: null,
+        createdAt: "2026-03-01T16:30:00+00:00",
+      },
+    ],
+  };
+
+  it("shows recent visits after the typed form finds a card", async () => {
+    checkStatusActionMock.mockResolvedValue(withHistory);
+    const user = userEvent.setup();
+    render(<CheckForm shopName="Kaya" vendorId="v1" />);
+    await user.type(screen.getByLabelText("Your phone number"), "91234567");
+    await user.click(screen.getByRole("button", { name: "Check my card" }));
+    expect(
+      await screen.findByRole("heading", { name: "Recent visits" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows recent visits when the saved card opens on its own", async () => {
+    openMock.mockResolvedValue(withHistory);
+    render(<CheckForm shopName="Kaya" vendorId="v1" hasSavedCard />);
+    expect(
+      await screen.findByRole("heading", { name: "Recent visits" }),
+    ).toBeInTheDocument();
+    expect(checkStatusActionMock).not.toHaveBeenCalled();
+  });
 });
