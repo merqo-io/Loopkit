@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AuthShell,
+  FestiveLoginDecoration,
+  FestiveMotif,
   LoginForm as SharedLoginForm,
   PasswordRequirementsHint,
   authErrorMessage,
@@ -82,7 +84,17 @@ export function LoginForm() {
 
   return (
     <AuthShell
-      wordmark={<HomeWordmark className="text-3xl" />}
+      wordmark={
+        // The ornament sits beside the link so the hover fade leaves it alone.
+        <span className="relative inline-block">
+          <HomeWordmark className="text-3xl" />
+          <FestiveMotif />
+        </span>
+      }
+      // No `now`: the device clock alone decides here, so there is nothing to
+      // hydrate differently.
+      signature={<FestiveMotif placement="corner" />}
+      decoration={<FestiveLoginDecoration />}
       tagline="Loyalty for Singapore's small vendors."
       title={heading.title}
       subtitle={heading.subtitle}

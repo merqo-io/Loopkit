@@ -6,7 +6,9 @@ Sign-in (`/login`) and the password reset page (`/reset-password`) wrap `@merqo/
 
 The visits trend, Counter last-program memory, "Serve a customer" button and retired-card notice read and write browser storage and media queries through `@merqo/ui`'s `readStored`/`writeStored`/`useMediaQuery` (see `src/features/card-check/components/README.md`). The account menu's Text size is a Preferences submenu from `@merqo/ui` v0.68.0. Text outside SVG is sized in rem so that setting scales it; SVG text (wheel, scratch card) uses viewBox units and scales with its SVG. The setup Basics step and the schedule-retirement form use `@merqo/ui`'s `FORM_LABEL_CLASS` and `FormError` (see `src/app/setup/README.md`, `CHANGELOG.md`). The `/setup/new` wizard is mobile-first: a compact preview on every step, a sticky action bar, a localStorage draft and a `?step=` URL so an interrupted setup resumes (see `src/app/setup/README.md`, `e2e/README.md`). The Rules step keeps its optional controls in a "More options" `<details>` disclosure (see `CHANGELOG.md` 0.9.1).
 
-Shared UI is pinned to audited commit `d28772f294ae0799be73c46399f11e04ccaafa29` (v0.81.0). The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
+Shared UI is pinned to audited commit `6b8a6eab6c6c8374c3c72ad77e52cf439ce578f9` (v0.84.0). The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
+
+During a festival run the vendor dashboard and the sign-in page carry `@merqo/ui`'s festive decorations (see `src/app/dashboard/README.md`); customer pages, admin pages, the counter screen and print stay plain.
 
 `DESIGN.md` records LoopKit's own public-page design values and links the shared rules, including the stamp card's current edge.
 
@@ -177,7 +179,11 @@ per-row Serve (the default customers view is keyset-paged at 50; other segments 
 
 Vendors run a stamp/points program from `/dashboard` (programs, cards,
 stamping, flame progress, "lucky" chance rewards); customers collect and view
-cards from a phone-friendly `/c` flow via QR. A vendor's day-2 correction
+cards from a phone-friendly `/c` flow via QR. A returning customer on the
+device where a card was saved sees it without retyping their phone (shown
+masked); referral links still go through the form. An opened card also lists
+"Recent visits", the last 10 card events at that shop in Singapore time, without
+staff adjustment reasons. A vendor's day-2 correction
 tool for a classic Stamp card — a reasoned `+`/`-` adjustment, not a full
 card reset — lives on each customer's own `/dashboard/customers/[phone]`
 detail page, alongside their cards across every program and full activity
@@ -399,7 +405,7 @@ so customers can earn a stamp from a completed
 QKit order (`src/app/dashboard/qkit-earn-settings.tsx`) — this is a pull-model
 claim link, not push automation: QKit shows a stamp card on the
 customer's order page, which sends them to LoopKit's own `/earn?order=...`
-page to enter their phone number and claim it (`src/app/earn/`). Existing customers must also supply their saved card token, directly or through the HttpOnly proof cookie; the shop assists with lost-card recovery. This is a claim flow rather than
+page to enter their phone number and claim it (`src/app/earn/`). A browser that already holds a proven saved card gets a one-tap "Claim stamp" showing the masked number instead (order links and counter codes alike), with "Use another number" to switch to the typed form. Existing customers must also supply their saved card token, directly or through the HttpOnly proof cookie; the shop assists with lost-card recovery. This is a claim flow rather than
 the stamp being awarded automatically the moment the QKit order completes.
 
 Host/couple-facing referral mechanic for event-cart vendors (migration
@@ -451,11 +457,15 @@ LoopKit owns no acceptance record itself — merqo does
 /api/merqo/legal-status`, throttled to once per 5 minutes per vendor email
 by a local TTL cache, `loopkit.legal_check_state` (migration
 `0044_legal_check_state.sql`, service-role-only, zero client-facing RLS
-policies). A vendor whose acceptance is missing or older than `@merqo/ui`'s
+policies). When merqo gives no answer, a cached "current" less than 24 hours
+old still passes. A vendor whose acceptance is missing or older than `@merqo/ui`'s
 `LEGAL_VERSIONS` is redirected to `/legal/accept`, which posts to merqo's
 `POST /api/merqo/legal-accept` once per doc type (`terms`, `privacy`) with
 the vendor's IP and user agent, then primes the local cache and redirects
-onward. `/legal/terms` and `/legal/privacy` render `@merqo/ui`'s shared
+onward. The IP is read only from `x-vercel-forwarded-for` or `x-real-ip`
+(never the client-controlled `x-forwarded-for`) and recorded as `unknown`
+when neither holds one; an unset or empty `MERQO_BASE_URL` means
+`https://www.merqo.io`. `/legal/terms` and `/legal/privacy` render `@merqo/ui`'s shared
 `<LegalDocument>` content (now with a "← Back" button) and are also linked
 from the landing footer. As of `@merqo/ui` v0.25.0, acceptance no longer
 collects a typed legal name — just the agree checkbox — since a plain
@@ -556,7 +566,7 @@ Vendor-facing plan-limit copy states what the plan includes. In the setup wizard
 
 Route loading skeletons come from `@merqo/ui` (`ListSkeleton`, `StatTileSkeleton`, `DataTableSkeleton`) under `components/loading-header.tsx`. The counter and setup edit-impact dialogs use the shared `ConfirmDialog`, and the counter empty state uses `EmptyState`. The login and reset-password forms stay local because their zod and React Hook Form validation, wordmark shell and reset-sent notice are not covered by the shared forms. Touch targets on setup chips and overview program links reach 44px on coarse pointers, and visit bars are tappable.
 
-Customer-facing selects and buttons (`birthday-field.tsx`, `check-form.tsx`, dashboard `scan-button.tsx`) use the shared `@merqo/ui` Select and Button primitives with 44px touch targets. `/c` without a shop link shows a next-step message and a link home.
+Customer-facing selects and buttons (`birthday-field.tsx`, `check-form.tsx`, dashboard `scan-button.tsx`) use the shared `@merqo/ui` Select and Button primitives with 44px touch targets. `/c` without a shop link lists the cards saved on this browser under "Your cards", or, with none, shows a next-step message and a link home.
 
 New vendors get a default program named "Stamp card" (migration 0073); the plan page links to the merqo account and treats the legacy "starter" tier as Pro.
 

@@ -35,6 +35,14 @@ export type MarketingStatus = {
   saveFailed: boolean;
 };
 
+export type CardVisit = {
+  id: string;
+  label: string;
+  // Set only when the shop returned more than one card.
+  programName: string | null;
+  createdAt: string;
+};
+
 export type StatusState = {
   status: "idle" | "found" | "none" | "error";
   cards?: CardStatus[];
@@ -42,6 +50,7 @@ export type StatusState = {
   phone?: string;
   vendorAvatarUrl?: string | null;
   marketing?: MarketingStatus;
+  history?: CardVisit[];
 };
 
 export const STATUS_IDLE: StatusState = { status: "idle" };

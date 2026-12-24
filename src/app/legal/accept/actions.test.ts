@@ -46,7 +46,10 @@ beforeEach(() => {
   vi.stubEnv("MERQO_CUSTOMER_SECRET", "test-secret");
   upsertMock.mockResolvedValue({ error: null });
   headersMock.mockResolvedValue(
-    new Headers({ "x-forwarded-for": REAL_IP, "user-agent": REAL_UA }),
+    new Headers({
+      "x-vercel-forwarded-for": REAL_IP,
+      "user-agent": REAL_UA,
+    }),
   );
 });
 
@@ -199,7 +202,7 @@ describe("acceptLegalTerms", () => {
     expect(redirectMock).toHaveBeenCalledWith("/dashboard/plan");
   });
 
-  it("falls back to x-real-ip when x-forwarded-for is absent", async () => {
+  it("falls back to x-real-ip when x-vercel-forwarded-for is absent", async () => {
     getUserMock.mockResolvedValue({
       data: { user: { id: "u1", email: "vendor@business.sg" } },
     });
@@ -227,5 +230,50 @@ describe("acceptLegalTerms", () => {
 
     const bodies = fetchSpy.mock.calls.map((c) => JSON.parse(c[1].body));
     expect(bodies[0].ip).toBe("unknown");
+  });
+
+  it.each([
+    [
+      "uses the trusted header over a spoofed x-forwarded-for",
+      { "x-forwarded-for": "192.0.2.66", "x-real-ip": "198.51.100.7" },
+      "198.51.100.7",
+    ],
+    [
+      "ignores a spoofed x-forwarded-for sent on its own",
+      { "x-forwarded-for": "192.0.2.66" },
+      "unknown",
+    ],
+    [
+      'records a non-IP header value as "unknown"',
+      { "x-real-ip": "not-an-ip" },
+      "unknown",
+    ],
+  ])("%s", async (_name, ipHeaders: Record<string, string>, expected) => {
+    getUserMock.mockResolvedValue({
+      data: { user: { id: "u1", email: "vendor@business.sg" } },
+    });
+    headersMock.mockResolvedValue(new Headers(ipHeaders));
+    const fetchSpy = okFetch();
+    global.fetch = fetchSpy as never;
+
+    await acceptLegalTerms(formData("/dashboard"));
+
+    const bodies = fetchSpy.mock.calls.map((c) => JSON.parse(c[1].body));
+    expect(bodies.map((b) => b.ip)).toEqual([expected, expected]);
+  });
+
+  it("treats an empty MERQO_BASE_URL as unset", async () => {
+    vi.stubEnv("MERQO_BASE_URL", "");
+    getUserMock.mockResolvedValue({
+      data: { user: { id: "u1", email: "vendor@business.sg" } },
+    });
+    const fetchSpy = okFetch();
+    global.fetch = fetchSpy as never;
+
+    await acceptLegalTerms(formData("/dashboard"));
+
+    expect(fetchSpy.mock.calls[0][0]).toBe(
+      "https://www.merqo.io/api/merqo/legal-accept",
+    );
   });
 });

@@ -6,7 +6,12 @@ import { Button } from "@merqo/ui/primitives";
 import { ConfirmDialog } from "@merqo/ui";
 
 type CatalogItem = { id: string; label: string; cost: number };
-type NewVoucher = { id: string; rewardText: string; qr: string };
+type NewVoucher = {
+  id: string;
+  rewardText: string;
+  expiresAt: string | null;
+  qr: string;
+};
 
 // Only ever passed the already-affordable subset of a program's catalog
 // (program-card-status.tsx filters); renders nothing at all rather than a
@@ -40,7 +45,12 @@ export function PointsCatalogPicker({
     }
     if (!res.success) throw new Error(res.error);
     toast.success(`${res.rewardText} redeemed. Show the QR to the shop.`);
-    onSelected({ id: res.id, rewardText: res.rewardText, qr: res.qr });
+    onSelected({
+      id: res.id,
+      rewardText: res.rewardText,
+      expiresAt: res.expiresAt,
+      qr: res.qr,
+    });
   }
 
   return (

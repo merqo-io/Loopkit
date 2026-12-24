@@ -20,7 +20,7 @@ import {
   AlertDialogTitle,
   Button,
 } from "@merqo/ui/primitives";
-import { ConfirmDialog, readStored, writeStored } from "@merqo/ui";
+import { ConfirmDialog, formatDate, readStored, writeStored } from "@merqo/ui";
 
 // One customer's progress card for a single program, at the vendor-level
 // /c page. Each instance owns its own regenerate-dialog state — necessary
@@ -42,7 +42,7 @@ export function ProgramCardStatus({
   const [noticeOpen, setNoticeOpen] = useState(false);
 
   const [freshVouchers, setFreshVouchers] = useState<
-    { id: string; rewardText: string; qr: string }[]
+    Omit<CardStatus["activeVouchers"][number], "codeIssued">[]
   >([]);
 
   useEffect(() => {
@@ -156,6 +156,11 @@ export function ProgramCardStatus({
               className="flex flex-col items-center gap-1.5 rounded-xl border p-2"
             >
               <p className="text-xs font-medium">{v.rewardText}</p>
+              {v.expiresAt && !v.codeIssued && (
+                <p className="text-xs text-muted-foreground">
+                  Use by {formatDate(v.expiresAt)}
+                </p>
+              )}
               {v.codeIssued ? (
                 <p className="text-xs text-muted-foreground">
                   QKit code issued

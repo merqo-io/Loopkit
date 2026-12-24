@@ -3,6 +3,9 @@
 import { usePathname } from "next/navigation";
 import {
   DashboardNav as SharedDashboardNav,
+  FestiveBackdrop,
+  FestiveMotif,
+  FestiveStrip,
   getSwitchKits,
   TierChip,
 } from "@merqo/ui";
@@ -32,6 +35,24 @@ function tourAnchor(href: string): string {
 }
 
 /**
+ * Customers read the counter screen and its poster is printed, so it carries no
+ * decoration. It shares the dashboard layout, which does not re-render on
+ * navigation, so the path is read on the client; it is also right in the server
+ * HTML.
+ */
+function useIsPlainPage(): boolean {
+  return isActive(usePathname(), "/dashboard/counter");
+}
+
+export function DashboardFestiveStrip({ now }: { now: string }) {
+  return useIsPlainPage() ? null : <FestiveStrip now={now} />;
+}
+
+export function DashboardFestiveBackdrop({ now }: { now: string }) {
+  return useIsPlainPage() ? null : <FestiveBackdrop now={now} />;
+}
+
+/**
  * Dashboard sticky-header row: composes @merqo/ui's DashboardNav (burger +
  * inline links) and AccountMenu (avatar dropdown, owning its own
  * Feedback/Get-help Sheet chrome internally). Keeps the same call-site
@@ -42,25 +63,34 @@ export function DashboardNav({
   accountName,
   avatarUrl,
   tier,
+  now,
 }: {
   signOut: () => Promise<void>;
   accountName: string;
   avatarUrl: string | null;
   tier: Tier;
+  /** Server instant, so the ornament is in the server HTML. */
+  now?: string;
 }) {
   const path = usePathname();
+  const plain = useIsPlainPage();
 
   return (
     <SharedDashboardNav
       textSizeKey="loopkit:scale:dashboard"
+      festiveSwitch
       wordmark={
-        <a
-          href="/dashboard"
-          aria-label="LoopKit dashboard home"
-          className="shrink-0 rounded-sm outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          <Wordmark className="text-3xl" />
-        </a>
+        // The ornament sits beside the link so the hover fade leaves it alone.
+        <span className="relative flex shrink-0">
+          <a
+            href="/dashboard"
+            aria-label="LoopKit dashboard home"
+            className="rounded-sm outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <Wordmark className="text-3xl" />
+          </a>
+          {plain ? null : <FestiveMotif now={now} />}
+        </span>
       }
       navLinks={LINKS}
       isActiveHref={(href) => isActive(path, href)}

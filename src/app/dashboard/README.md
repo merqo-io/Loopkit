@@ -4,7 +4,17 @@
 
 Vendor console root: the Overview (a daily briefing: regulars and cadence, self-explaining base stats, a visits trend, "worth a look" actions, what the rewards cost this month, recent activity, and your programs) and the account nav/layout, plus the server actions (`stamp-actions.ts`, `lookup-actions.ts`, `redeem-actions.ts`, `settings-actions.ts`) that back stamping, engine "visit" events, redemption, card regeneration, and QR-token resolution for the whole dashboard tree.
 
-Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`; only `badge`, `alert-dialog`, `avatar`, `dropdown-menu`, `popover`, `table`, `toggle` and `toggle-group` remain in `src/components/ui/`.
+Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`.
+
+During a festival run `layout.tsx` hangs `FestiveStrip` under the header,
+`dashboard-nav.tsx` hangs `FestiveMotif` beside the wordmark and turns on
+`festiveSwitch` (a per-device Subtle, Colour or Off row in the account menu),
+and `FestiveBackdrop` paints the empty space at the end of `main`. The layout
+passes one server instant as `now`, so the server HTML already holds them;
+`main` is a flex column for the pattern and a block again in print. The counter
+screen (`/dashboard/counter`) stays plain because customers read it and its
+poster is printed: the decorations check the path on the client, since the
+layout does not re-render on navigation (`layout.festive.dom.test.tsx`).
 
 ## Contents
 

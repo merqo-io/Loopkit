@@ -139,10 +139,14 @@ async function spendVoucherAtQkitActionImpl(
   return { success: true, code };
 }
 
-async function selectPointsRewardActionImpl(
-  formData: FormData,
-): Promise<
-  ActionResult<{ id: string; phone: string; rewardText: string; qr: string }>
+async function selectPointsRewardActionImpl(formData: FormData): Promise<
+  ActionResult<{
+    id: string;
+    phone: string;
+    rewardText: string;
+    expiresAt: string | null;
+    qr: string;
+  }>
 > {
   const normalized = normalizePhone(String(formData.get("phone") ?? ""));
   if (!normalized.ok) {
@@ -191,6 +195,7 @@ async function selectPointsRewardActionImpl(
     id: voucher.id,
     phone: normalized.phone,
     rewardText: voucher.reward_text,
+    expiresAt: voucher.expires_at,
     qr,
   };
 }
@@ -216,10 +221,14 @@ export async function setCustomerBirthdayAction(
     };
   }
 }
-export async function selectPointsRewardAction(
-  formData: FormData,
-): Promise<
-  ActionResult<{ id: string; phone: string; rewardText: string; qr: string }>
+export async function selectPointsRewardAction(formData: FormData): Promise<
+  ActionResult<{
+    id: string;
+    phone: string;
+    rewardText: string;
+    expiresAt: string | null;
+    qr: string;
+  }>
 > {
   try {
     return await selectPointsRewardActionImpl(formData);

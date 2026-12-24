@@ -4,7 +4,7 @@
 
 Client-side auth UI.
 
-Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`; only `badge`, `alert-dialog`, `avatar`, `dropdown-menu`, `popover`, `table`, `toggle` and `toggle-group` remain in `src/components/ui/`.
+Shared controls and `cn` used by this folder's modules are imported from `@merqo/ui/primitives`.
 
 ## Contents
 
@@ -24,6 +24,9 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
   no third; a name+phone onboarding option (anonymous session, no account
   recovery) was removed 2026-09-01 for this reason, see
   `docs/superpowers/specs/2026-07-11-vendor-phone-onboarding-design.md`.
+  During a festival run `AuthShell` also carries `FestiveLoginDecoration` and a
+  `FestiveMotif` beside the wordmark and on the card corner, none given `now`,
+  so only the device clock decides.
 - `login-form.dom.test.tsx` — jsdom tests for the above, with touch taps on the
   sign-in, forgot-password and back-to-sign-in actions.
 - `reset-password-form.tsx` — `ResetPasswordForm`: `AuthShell` around the

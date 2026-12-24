@@ -6,12 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Festive decorations on the vendor dashboard and the sign-in page during the Chinese New Year, Hari Raya Puasa, National Day, Deepavali and Christmas runs (Singapore dates): a strip under the nav, an ornament beside the wordmark and a pattern in the empty space. The account menu has a per-device Subtle, Colour or Off choice while a run is on. Nothing shows outside a run, on customer pages, on admin pages, on the counter screen or in print.
+- A customer who has opened their card sees "Recent visits": the last 10 things that happened on their cards at that shop, in Singapore time. Staff adjustment reasons are never shown.
+
 ### Security
 
 - Pinned the transitive `parse5` dependency to 8.1.1 (scoped override for 7.0.0 to 8.1.0, reached through jsdom), which fixes GHSA-wp8c-jm64-5g84, a high-severity denial of service.
+- The IP recorded with a terms acceptance no longer comes from the client-controlled `x-forwarded-for`: only `x-vercel-forwarded-for` and `x-real-ip` are read, and a missing or non-IP value is recorded as `unknown`. An empty `MERQO_BASE_URL` now counts as unset.
 
 ### Changed
 
+- Bumped `@merqo/ui` to v0.84.0: the festive components, plus the shared fixes from 0.82.0 (audit log columns line up with their values, the admin tab strip shows that more tabs are off-screen). A vendor whose terms were accepted stays signed in for up to 24 hours when merqo gives no answer, instead of being sent to the accept page.
 - Bumped `@merqo/ui` to v0.81.0: adds `SkeletonReveal`, `showCount` on `Input` and `Textarea`, a skeleton `delayMs` and `animateValue` on `StatTile`. The `TabsList` indicator slides, popovers scale from their trigger, `DataTable` wraps long tokens and the `PricingLadder` toggle is 44px.
 - Pinned the transitive `minimatch` dependency to 11.0.10, which fixes GHSA-3924-r96c-gp9w (Dependabot alert #41, 11.0.6 to 11.0.9).
 - Pinned the transitive `semver` dependency to 6.3.2 and 7.8.6 (scoped overrides for the affected ranges), which fixes Dependabot alerts #42 and #44 (6.0.0 to 6.3.1, and 7.x below 7.8.6).
@@ -27,6 +34,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `/earn` offers a one-tap "Claim stamp" with the masked saved number when the browser holds a proven card for that shop, on both order links and counter codes. "Use another number" opens the typed form, where the saved card is only sent for the saved number, so a second person on the same browser can join. The success screen links to the card, and the recovery message mentions in-app browsers.
+- Opening `/c` without a shop link now lists the cards saved on this browser, one row per shop with its progress, each linking to that shop's card. Only shops with a valid device marker are listed; with none, the page keeps the scan-the-QR message and the link home.
+- A returning customer who opens `/c?v=<shop>` on the device where their card is saved now sees it without retyping their phone, shown masked. A second HttpOnly cookie signed with `STAMP_QR_SECRET` marks the device, so a photographed card QR or code cannot open the card. Customers who saved a card before this type their phone once more. Without the secret the form behaves as before.
+- Earned rewards on the card page show their "Use by" date.
 - `GET /api/merqo/vendor-metrics` gives merqo's vendor dashboard the vendor's own loyalty numbers: visits and rewards in the last 7 Singapore days, and cards issued.
 - Vendors can set the QKit reward code to a free menu item: pick one of their QKit booths and a priced item, and the code works only at that booth (migration 0076).
 
