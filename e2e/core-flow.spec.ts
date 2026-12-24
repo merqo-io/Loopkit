@@ -276,4 +276,78 @@ test.describe("core vendor and customer flow", () => {
     await expect(page.getByText(`1 / ${STAMPS_REQUIRED} stamps`)).toBeVisible();
     expect(cards[0]?.stamp_count).toBe(1);
   });
+
+  // jsdom cannot lay out, and the coarse-pointer height rules only apply in a
+  // real touch context.
+  for (const { width, minHeight } of [
+    { width: 390, minHeight: 208 },
+    { width: 1280, minHeight: 256 },
+  ]) {
+    test(`the scan hero keeps its full height on touch at ${width}px`, async ({
+      browser,
+      baseURL,
+    }) => {
+      const context = await browser.newContext({
+        baseURL,
+        viewport: { width, height: 900 },
+        hasTouch: true,
+        isMobile: true,
+      });
+      const { name, value } = signedInCookie(SUPABASE_URL);
+      await context.addCookies([
+        { name, value, url: baseURL ?? "http://localhost:3000" },
+      ]);
+      const page = await context.newPage();
+      await page.goto(`/dashboard/counter?p=${PROGRAM_ID}`);
+      expect(
+        await page.evaluate(() => matchMedia("(pointer: coarse)").matches),
+      ).toBe(true);
+
+      const hero = page.getByRole("button", { name: /Serve a customer/ });
+      await expect(hero).toBeVisible();
+      const box = (await hero.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(minHeight);
+
+      const icon = (await hero.locator("svg").boundingBox())!;
+      const label = (await hero.getByText("Serve a customer").boundingBox())!;
+      const caption = (await hero
+        .getByText("Camera opens when you tap")
+        .boundingBox())!;
+      expect(icon.y).toBeGreaterThanOrEqual(box.y);
+      expect(label.y).toBeGreaterThanOrEqual(icon.y + icon.height);
+      expect(caption.y).toBeGreaterThanOrEqual(label.y + label.height);
+      expect(caption.y + caption.height).toBeLessThanOrEqual(
+        box.y + box.height,
+      );
+
+      // One mark in each corner of the frame, never a tiled fill.
+      const corners = await hero
+        .locator("span[aria-hidden] > span")
+        .evaluateAll((marks) =>
+          marks.map((mark) => {
+            const own = mark.getBoundingClientRect();
+            const frame = mark.parentElement!.getBoundingClientRect();
+            const x = own.left === frame.left ? "left" : "right";
+            const y = own.top === frame.top ? "top" : "bottom";
+            return `${y} ${x} ${own.width}x${own.height}`;
+          }),
+        );
+      expect(corners).toEqual([
+        "top left 24x24",
+        "top right 24x24",
+        "bottom left 24x24",
+        "bottom right 24x24",
+      ]);
+
+      await page
+        .getByText(/Existing customer who can.t scan\? Enter their number/)
+        .click();
+      const lookUp = await page
+        .getByRole("button", { name: "Look up" })
+        .boundingBox();
+      expect(lookUp!.height).toBeGreaterThanOrEqual(44);
+
+      await context.close();
+    });
+  }
 });

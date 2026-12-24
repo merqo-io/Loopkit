@@ -109,12 +109,20 @@ export function ScanButton({
           type="button"
           variant="ghost"
           onClick={() => setOpen(true)}
-          className="group relative flex h-auto min-h-52 w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-8 text-center whitespace-normal hover:border-primary hover:bg-primary/10 sm:min-h-64"
+          // Touch needs its own heights: Button's coarse-pointer h-11 is a
+          // separate modifier from h-auto, and the unlayered 44px min-height
+          // in globals.css beats any utility that is not important.
+          className="group relative isolate flex h-auto min-h-52 w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-8 text-center whitespace-normal hover:border-primary hover:bg-primary/10 sm:min-h-64 pointer-coarse:h-auto pointer-coarse:min-h-52! sm:pointer-coarse:min-h-64!"
         >
           <span
             aria-hidden
-            className="absolute inset-3 rounded-xl [background:linear-gradient(to_right,var(--primary)_2px,transparent_2px)_0_0/1.5rem_2px,linear-gradient(to_bottom,var(--primary)_2px,transparent_2px)_0_0/2px_1.5rem,linear-gradient(to_left,var(--primary)_2px,transparent_2px)_100%_100%/1.5rem_2px,linear-gradient(to_top,var(--primary)_2px,transparent_2px)_100%_100%/2px_1.5rem] bg-no-repeat opacity-50"
-          />
+            className="pointer-events-none absolute inset-3 -z-10 opacity-50"
+          >
+            <span className="absolute top-0 left-0 size-6 rounded-tl-xl border-t-2 border-l-2 border-primary" />
+            <span className="absolute top-0 right-0 size-6 rounded-tr-xl border-t-2 border-r-2 border-primary" />
+            <span className="absolute bottom-0 left-0 size-6 rounded-bl-xl border-b-2 border-l-2 border-primary" />
+            <span className="absolute right-0 bottom-0 size-6 rounded-br-xl border-r-2 border-b-2 border-primary" />
+          </span>
           <ScanLine className="size-10 text-primary" />
           <span className="text-lg font-bold tracking-tight">{label}</span>
           {sublabel && (
