@@ -74,12 +74,7 @@ export default async function ProfilePage() {
 
   return (
     <PageContainer width="form" className="space-y-8">
-      <PageHeader
-        responsive
-        eyebrow="Your account"
-        title="Profile"
-        className="mb-0"
-      >
+      <PageHeader responsive eyebrow="Your account" title="Profile">
         Your stall name, social links, profile icon, how we address you, your
         sign-in password, and the tools LoopKit connects to. Each section saves
         on its own.

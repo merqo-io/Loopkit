@@ -54,12 +54,7 @@ export async function OverviewCohortList({
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        responsive
-        eyebrow="Your regulars"
-        title={titles[cohort]}
-        className="mb-0"
-      >
+      <PageHeader responsive eyebrow="Your regulars" title={titles[cohort]}>
         {matches.length} matching cards across the selected programs.
       </PageHeader>
       <CustomerSearchToolbar

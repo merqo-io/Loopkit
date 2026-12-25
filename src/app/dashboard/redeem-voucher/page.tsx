@@ -50,12 +50,7 @@ export default async function RedeemVoucherPage({
   return (
     <PageContainer width="form" className="space-y-6">
       <BackButton href="/dashboard" label="Back to dashboard" />
-      <PageHeader
-        responsive
-        eyebrow="Rewards"
-        title="Redeem voucher"
-        className="mb-0"
-      />
+      <PageHeader responsive eyebrow="Rewards" title="Redeem voucher" />
       <VoucherBody token={token} voucher={voucher} />
     </PageContainer>
   );

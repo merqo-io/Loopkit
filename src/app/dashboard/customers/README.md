@@ -8,6 +8,9 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 
 ## Contents
 
+- `page.tsx` and `overview-cohort.tsx` keep `PageHeader`'s default bottom margin. The parent's `space-y-*` gap is
+  a zero-specificity `margin-bottom`, so `mb-0` on the header would cancel it
+  and the heading would touch the content below.
 - `page.tsx`, `overview-cohort.tsx` and `vendor-customer-list.tsx` use the shared `PageHeader` (eyebrow "Your regulars") and `EmptyState` with an Open the Counter or See all customers link.
 - `customers-tabs.tsx` — `CustomersTabs`, the Customers / Referrals link strip (a `nav` with `aria-current`, not a tablist) shared by the list page and `referrals/`; `referrals/` holds the host-referral page, panel and actions (moved from `/dashboard/referrals`).
 - `customer-controls.tsx` — `CustomerControls`, a `"use client"` sort `<Select>` (Last visit / Longest away / Closest to reward) for the vendor-wide list; on change it `router.push`es `?sort=` while keeping the current `q` and `seg` params. The segment chips beside it are plain server-rendered `<Link>`s, so only this onChange navigation needs a client.
