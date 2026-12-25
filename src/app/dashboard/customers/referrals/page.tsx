@@ -44,12 +44,7 @@ export default async function ReferralsPage() {
 
   return (
     <PageContainer width="form" className="space-y-8">
-      <PageHeader
-        responsive
-        eyebrow="Customers"
-        title="Referrals"
-        className="mb-0"
-      >
+      <PageHeader responsive eyebrow="Customers" title="Referrals">
         A wedding or event guest is a one-off visit, but the host who chose you,
         the bride, groom, or organizer, is a real repeat relationship. Give a
         host their own link on one of your programs: every guest who joins

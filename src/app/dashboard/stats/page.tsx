@@ -163,12 +163,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
 
     return (
       <PageContainer className="space-y-8">
-        <PageHeader
-          responsive
-          eyebrow="Performance"
-          title="Stats"
-          className="mb-0"
-        >
+        <PageHeader responsive eyebrow="Performance" title="Stats">
           How your shop is performing across every program.
         </PageHeader>
 
@@ -237,12 +232,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
 
   return (
     <PageContainer className="space-y-8">
-      <PageHeader
-        responsive
-        eyebrow="Performance"
-        title="Stats"
-        className="mb-0"
-      >
+      <PageHeader responsive eyebrow="Performance" title="Stats">
         How {program.name} is performing.
       </PageHeader>
 
