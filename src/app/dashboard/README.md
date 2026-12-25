@@ -105,7 +105,7 @@ Dates and times on these pages render through `@merqo/ui`'s `formatDate`/`format
 
 The account menu shows the shared "Text size · 100%" submenu (a preset list under the Preferences label): `dashboard-nav.tsx` passes `textSizeKey="loopkit:scale:dashboard"` to `SharedDashboardNav` (`@merqo/ui` v0.68.0), so the scale applies to the dashboard only and persists per browser.
 
-`scan-button.tsx` renders its link and hero variants with the shared `Button` (44px minimum height) instead of native buttons.
+`scan-button.tsx` renders its link and hero variants with the shared `Button` (44px minimum height) instead of native buttons. The hero restates its heights for `pointer-coarse`, the `min-height` ones as important utilities, because the shared `h-11` and the unlayered 44px rule in `globals.css` would otherwise collapse it on touch; `e2e/core-flow.spec.ts` measures this.
 
 - `qkit-reward-code-action.test.ts` — unit tests for `saveQkitRewardCodeAction`: percent and dollar saves, two-decimal limit, range, clearing, and free-item saves (booth and item checked against the vendor's qkit menu, missing or foreign ones rejected)
 - `qkit-reward-code-settings.dom.test.tsx` — jsdom tests for `QkitRewardCodeSettings`: saved value shown, empty when unset, entered value submitted, booth and item shown for a free item

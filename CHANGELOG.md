@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Page headings on the dashboard's Activity, Counter, Customers (including a customer's page and referrals), Plan, Profile, Redeem voucher and Stats pages no longer touch the card or control below them.
+- On phones and tablets the "Serve a customer" button on the Counter page keeps its full height, so its icon, label and caption no longer draw over each other. Its corner marks now show as four brackets instead of a grid, with touch and mouse alike.
 
 ### Added
 
