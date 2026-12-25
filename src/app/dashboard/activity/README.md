@@ -8,6 +8,9 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 
 ## Contents
 
+- `page.tsx` keeps `PageHeader`'s default bottom margin. The parent's `space-y-*` gap is
+  a zero-specificity `margin-bottom`, so `mb-0` on the header would cancel it
+  and the heading would touch the content below.
 - `page.tsx` and `activity-table.tsx` use the shared `PageHeader` (eyebrow "History") and `EmptyState` from `@/components`; `ActivityTable`'s `filtered` prop picks "No matching activity" with a Clear filters link, otherwise "No activity yet." with an Open the Counter link.
 - `activity-filters.dom.test.tsx` — jsdom tests for `ActivityFilters`: renders the type/from/to fields and an Apply filters button, shows a Clear filters link and preserves the program id when a filter is active, renders the Program field as one of the card's fields for a multi-program vendor, omits it entirely for a single-program vendor, and keeps the select triggers at the shared size so coarse pointers get 44px.
 - `activity-filters.tsx` — `ActivityFilters`, a GET `<form>` with Program/type/from/to controls (`ProgramSwitcher` rendered as this card's first field, styled to match its siblings via `triggerClassName`, hidden for a single-program vendor — then a type select, two date inputs, Apply/Clear) that resubmits the page with query params. The select triggers carry no `h-9` override, so `@merqo/ui`'s 44px coarse-pointer height applies. Previously `ProgramSwitcher` rendered as a separate, differently-styled control (no label, no shared card border/shadow) next to this form; folding it in as a field fixes that visual mismatch.

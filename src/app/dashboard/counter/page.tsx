@@ -70,7 +70,6 @@ export default async function CounterPage({ searchParams }: CounterPageProps) {
         responsive
         eyebrow="Daily work"
         title="Counter"
-        className="mb-0"
         action={
           <ProgramSwitcher
             programs={activePrograms.map((prog) => ({

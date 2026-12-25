@@ -46,12 +46,7 @@ export default async function CustomerDetailPage({
 
   return (
     <PageContainer className="space-y-8">
-      <PageHeader
-        responsive
-        eyebrow="Customer"
-        title={detail.name ?? phone}
-        className="mb-0"
-      >
+      <PageHeader responsive eyebrow="Customer" title={detail.name ?? phone}>
         {detail.name && `${phone} · `}
         {detail.lastSeenAt
           ? `Last seen ${formatDate(detail.lastSeenAt)}`

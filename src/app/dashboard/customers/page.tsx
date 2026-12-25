@@ -134,12 +134,7 @@ export default async function CustomersPage({
 
     return (
       <PageContainer className="space-y-8">
-        <PageHeader
-          responsive
-          eyebrow="Your regulars"
-          title="Customers"
-          className="mb-0"
-        >
+        <PageHeader responsive eyebrow="Your regulars" title="Customers">
           Everyone who has a card at your shop, across every program.
         </PageHeader>
         <CustomersTabs current="customers" />
@@ -198,12 +193,7 @@ export default async function CustomersPage({
 
   return (
     <PageContainer className="space-y-8">
-      <PageHeader
-        responsive
-        eyebrow="Your regulars"
-        title="Customers"
-        className="mb-0"
-      >
+      <PageHeader responsive eyebrow="Your regulars" title="Customers">
         Everyone who has a {program.name} card.
       </PageHeader>
       <CustomersTabs current="customers" />

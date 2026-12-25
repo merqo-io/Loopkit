@@ -15,6 +15,9 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 
 ## Contents
 
+- `page.tsx` keeps `PageHeader`'s default bottom margin. The parent's `space-y-*` gap is
+  a zero-specificity `margin-bottom`, so `mb-0` on the header would cancel it
+  and the heading would touch the content below.
 - `actions.ts` — `"use server"` `createReferralHostAction`: validates the
   picked program (must belong to the signed-in vendor and be active, via
   `getProgramById`) and the host's phone (`normalizePhone`, same SG-only

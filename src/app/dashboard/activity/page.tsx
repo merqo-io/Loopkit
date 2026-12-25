@@ -137,12 +137,7 @@ export default async function ActivityPage({
 
   return (
     <PageContainer className="space-y-8">
-      <PageHeader
-        responsive
-        eyebrow="History"
-        title="Activity"
-        className="mb-0"
-      >
+      <PageHeader responsive eyebrow="History" title="Activity">
         {description}
       </PageHeader>
       <ActivityFilters

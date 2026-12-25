@@ -55,7 +55,6 @@ export default async function PlanPage({
             </Badge>
           </span>
         }
-        className="mb-0"
       />
 
       {stats && stats.enrolled > 0 && program && (

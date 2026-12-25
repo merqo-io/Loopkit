@@ -8,6 +8,9 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 
 ## Contents
 
+- `page.tsx` keeps `PageHeader`'s default bottom margin. The parent's `space-y-*` gap is
+  a zero-specificity `margin-bottom`, so `mb-0` on the header would cancel it
+  and the heading would touch the content below.
 - `page.tsx` header is the shared `PageHeader` (eyebrow "Daily work", h1 "Counter"): the program name, `describeProgram` and badge label sit in its muted line and `ProgramSwitcher` is its action slot.
 - `page.tsx` — `CounterPage` server component. Requires a vendor; loads programs and redirects to `/dashboard` when there are none. With no `?p=`, it fetches `activeCardCountsByProgram` and redirects to `pickDefaultCounterProgram`'s pick (the busiest active program), or `/dashboard` when nothing is active. Otherwise it resolves the program from `?p=` (redirect to `/dashboard` if it is not one of the vendor's), builds the vendor-wide shop-join link (`<origin>/c?v=<vendorId>`) plus its QR, reads the stall name, computes `getEntitlement(await isPro())` and passes its `showBranding` down as `ServeCustomer`'s `showBranding` prop, mounts `RememberProgram`, renders the head row (program name + badge + `describeProgram` + a `ProgramSwitcher` chip when the vendor runs more than one program), and renders `ServeCustomer` keyed on the program id. Wrapper is `<PageContainer width="form">` (counter is a single action surface), nested inside `../layout.tsx`'s shared `<main>`. Derives `redemption_mode` off the program's own `config` and passes it as `ServeCustomer`'s `pointsRedemptionMode`.
 - `counter-view.ts` — `pickDefaultCounterProgram(programs, activeCountById)`: pure helper picking the program id with the most active cards (ties to the earlier entry, first program when all counts are zero or missing, `null` when empty).
