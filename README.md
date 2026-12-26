@@ -31,13 +31,13 @@ name+phone anonymous-session onboarding option unique to LoopKit was
 removed (`src/features/auth/README.md`). `admin_audit`'s
 coverage now extends past `/admin` (merqo's own `/api/merqo/vendor-provision`
 write is recorded too, attributed via a `merqo_system` sentinel), it's now
-readable via the `/admin/activity` tab (`@merqo/ui`'s shared `AuditLogTable`
-— see `src/app/admin/activity/README.md`), the activity/programs/vendors
-admin tables now render via `@merqo/ui`'s shared `DataTable`. `/admin/activity`
-and `/admin/vendors` reach those Client Components through a small
-`"use client"` wrapper each (`activity-log.tsx`, `vendors-table.tsx`) that
-owns the callback props, since a Server Component can't pass a function
-across the client boundary. The audit table
+readable via the `/admin/activity` tab (`@merqo/ui`'s shared `AdminActivityPage`,
+see `src/app/admin/activity/README.md`). Staff writes run through one shared
+runner that enforces each action's risk rules (`src/lib/admin-manifest.ts`).
+The programs and vendors admin tables render via `@merqo/ui`'s shared
+`DataTable`, and `/admin/vendors` reaches it through a small `"use client"`
+wrapper (`vendors-table.tsx`) that owns the callback props, since a Server
+Component can't pass a function across the client boundary. The audit table
 is append-only at
 the grant level (`service_role` can no longer `UPDATE`/`DELETE` it, only
 `SELECT`/`INSERT`) — see `docs/DATA-MODEL.md` for the retention policy. `GET /api/merqo/vendor-activity`

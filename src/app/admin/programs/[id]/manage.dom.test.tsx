@@ -3,109 +3,127 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-const { setProgramActiveMock, removeCardMock } = vi.hoisted(() => ({
-  setProgramActiveMock: vi.fn(),
-  removeCardMock: vi.fn(),
-}));
+const { setProgramActiveMock, removeCardMock, successMock } = vi.hoisted(
+  () => ({
+    setProgramActiveMock: vi.fn(),
+    removeCardMock: vi.fn(),
+    successMock: vi.fn(),
+  }),
+);
 vi.mock("@/app/admin/actions", () => ({
   setProgramActive: setProgramActiveMock,
   removeCard: removeCardMock,
 }));
-
+vi.mock("sonner", () => ({ toast: { success: successMock } }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 
 import { Manage } from "./manage";
 
+const PHONE = "+6591234567";
+const card = { id: "c1", phone: PHONE, stamp_count: 3, reward_count: 1 };
+
+function renderManage(active = true) {
+  return render(
+    <Manage
+      program={{ id: "p1", name: "Coffee Stamps", active }}
+      cards={[card]}
+      stampsRequired={8}
+    />,
+  );
+}
+
+async function openRemoval(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(
+    screen.getByRole("button", { name: `Remove card ${PHONE}` }),
+  );
+  return screen.getByRole("button", { name: "Remove" });
+}
+
 describe("Manage", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("shows a Deactivate confirm dialog naming the active program", async () => {
+  it("asks to confirm before turning a program off", async () => {
     const user = userEvent.setup();
-    render(
-      <Manage
-        program={{ id: "p1", name: "Coffee Stamps", active: true }}
-        cards={[]}
-        stampsRequired={8}
-      />,
-    );
+    setProgramActiveMock.mockResolvedValue({ success: true });
+    renderManage();
+
     await user.click(
       screen.getByRole("button", { name: "Deactivate program" }),
     );
     expect(
       screen.getByRole("heading", { name: "Deactivate Coffee Stamps?" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Deactivate" }),
-    ).toBeInTheDocument();
+    expect(setProgramActiveMock).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Deactivate" }));
+
+    expect(setProgramActiveMock).toHaveBeenCalledWith("p1", false);
+    expect(successMock).toHaveBeenCalledWith("Coffee Stamps is now inactive.");
   });
 
-  it("shows a Reactivate confirm dialog for an inactive program", async () => {
+  it("turns a program on at once and states what that does", async () => {
     const user = userEvent.setup();
-    render(
-      <Manage
-        program={{ id: "p1", name: "Coffee Stamps", active: false }}
-        cards={[]}
-        stampsRequired={8}
-      />,
-    );
+    setProgramActiveMock.mockResolvedValue({ success: true });
+    renderManage(false);
+
+    expect(
+      screen.getByText("Customers will be able to check their stamps again."),
+    ).toBeInTheDocument();
     await user.click(
       screen.getByRole("button", { name: "Reactivate program" }),
     );
-    expect(
-      screen.getByRole("heading", { name: "Reactivate Coffee Stamps?" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Reactivate" }),
-    ).toBeInTheDocument();
+
+    expect(setProgramActiveMock).toHaveBeenCalledWith("p1", true);
+    expect(successMock).toHaveBeenCalledWith("Coffee Stamps is now active.");
   });
 
-  it("renders a card row and removes it via the confirm dialog", async () => {
+  it("removes a card only with a reason and the typed phone number", async () => {
     const user = userEvent.setup();
     removeCardMock.mockResolvedValue({ success: true });
-    render(
-      <Manage
-        program={{ id: "p1", name: "Coffee Stamps", active: true }}
-        cards={[
-          { id: "c1", phone: "+6591234567", stamp_count: 3, reward_count: 1 },
-        ]}
-        stampsRequired={8}
-      />,
-    );
-    expect(screen.getByText("+6591234567")).toBeInTheDocument();
+    renderManage();
     expect(screen.getByText(/3\/8 stamps · 1 reward/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Remove card" }));
-    expect(
-      screen.getByRole("heading", { name: "Remove this card?" }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Remove" }));
-    expect(removeCardMock).toHaveBeenCalled();
+    const confirm = await openRemoval(user);
+    expect(confirm).toBeDisabled();
+    await user.type(screen.getByLabelText("Reason"), "wrong number");
+    expect(confirm).toBeDisabled();
+    await user.type(screen.getByLabelText(/to confirm/), PHONE);
+    await user.click(confirm);
+
+    expect(removeCardMock).toHaveBeenCalledWith("c1", "wrong number");
+    expect(successMock).toHaveBeenCalledWith(`Removed ${PHONE}'s card.`);
+  });
+
+  it("keeps the confirm button off with the phrase but no reason", async () => {
+    const user = userEvent.setup();
+    renderManage();
+
+    const confirm = await openRemoval(user);
+    await user.type(screen.getByLabelText(/to confirm/), PHONE);
+
+    expect(confirm).toBeDisabled();
   });
 
   it("shows a remove failure inline and keeps the dialog open", async () => {
     const user = userEvent.setup();
     removeCardMock.mockResolvedValue({
       success: false,
-      error: "Could not remove",
+      error: "Could not remove card",
     });
-    render(
-      <Manage
-        program={{ id: "p1", name: "Coffee Stamps", active: true }}
-        cards={[
-          { id: "c1", phone: "+6591234567", stamp_count: 3, reward_count: 1 },
-        ]}
-        stampsRequired={8}
-      />,
-    );
-    await user.click(screen.getByRole("button", { name: "Remove card" }));
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    renderManage();
+
+    const confirm = await openRemoval(user);
+    await user.type(screen.getByLabelText("Reason"), "abusive");
+    await user.type(screen.getByLabelText(/to confirm/), PHONE);
+    await user.click(confirm);
+
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not remove",
+      "Could not remove card",
     );
     expect(
       screen.getByRole("heading", { name: "Remove this card?" }),
     ).toBeInTheDocument();
+    expect(successMock).not.toHaveBeenCalled();
   });
 });

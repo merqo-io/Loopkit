@@ -1,18 +1,16 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import AdminOverviewLoading from "./loading";
+import AdminOverviewLoading from "./(overview)/loading";
 import AdminActivityLoading from "./activity/loading";
-import AdminProgramsLoading from "./programs/loading";
+import AdminProgramsLoading from "./programs/(list)/loading";
 import AdminVendorsLoading from "./vendors/loading";
-import AdminProgramDetailLoading from "./programs/[id]/loading";
 
 describe.each([
   ["overview", AdminOverviewLoading, 5],
   ["activity", AdminActivityLoading, 0],
   ["programs", AdminProgramsLoading, 0],
   ["vendors", AdminVendorsLoading, 0],
-  ["program detail", AdminProgramDetailLoading, 4],
 ])("admin %s loading", (_name, Loading, tiles) => {
   it("is busy, announces Loading and shows pulse placeholders", () => {
     const { container } = render(<Loading />);

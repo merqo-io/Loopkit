@@ -14,8 +14,11 @@ profile/status).
 - `landing-account.test.ts` — signed-out null, shared stall-name mapping, scoping and fallbacks, the own-row scoping and the email fallback
 - `landing-account.ts` — `getLandingAccount`: the signed-in viewer as a `NavUser` (`toNavUser` with the shared `merqo.vendor_profile` stall name, the dashboard source, read by a service-client select scoped to the viewer id that never creates a row; falls back to the auth user name on any failed read); reads the viewer's own `vendor_id` row (not relying on RLS alone) and skips `requireVendor`, which would redirect a visitor who has not yet accepted the legal terms
 - `activity.ts` — `mapActivityRow` (pure event→row classifier, including the `'adjust'` kind's `"Adjusted ±N"` label and its `reason` from the event payload) and `listActivity` (paginated, filterable vendor activity feed across programs, optional `phone` narrowing for a single customer's history, fetches `limit+1` rows to detect a next page)
-- `admin-audit.ts` — `recordAudit(actorId, action, targetId, detail)`: best-effort append to `loopkit.admin_audit` (migration `0003`) via the service-role client, logging (never throwing) on an insert failure; shared by every `/admin` Server Action (`src/app/admin/actions.ts`) and `POST /api/merqo/vendor-provision`, which has no signed-in admin and instead passes the provisioned vendor's own id as `actorId` with `detail.actor: "merqo_system"` as a documented sentinel
-- `admin-data.ts`: service-role reads for the `/admin` console: `listProgramsOverview`, `listVendors`, `platformTotals`, `recentActivity`, `getProgramDetail`, `listAdminAudit`; resolves vendor/actor email via `listAllUsers()` (`list-all-users.ts`)
+- `admin-audit.ts` — `recordAudit(actorId, action, targetId, detail)`: best-effort append to `loopkit.admin_audit` (migration `0003`) via the service-role client, logging (never throwing) on an insert failure; used by `POST /api/merqo/vendor-provision`, which has no signed-in admin and instead passes the provisioned vendor's own id as `actorId` with `detail.actor: "merqo_system"` as a documented sentinel
+- `admin-activity.ts`: `listActivity`: one newest-first page of `admin_audit`, filtered and counted in SQL, with program names and links, actor emails and an allowlisted detail line; null when it cannot be read
+- `admin-manifest.ts`: `admin` (`defineAdmin`: the Programs section and the staff capabilities with their risk) and `LEGACY_ACTIONS`, the other names the audit log holds
+- `admin-runner.ts`: `runAdminAction`, the `createAdminAction` runner every staff write goes through
+- `admin-data.ts`: service-role reads for the `/admin` console: `listProgramsOverview`, `listVendors`, `platformTotals`, `recentActivity`, `getProgramDetail`; resolves vendor email via `listAllUsers()` (`list-all-users.ts`)
 - `admin.ts` — `isAdmin`/`requireAdmin`: admin membership check via the `admins` table (RLS-gated) and a 404-on-fail gate for `/admin` routes and actions
 - `brand.test.ts` — unit tests for `loopkit`'s `loopkitIcon`: renders the "L" letter on the raspberry background/blush foreground, and scales `fontSize`/`borderRadius` proportionally to the requested size
 - `brand.ts` — `loopkitIcon(size)`: binds LoopKit's "L" monogram, colours, serif font and corner radius to `@merqo/ui`'s `brandIcon`, rendered by `src/app/icon.tsx`/`apple-icon.tsx` via `next/og`'s `ImageResponse`; `BRAND_RASPBERRY`/`BRAND_BLUSH` hex constants approximate the "Sealing Wax" theme's OKLCH tokens
@@ -96,10 +99,8 @@ so a freshly created host's link is built identically to an existing one's;
 the actual referral-crediting logic lives in the `vendor_join_referred`/
 `apply_referral_credit` SQL functions and `checkStatusAction`
 (`src/features/card-check/api/check-status-action.ts`), not here.
-`admin-audit.ts` is the single write path into `loopkit.admin_audit`, called
-by every `/admin` Server Action and by `vendor-provision/route.ts` (the one
-merqo→LoopKit write path that mutates a vendor's access without a signed-in
-admin behind it).
+`loopkit.admin_audit` is written by `admin-runner.ts` for staff actions and by
+`admin-audit.ts` for `vendor-provision/route.ts`, which has no signed-in admin.
 `tour-prefs.ts`'s `stampTourSeen` is the single write path into
 `vendors.tour_seen_at`, shared by `src/app/api/tour-seen/route.ts` (the
 client-fired, `keepalive` path) and `src/app/dashboard/layout.tsx` (the
