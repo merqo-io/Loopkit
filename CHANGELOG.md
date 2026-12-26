@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Bumped `@merqo/ui` to v0.85.0: during a festival run the background pattern also runs down both side margins of the dashboard on wide screens, not only under a short page. The counter screen stays plain.
 - Bumped `@merqo/ui` to v0.84.0: the festive components, plus the shared fixes from 0.82.0 (audit log columns line up with their values, the admin tab strip shows that more tabs are off-screen). A vendor whose terms were accepted stays signed in for up to 24 hours when merqo gives no answer, instead of being sent to the accept page.
 - Bumped `@merqo/ui` to v0.81.0: adds `SkeletonReveal`, `showCount` on `Input` and `Textarea`, a skeleton `delayMs` and `animateValue` on `StatTile`. The `TabsList` indicator slides, popovers scale from their trigger, `DataTable` wraps long tokens and the `PricingLadder` toggle is 44px.
 - Pinned the transitive `minimatch` dependency to 11.0.10, which fixes GHSA-3924-r96c-gp9w (Dependabot alert #41, 11.0.6 to 11.0.9).
