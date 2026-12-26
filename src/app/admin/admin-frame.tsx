@@ -2,14 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AdminShell } from "@merqo/ui";
+import { AdminShell, adminTabs } from "@merqo/ui";
+import { admin } from "@/lib/admin-manifest";
 
-const TABS = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/programs", label: "Programs" },
-  { href: "/admin/vendors", label: "Vendors" },
-  { href: "/admin/activity", label: "Activity" },
-];
+export const ADMIN_TABS = adminTabs(admin);
 
 /**
  * Client wrapper that feeds `usePathname()` to the shared AdminShell. The
@@ -29,7 +25,7 @@ export function AdminFrame({
   return (
     <AdminShell
       wordmark={wordmark}
-      tabs={TABS}
+      tabs={ADMIN_TABS}
       pathname={pathname}
       actions={actions}
       LinkComponent={Link}

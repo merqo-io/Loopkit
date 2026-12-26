@@ -10,14 +10,16 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 ## Contents
 
 - `admin-page-header.tsx` — `AdminPageHeader`: the admin pages' title row, a thin wrapper over the `@merqo/ui` `PageHeader` (eyebrow "Internal").
-- `actions.ts`: Server Actions (all admin-only via `requireAdmin()`): `setProgramActive`, `removeCard`, each writing via the service-role client and appending an `admin_audit` row via `recordAudit` (`@/lib/admin-audit`, shared with `vendor-provision/route.ts`).
-- `actions.test.ts`: `setProgramActive` and `removeCard`: the write, audit args and revalidation, a non-admin rejected before any service client is created, invalid input, a missing row and a DB error.
-- `activity/` — `AdminActivityPage`: read-only viewer over `admin_audit` (`listAdminAudit`, `@/lib/admin-data`), rendered via `@merqo/ui`'s `AuditLogTable` with a `formatAction` map for the real action strings `actions.ts`/`vendor-provision/route.ts` write, and the `detail.actor === "merqo_system"` sentinel surfaced as "merqo (system)" instead of a raw vendor id.
-- `admin-frame.tsx` — `AdminFrame` client wrapper: feeds `usePathname()` and `next/link` to `@merqo/ui`'s `AdminShell` with the Overview/Programs/Vendors/Activity tabs.
+- `actions.ts`: the staff Server Actions `setProgramActive` and `removeCard`, both run through `runAdminAction` (`@/lib/admin-runner`), which checks access, enforces the capability's risk rules from `@/lib/admin-manifest` and writes `admin_audit`. Card removal needs a reason, and the card is not deleted unless the `started` audit row is written.
+- `actions.test.ts`: the write, audit rows and revalidation, a non-admin rejected before any service client is created, invalid input, a missing row, a DB error, a missing reason and a failed audit write.
+- `contract.test.ts`: `checkAdminContract` from `@merqo/ui/testing`, with the missing vendor page listed as the one known gap.
+- `activity/`: `AdminActivityLogPage`, the audit log (see its README).
+- `admin-frame.tsx`: `AdminFrame` client wrapper: feeds `usePathname()` and `next/link` to `@merqo/ui`'s `AdminShell`, with `ADMIN_TABS` built from the manifest (Overview, Vendors, Programs, Activity).
 - `health-badge.tsx` — `ProgramHealthBadge`: `ProgramHealth` rendered through `@merqo/ui`'s `StatusBadge`, shared by the programs list and the program detail header.
-- `layout.tsx` — `AdminLayout`: gates every `/admin` route with `requireAdmin()`, passes the wordmark and sign-out server action to `AdminFrame`, which renders the header and tabs.
-- `loading.tsx` / `loading-skeleton.tsx` — route skeleton for the overview (and `AdminLoadingShell`, shared by each admin route's own `loading.tsx`): `aria-busy`, an sr-only "Loading" status, header, optional stat tiles and one card.
-- `page.tsx`: `AdminOverviewPage`: platform-wide totals (programs, customers, stamps, rewards), and a recent cross-shop activity feed, wrapped in `@merqo/ui`'s `ElevatedCard`.
+- `layout.tsx` — `AdminLayout`: gates every `/admin` route with `requireAdmin()`, passes the wordmark and a form for `signOutAction` (`@/app/actions/auth`) to `AdminFrame`, which renders the header and tabs.
+- `loading-skeleton.tsx`: `AdminLoadingShell`, shared by the admin `loading.tsx` files: `aria-busy`, an sr-only "Loading" status, header, optional stat tiles and one card.
+- `(overview)/`: the `/admin` page and its skeleton. The route group keeps that skeleton off the other routes, so a missing program answers 404 instead of streaming with 200.
+- `(overview)/page.tsx`: `AdminOverviewPage`: platform-wide totals (programs, customers, stamps, rewards), and a recent cross-shop activity feed, wrapped in `@merqo/ui`'s `ElevatedCard`.
 - `programs/`
 - `vendors/`
 
@@ -29,7 +31,8 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 this folder — `StatCard` from `@merqo/ui` for figure tiles, `health-badge.tsx` for health
 badges, and `actions.ts` for the Server Actions their client components call
 (`Manage` in `programs/[id]`). `activity/` reads the audit trail those same
-actions write via `recordAudit`.
+actions write. The lint rule `merqoAdminAccess` holds every page, layout and
+Server Action here to checking access first.
 
 ## Reuse and ownership
 
