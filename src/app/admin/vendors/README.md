@@ -10,7 +10,7 @@ not here.
 
 - `(list)/`: the `/admin/vendors` list and its skeleton (see its README).
 - `[id]/`: the `/admin/vendors/[id]` vendor page (see its README).
-- `vendor-pages.dom.test.tsx`: both pages over a fake Supabase client: rows, links, not-found, the admin gate, stall-name failure, failed reads, and totals past one capped response.
+- `vendor-pages.dom.test.tsx`: both pages over a fake Supabase client: rows, quiet programs, links, not-found, the admin gate, stall-name failure, failed reads, and totals past one capped response.
 
 ## Parent
 
