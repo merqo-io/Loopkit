@@ -24,6 +24,9 @@ type ServiceClient = Awaited<ReturnType<typeof createServiceClient>>;
 export type AdminVendorListRow = AdminVendorRow & {
   programCount: number;
   isPro: boolean;
+  /** Programs that are switched on but have gone quiet. */
+  quietCount: number;
+  lastActivityAt: string | null;
 };
 
 export type VendorProgram = {
@@ -74,7 +77,7 @@ export async function listVendors({ q, page }: AdminVendorListState): Promise<{
     readAllRows((start, end) =>
       supabase
         .from("programs")
-        .select("vendor_id")
+        .select("id, vendor_id, active, created_at")
         .order("id", { ascending: true })
         .range(start, end),
     ),
@@ -120,16 +123,51 @@ export async function listVendors({ q, page }: AdminVendorListState): Promise<{
       programCount,
       isPro: pro.has(id),
     }));
-  return {
-    ...sliceAdminPage(matching, page),
-    stallNamesFailed: stalls.failed,
-  };
+  const slice = sliceAdminPage(matching, page);
+  // Health reads cards and events, so only the vendors on this page pay for it.
+  const onPage = new Set(slice.rows.map((v) => v.id));
+  const pagePrograms = (programsRes.data ?? []).filter((p) =>
+    onPage.has(p.vendor_id),
+  );
+  const { cards, events } = await readProgramRows(
+    supabase,
+    pagePrograms.map((p) => p.id),
+    "listVendors",
+  );
+  const programByCard = new Map(cards.map((c) => [c.id, c.program_id]));
+  const lastByProgram = latestBy(events, (e) => programByCard.get(e.card_id));
+  const now = Date.now();
+  const rows = slice.rows.map((vendor) => {
+    const own = pagePrograms.filter((p) => p.vendor_id === vendor.id);
+    const quietCount = own.filter(
+      (p) =>
+        p.active &&
+        programHealth(
+          {
+            customer_count: cards.filter((c) => c.program_id === p.id).length,
+            last_activity_at: lastByProgram.get(p.id) ?? null,
+            created_at: p.created_at,
+          },
+          now,
+        ) === "quiet",
+    ).length;
+    const lastActivityAt =
+      own
+        .map((p) => lastByProgram.get(p.id) ?? "")
+        .sort((a, b) => b.localeCompare(a))[0] || null;
+    return { ...vendor, quietCount, lastActivityAt };
+  });
+  return { ...slice, rows, stallNamesFailed: stalls.failed };
 }
 
 const VENDOR_ACTIVITY_LIMIT = 10;
 
 /** The cards of these programs and every stamp event on those cards. */
-async function readProgramRows(supabase: ServiceClient, programIds: string[]) {
+async function readProgramRows(
+  supabase: ServiceClient,
+  programIds: string[],
+  caller: string,
+) {
   const cardsRes = await readRowsForIds(programIds, (batch, start, end) =>
     supabase
       .from("cards")
@@ -138,7 +176,9 @@ async function readProgramRows(supabase: ServiceClient, programIds: string[]) {
       .order("id", { ascending: true })
       .range(start, end),
   );
-  if (cardsRes.error) throw new Error(`loadVendor: ${cardsRes.error.message}`);
+  if (cardsRes.error) {
+    throw new Error(`${caller}: ${cardsRes.error.message}`);
+  }
   const cards = cardsRes.data ?? [];
   const eventsRes = await readRowsForIds(
     cards.map((c) => c.id),
@@ -151,7 +191,7 @@ async function readProgramRows(supabase: ServiceClient, programIds: string[]) {
         .range(start, end),
   );
   if (eventsRes.error) {
-    throw new Error(`loadVendor: ${eventsRes.error.message}`);
+    throw new Error(`${caller}: ${eventsRes.error.message}`);
   }
   return { cards, events: eventsRes.data ?? [] };
 }
@@ -229,6 +269,7 @@ export async function loadVendor(
       readProgramRows(
         supabase,
         programs.data.map((p) => p.id),
+        "loadVendor",
       ),
       readIsPro(supabase, vendorId),
       readEmail(supabase, vendorId),

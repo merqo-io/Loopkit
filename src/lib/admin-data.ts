@@ -1,6 +1,7 @@
 import { readAllRows, readRowsForIds } from "@/lib/read-all-rows";
 import { createServiceClient } from "@/lib/supabase/server";
 import { listAllUsers } from "@/lib/list-all-users";
+import { readStallNames } from "@/lib/admin-stalls";
 import type { CardRow } from "@/lib/cards";
 
 type ServiceClient = Awaited<ReturnType<typeof createServiceClient>>;
@@ -31,7 +32,11 @@ export type ActivityRow = {
   kind: string;
   created_at: string;
   phone: string | null;
+  program_id: string | null;
   program_name: string | null;
+  vendor_id: string | null;
+  /** Null when the vendor is unknown or stall names could not be read. */
+  shop_name: string | null;
 };
 
 export type ProgramDetail = {
@@ -179,7 +184,7 @@ export async function platformTotals(): Promise<PlatformTotals> {
   };
 }
 
-/** The most recent stamp/redeem events across all shops, named + phoned. */
+/** The most recent card events across all shops, named + phoned. */
 export async function recentActivity(limit = 15): Promise<ActivityRow[]> {
   const supabase = await createServiceClient();
   const { data: events, error } = await supabase
@@ -208,28 +213,46 @@ export async function recentActivity(limit = 15): Promise<ActivityRow[]> {
   }
   const programIds = [...new Set([...programIdByCardId.values()])];
   const nameByProgramId = new Map<string, string>();
+  const vendorByProgramId = new Map<string, string>();
   if (programIds.length) {
     const { data: programs } = await readRowsForIds(
       programIds,
       (batch, start, end) =>
         supabase
           .from("programs")
-          .select("id, name")
+          .select("id, name, vendor_id")
           .in("id", batch)
           .order("id", { ascending: true })
           .range(start, end),
     );
-    for (const p of programs ?? []) nameByProgramId.set(p.id, p.name);
+    for (const p of programs ?? []) {
+      nameByProgramId.set(p.id, p.name);
+      vendorByProgramId.set(p.id, p.vendor_id);
+    }
   }
+  const vendorIds = [...new Set(vendorByProgramId.values())];
+  const stalls = vendorIds.length
+    ? await readStallNames(supabase, vendorIds)
+    : { names: new Map<string, string>(), failed: false };
 
-  return (events ?? []).map((e) => ({
-    id: e.id,
-    kind: e.kind,
-    created_at: e.created_at,
-    phone: phoneByCardId.get(e.card_id) ?? null,
-    program_name:
-      nameByProgramId.get(programIdByCardId.get(e.card_id) ?? "") ?? null,
-  }));
+  return (events ?? []).map((e) => {
+    const programId = programIdByCardId.get(e.card_id) ?? null;
+    const vendorId = vendorByProgramId.get(programId ?? "") ?? null;
+    let shopName: string | null = null;
+    if (vendorId && !stalls.failed) {
+      shopName = stalls.names.get(vendorId) ?? "No stall name";
+    }
+    return {
+      id: e.id,
+      kind: e.kind,
+      created_at: e.created_at,
+      phone: phoneByCardId.get(e.card_id) ?? null,
+      program_id: programId,
+      program_name: nameByProgramId.get(programId ?? "") ?? null,
+      vendor_id: vendorId,
+      shop_name: shopName,
+    };
+  });
 }
 
 /** One program with its owning vendor's email, cards, and recent events. */

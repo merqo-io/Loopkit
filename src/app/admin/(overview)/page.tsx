@@ -1,111 +1,139 @@
-import { AdminPageHeader } from "@/app/admin/admin-page-header";
-import { Gift, Stamp } from "lucide-react";
+import Link from "next/link";
+import {
+  AdminOverview,
+  ElevatedCard,
+  EmptyState,
+  type AdminOverviewAttentionItem,
+  type AdminOverviewShortcutGroup,
+} from "@merqo/ui";
+import { ActivityTable } from "@/app/admin/(overview)/activity-table";
+import {
+  ATTENTION_LIMIT,
+  healthCounts,
+  overviewMetrics,
+  quietPrograms,
+} from "@/app/admin/(overview)/overview-model";
+import { ProgramHealthBadge } from "@/app/admin/health-badge";
 import { requireAdmin } from "@/lib/admin";
-import { platformTotals, recentActivity } from "@/lib/admin-data";
-import { formatDateTime, ElevatedCard, EmptyState, StatCard } from "@merqo/ui";
+import {
+  listProgramsOverview,
+  platformTotals,
+  recentActivity,
+  type ActivityRow,
+  type ProgramOverviewRow,
+} from "@/lib/admin-data";
+import { STALL_NAMES_NOTICE } from "@/lib/admin-stalls";
+import { loadFailed } from "@/lib/load-failed";
 
 export const revalidate = 0;
 
 export const metadata = { title: "Overview" };
 
+function attentionItems(
+  programs: ProgramOverviewRow[],
+  now: number,
+): AdminOverviewAttentionItem[] {
+  const quiet = quietPrograms(programs, now);
+  const items: AdminOverviewAttentionItem[] = quiet
+    .slice(0, ATTENTION_LIMIT)
+    .map((item) => ({
+      ...item,
+      status: <ProgramHealthBadge health="quiet" />,
+    }));
+  const rest = quiet.length - items.length;
+  if (rest > 0) {
+    items.push({
+      id: "more-quiet",
+      title: `${rest} more quiet ${rest === 1 ? "program" : "programs"}`,
+      detail: "See the Health column on the Programs list.",
+      href: "/admin/programs",
+    });
+  }
+  return items;
+}
+
+function healthShortcuts(
+  programs: ProgramOverviewRow[],
+  now: number,
+): AdminOverviewShortcutGroup[] {
+  const counts = healthCounts(programs, now);
+  return [
+    {
+      title: "Programs by health",
+      // The Programs list has no health filter, so only the total links there.
+      items: [
+        { label: "Active", value: counts.active },
+        { label: "New", value: counts.new },
+        { label: "Quiet", value: counts.quiet },
+        {
+          label: "All programs",
+          value: programs.length,
+          href: "/admin/programs",
+        },
+      ],
+    },
+  ];
+}
+
+// The shared overview has no failed state for this panel, so it says so itself.
+function activityPanel(rows: ActivityRow[] | null) {
+  if (!rows) {
+    return (
+      <ElevatedCard className="p-6">
+        <p role="alert" className="text-sm text-destructive">
+          Could not load recent activity.
+        </p>
+        <Link
+          href="/admin"
+          className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+        >
+          Try again
+        </Link>
+      </ElevatedCard>
+    );
+  }
+  if (rows.length === 0) {
+    return (
+      <ElevatedCard className="p-6">
+        <EmptyState title="No activity yet." className="py-6">
+          Stamps and redemptions across all shops will show here.
+        </EmptyState>
+      </ElevatedCard>
+    );
+  }
+  const stallNamesMissing = rows.some((e) => e.vendor_id && !e.shop_name);
+  return (
+    <div className="space-y-2">
+      {stallNamesMissing && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {STALL_NAMES_NOTICE}
+        </p>
+      )}
+      <ElevatedCard className="overflow-hidden">
+        <ActivityTable rows={rows} />
+      </ElevatedCard>
+    </div>
+  );
+}
+
 export default async function AdminOverviewPage() {
   await requireAdmin();
 
-  const [totals, activity] = await Promise.all([
-    platformTotals(),
-    recentActivity(15),
+  const [totals, programs, activity] = await Promise.all([
+    platformTotals().catch(loadFailed),
+    listProgramsOverview().catch(loadFailed),
+    recentActivity(15).catch(loadFailed),
   ]);
+  // eslint-disable-next-line react-hooks/purity -- the wall clock is read once per request on purpose
+  const now = Date.now();
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-8 px-5 py-7">
-      <AdminPageHeader title="Overview" />
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <StatCard
-          reverse
-          label="Programs"
-          value={String(totals.programs)}
-          valueClassName="font-mono tracking-tight tabular-nums"
-        />
-        <StatCard
-          reverse
-          label="Active programs"
-          value={String(totals.active_programs)}
-          valueClassName="font-mono tracking-tight tabular-nums"
-        />
-        <StatCard
-          reverse
-          label="Customers"
-          value={String(totals.customers)}
-          valueClassName="font-mono tracking-tight tabular-nums"
-        />
-        <StatCard
-          reverse
-          label="Stamps issued"
-          value={String(totals.stamps_issued)}
-          valueClassName="font-mono tracking-tight tabular-nums"
-        />
-        <StatCard
-          reverse
-          label="Rewards redeemed"
-          value={String(totals.rewards_redeemed)}
-          valueClassName="font-mono tracking-tight tabular-nums"
-        />
-      </div>
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Recent activity across all shops
-        </h2>
-        <ElevatedCard className="p-6">
-          <ul className="space-y-2.5">
-            {activity.length > 0 ? (
-              activity.map((event) => {
-                const isRedeem = event.kind === "redeem";
-                return (
-                  <li
-                    key={event.id}
-                    className="flex items-center justify-between gap-3 text-sm"
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={
-                          isRedeem
-                            ? "grid size-7 shrink-0 place-items-center rounded-full bg-gold/20 text-gold-accent"
-                            : "grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
-                        }
-                      >
-                        {isRedeem ? (
-                          <Gift className="size-3.5" />
-                        ) : (
-                          <Stamp className="size-3.5" />
-                        )}
-                      </span>
-                      <span className="min-w-0 truncate">
-                        <span className="font-medium">
-                          {event.program_name ?? "Not set"}
-                        </span>
-                        <span className="ml-2 text-muted-foreground">
-                          {event.phone ?? "Not set"}
-                        </span>
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-muted-foreground">
-                      {formatDateTime(event.created_at)}
-                    </span>
-                  </li>
-                );
-              })
-            ) : (
-              <li>
-                <EmptyState title="No activity yet." className="py-6">
-                  Stamps and redemptions across all shops will show here.
-                </EmptyState>
-              </li>
-            )}
-          </ul>
-        </ElevatedCard>
-      </section>
-    </main>
+    <AdminOverview
+      attention={programs ? attentionItems(programs, now) : null}
+      metrics={totals ? overviewMetrics(totals) : null}
+      activity={{ content: activityPanel(activity) }}
+      shortcuts={programs ? healthShortcuts(programs, now) : []}
+      LinkComponent={Link}
+    />
   );
 }

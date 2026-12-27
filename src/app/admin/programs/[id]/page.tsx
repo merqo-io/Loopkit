@@ -11,6 +11,7 @@ import {
 } from "@merqo/ui";
 import { Gift, Stamp } from "lucide-react";
 import { requireAdmin } from "@/lib/admin";
+import { ADMIN_MAIN } from "@/app/admin/admin-main";
 import { getProgramDetail } from "@/lib/admin-data";
 import { vendorHref } from "@/lib/admin-stalls";
 import { programHealth } from "@/lib/program-health";
@@ -50,7 +51,7 @@ export default async function AdminProgramDetailPage({
   );
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-8 px-5 py-7">
+    <main className={`${ADMIN_MAIN} space-y-8`}>
       <div className="space-y-3">
         <BackButton href="/admin/programs" label="All programs" />
         <PageHeader
@@ -104,79 +105,81 @@ export default async function AdminProgramDetailPage({
         />
       </div>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Recent activity
-        </h2>
-        <ElevatedCard className="p-6">
-          <ul className="space-y-2.5">
-            {events.length > 0 ? (
-              events.slice(0, 15).map((event) => {
-                const isRedeem = event.kind === "redeem";
-                return (
-                  <li
-                    key={event.id}
-                    className="flex items-center justify-between gap-3 text-sm"
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={
-                          isRedeem
-                            ? "grid size-7 shrink-0 place-items-center rounded-full bg-gold/20 text-gold-accent"
-                            : "grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
-                        }
-                      >
-                        {isRedeem ? (
-                          <Gift className="size-3.5" />
-                        ) : (
-                          <Stamp className="size-3.5" />
-                        )}
-                      </span>
-                      <span className="min-w-0 truncate">
-                        <span className="font-medium capitalize">
-                          {event.kind}
+      <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-6">
+        <section className="min-w-0 space-y-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Recent activity
+          </h2>
+          <ElevatedCard className="p-6">
+            <ul className="space-y-2.5">
+              {events.length > 0 ? (
+                events.slice(0, 15).map((event) => {
+                  const isRedeem = event.kind === "redeem";
+                  return (
+                    <li
+                      key={event.id}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className={
+                            isRedeem
+                              ? "grid size-7 shrink-0 place-items-center rounded-full bg-gold/20 text-gold-accent"
+                              : "grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
+                          }
+                        >
+                          {isRedeem ? (
+                            <Gift className="size-3.5" />
+                          ) : (
+                            <Stamp className="size-3.5" />
+                          )}
                         </span>
-                        <span className="ml-2 text-muted-foreground">
-                          {event.phone ?? "Not set"}
+                        <span className="min-w-0 truncate">
+                          <span className="font-medium capitalize">
+                            {event.kind}
+                          </span>
+                          <span className="ml-2 text-muted-foreground">
+                            {event.phone ?? "Not set"}
+                          </span>
                         </span>
                       </span>
-                    </span>
-                    <span className="shrink-0 text-muted-foreground">
-                      {formatDateTime(event.created_at)}
-                    </span>
-                  </li>
-                );
-              })
-            ) : (
-              <li>
-                <EmptyState title="No activity yet." className="py-6">
-                  Stamps and redemptions will show here.
-                </EmptyState>
-              </li>
-            )}
-          </ul>
-        </ElevatedCard>
-      </section>
+                      <span className="shrink-0 text-muted-foreground">
+                        {formatDateTime(event.created_at)}
+                      </span>
+                    </li>
+                  );
+                })
+              ) : (
+                <li>
+                  <EmptyState title="No activity yet." className="py-6">
+                    Stamps and redemptions will show here.
+                  </EmptyState>
+                </li>
+              )}
+            </ul>
+          </ElevatedCard>
+        </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Manage
-        </h2>
-        <Manage
-          program={{
-            id: program.id,
-            name: program.name,
-            active: program.active,
-          }}
-          cards={cards.map((c) => ({
-            id: c.id,
-            phone: c.phone,
-            stamp_count: c.stamp_count,
-            reward_count: c.reward_count,
-          }))}
-          stampsRequired={program.stamps_required}
-        />
-      </section>
+        <section className="min-w-0 space-y-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Manage
+          </h2>
+          <Manage
+            program={{
+              id: program.id,
+              name: program.name,
+              active: program.active,
+            }}
+            cards={cards.map((c) => ({
+              id: c.id,
+              phone: c.phone,
+              stamp_count: c.stamp_count,
+              reward_count: c.reward_count,
+            }))}
+            stampsRequired={program.stamps_required}
+          />
+        </section>
+      </div>
     </main>
   );
 }

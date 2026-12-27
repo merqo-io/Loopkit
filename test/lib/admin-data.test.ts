@@ -145,6 +145,32 @@ describe("admin-data", () => {
       ]);
     });
 
+    it("counts each vendor's switched-on quiet programs and their last activity", async () => {
+      const old = "2020-01-01T00:00:00Z";
+      mockTables({
+        programs: [
+          { id: "p1", vendor_id: "v1", active: true, created_at: old },
+          { id: "p2", vendor_id: "v1", active: false, created_at: old },
+          { id: "p3", vendor_id: "v2", active: true, created_at: old },
+        ],
+        cards: [{ id: "c3", program_id: "p3", reward_count: 0 }],
+        stamp_events: [
+          {
+            card_id: "c3",
+            kind: "stamp",
+            created_at: new Date().toISOString(),
+          },
+        ],
+      });
+
+      const { rows } = await listVendors(state);
+
+      expect(rows).toMatchObject([
+        { id: "v1", quietCount: 1, lastActivityAt: null },
+        { id: "v2", quietCount: 0, lastActivityAt: expect.any(String) },
+      ]);
+    });
+
     it("throws when a read errors", async () => {
       fromMock.mockReturnValueOnce(builder(null, { message: "boom" }));
       await expect(listVendors(state)).rejects.toThrow("listVendors");
@@ -198,7 +224,7 @@ describe("admin-data", () => {
           },
         ],
         cards: [{ id: "c1", phone: "+6591234567", program_id: "p1" }],
-        programs: [{ id: "p1", name: "Coffee Stamps" }],
+        programs: [{ id: "p1", name: "Coffee Stamps", vendor_id: "v1" }],
       });
 
       const rows = await recentActivity();
@@ -209,7 +235,10 @@ describe("admin-data", () => {
           kind: "stamp",
           created_at: "2026-07-01T00:00:00Z",
           phone: "+6591234567",
+          program_id: "p1",
           program_name: "Coffee Stamps",
+          vendor_id: "v1",
+          shop_name: "No stall name",
         },
       ]);
     });

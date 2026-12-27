@@ -1,6 +1,7 @@
 import { AdminPageHeader } from "@/app/admin/admin-page-header";
 import { ElevatedCard, EmptyState } from "@merqo/ui";
 import { requireAdmin } from "@/lib/admin";
+import { ADMIN_MAIN } from "@/app/admin/admin-main";
 import { listProgramsOverview } from "@/lib/admin-data";
 import { ProgramsTable } from "@/app/admin/programs/programs-table";
 
@@ -21,7 +22,7 @@ export default async function AdminProgramsPage() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-8 px-5 py-7">
+    <main className={`${ADMIN_MAIN} space-y-8`}>
       <AdminPageHeader title="Programs" />
 
       {rows.length === 0 ? (

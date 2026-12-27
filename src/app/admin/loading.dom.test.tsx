@@ -8,12 +8,12 @@ import AdminVendorsLoading from "./vendors/(list)/loading";
 import AdminVendorLoading from "./vendors/[id]/loading";
 
 describe.each([
-  ["overview", AdminOverviewLoading, 5],
-  ["activity", AdminActivityLoading, 0],
-  ["programs", AdminProgramsLoading, 0],
-  ["vendors", AdminVendorsLoading, 0],
-  ["vendor page", AdminVendorLoading, 0],
-])("admin %s loading", (_name, Loading, tiles) => {
+  ["overview", AdminOverviewLoading],
+  ["activity", AdminActivityLoading],
+  ["programs", AdminProgramsLoading],
+  ["vendors", AdminVendorsLoading],
+  ["vendor page", AdminVendorLoading],
+])("admin %s loading", (_name, Loading) => {
   it("is busy, announces Loading and shows pulse placeholders", () => {
     const { container } = render(<Loading />);
 
@@ -22,6 +22,6 @@ describe.each([
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(
       0,
     );
-    expect(screen.queryAllByTestId("skeleton-tile")).toHaveLength(tiles);
+    expect(container.querySelector("main")).toHaveClass("max-w-screen-2xl");
   });
 });
