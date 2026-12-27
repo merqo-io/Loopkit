@@ -10,8 +10,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 
 ## Contents
 
-- `loading.tsx` — route skeleton (`AdminLoadingShell`): `aria-busy`, sr-only "Loading" status, header and card placeholders.
-- `manage.tsx` — `Manage`: renders `ActiveToggle` (confirm dialog around the `setProgramActive` Server Action) and a card list with `RemoveCardButton` (confirm dialog around the `removeCard` Server Action).
+- `manage.tsx`: `Manage`: `AdminActionDialog` for turning the program off (confirm) or on (runs at once), and one per card for removal (reason plus the card's phone number typed as shown).
 - `page.tsx` — `AdminProgramDetailPage`: loads `getProgramDetail(id)`, computes health/stamps issued/rewards redeemed, renders the program header (`@merqo/ui` `BackButton` to the list, `ProgramHealthBadge` chip), stat tiles, recent activity feed, and the `Manage` panel.
 
 `Badge` comes from `@merqo/ui/primitives`; gold badges use `variant="gold"`.
@@ -19,6 +18,8 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 ## Parent
 
 [programs](../README.md)
+
+There is no `loading.tsx`: one would start the response before the page runs, so an unknown program would answer 200.
 
 Each page exports its own `metadata.title`, shown through the root `loopkit | %s` template. UI copy is plain: no emoji, no em dashes, no contractions in errors.
 

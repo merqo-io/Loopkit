@@ -1,0 +1,15 @@
+# (list)
+
+## Purpose
+
+The `/admin/programs` list. The route group adds no URL segment.
+
+## Contents
+
+- `page.tsx`: `AdminProgramsPage`, every vendor's programs sorted by last activity, rendered by `../programs-table.tsx`.
+- `loading.tsx`: its skeleton, kept here so it does not wrap `[id]`.
+- `admin-programs-page.dom.test.tsx`: page test.
+
+## Parent
+
+[programs](../README.md)

@@ -1,61 +1,37 @@
-import { AdminPageHeader } from "@/app/admin/admin-page-header";
-import type { AuditLogEntry } from "@merqo/ui";
+import Form from "next/form";
+import Link from "next/link";
+import { AdminActivityPage, parseAdminActivityParams } from "@merqo/ui";
 import { requireAdmin } from "@/lib/admin";
-import { listAdminAudit, type AdminAuditRow } from "@/lib/admin-data";
-import type { Json } from "@/lib/types";
-import { AdminActivityLog } from "@/app/admin/activity/activity-log";
+import { listActivity } from "@/lib/admin-activity";
+import { admin, LEGACY_ACTIONS } from "@/lib/admin-manifest";
 
 export const revalidate = 0;
 
-function isRecord(value: Json | null): value is Record<string, Json> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-// `detail.actor === "merqo_system"` is the documented sentinel (recordAudit's
-// docstring) marking merqo_vendor_provision as system-attributed rather than
-// a real admin's action; surfaced as the actor label instead of a raw id.
-function actorLabel(row: AdminAuditRow): string {
-  if (row.actor_email) return row.actor_email;
-  if (isRecord(row.detail) && row.detail.actor === "merqo_system") {
-    return "merqo (system)";
-  }
-  return row.admin_id;
-}
-
-// Readable rendering of the jsonb `detail` column, e.g. "active: true". The
-// `actor` sentinel key is dropped here since it's already surfaced above.
-function detailText(detail: Json | null): string | null {
-  if (!isRecord(detail))
-    return detail === null || detail === undefined ? null : String(detail);
-  const entries = Object.entries(detail).filter(([key]) => key !== "actor");
-  if (entries.length === 0) return null;
-  return entries
-    .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
-    .join(", ");
-}
-
-function toEntry(row: AdminAuditRow): AuditLogEntry {
-  return {
-    id: row.id,
-    actor: actorLabel(row),
-    action: row.action,
-    target: row.target_id,
-    detail: detailText(row.detail),
-    createdAt: row.created_at,
-  };
-}
-
 export const metadata = { title: "Activity" };
 
-export default async function AdminActivityPage() {
+export default async function AdminActivityLogPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireAdmin();
-  const rows = await listAdminAudit(100);
+  const state = parseAdminActivityParams(await searchParams, admin, {
+    legacyActions: LEGACY_ACTIONS,
+    vendorFilter: true,
+  });
+  const result = await listActivity(state);
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-8 px-5 py-7">
-      <AdminPageHeader title="Activity" />
-
-      <AdminActivityLog entries={rows.map(toEntry)} />
-    </main>
+    <AdminActivityPage
+      manifest={admin}
+      legacyActions={LEGACY_ACTIONS}
+      state={state}
+      result={result}
+      vendorName={result?.vendorName}
+      targetLabel="Target"
+      description="Dates are Singapore days."
+      LinkComponent={Link}
+      FormComponent={Form}
+    />
   );
 }

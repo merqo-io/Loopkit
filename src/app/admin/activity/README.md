@@ -2,18 +2,17 @@
 
 ## Purpose
 
-Admin Activity tab — a read-only viewer over the `admin_audit` trail
-(`loopkit.admin_audit`, migration `0003`) written by every real admin action.
+Admin Activity tab: a read-only, filtered and paged view of the `admin_audit` trail.
 
 ## Contents
 
-- `loading.tsx` — route skeleton (`AdminLoadingShell`): `aria-busy`, sr-only "Loading" status, header and card placeholders.
-- `page.tsx` — `AdminActivityPage`: fetches `listAdminAudit(100)` (`@/lib/admin-data`), maps each row to a serializable `AuditLogEntry` (a `detailText` helper renders the jsonb `detail` column as `key: value` pairs; the `detail.actor === "merqo_system"` sentinel — see `recordAudit`'s docstring — is surfaced as "merqo (system)" instead of the raw vendor id `admin_id` holds for that one action), and hands the array to `AdminActivityLog`.
-- `activity-log.tsx` — `AdminActivityLog` client component: renders `@merqo/ui`'s `AuditLogTable`, owning the `formatAction` map (human labels for the real `action` strings `actions.ts`/`vendor-provision/route.ts` write); a function prop a Client Component can't be handed from the Server Component page. Timestamps use the table's default SGT format.
+- `page.tsx`: `AdminActivityLogPage`: parses the URL with `parseAdminActivityParams` (action, from, to, vendor, page), loads one page with `listActivity` (`@/lib/admin-activity`) and renders `@merqo/ui`'s `AdminActivityPage`. A failed read shows the failed state, not an empty log.
+- `loading.tsx`: route skeleton (`AdminLoadingShell`).
+- `activity-page.dom.test.tsx`: the gate, the filters passed to the loader, retired action names and the failed state.
 
-## Reuse and ownership
+## Vendor filter
 
-The page uses the local `../admin-page-header.tsx`; audit retrieval and row rendering retain their existing ownership.
+`?vendor=<uuid>` narrows the log to rows the vendor made, rows about them, and rows about their programs or those programs' cards. A value that is not a UUID gives an empty log.
 
 ## Parent
 

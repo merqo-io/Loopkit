@@ -1,6 +1,10 @@
 import next from "eslint-config-next";
 import sonarjs from "eslint-plugin-sonarjs";
-import { merqoEslintPreset, merqoNoLocalCopies } from "@merqo/ui/eslint";
+import {
+  merqoAdminAccess,
+  merqoEslintPreset,
+  merqoNoLocalCopies,
+} from "@merqo/ui/eslint";
 
 const tsPlugin = next.find((c) => c.plugins?.["@typescript-eslint"]).plugins[
   "@typescript-eslint"
@@ -65,6 +69,8 @@ const eslintConfig = [
       "dashboard-tour",
     ],
   }),
+  // Every /admin page, layout and server action checks access before anything else.
+  ...merqoAdminAccess(),
   {
     // Every use of Math.random() in this codebase is either cosmetic
     // (confetti/scratch-card jitter, animation timing) or a loyalty-program

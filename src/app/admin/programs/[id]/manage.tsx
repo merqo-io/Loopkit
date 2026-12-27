@@ -1,11 +1,10 @@
 "use client";
 
-import { ConfirmDialog, EmptyState } from "@merqo/ui";
+import { AdminActionDialog, EmptyState } from "@merqo/ui";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
 import { setProgramActive, removeCard } from "@/app/admin/actions";
-import { Button } from "@merqo/ui/primitives";
+import { admin } from "@/lib/admin-manifest";
 
 type ManageCard = {
   id: string;
@@ -40,7 +39,7 @@ export function Manage({
             {cards.map((card) => (
               <li
                 key={card.id}
-                className="flex items-center justify-between gap-3 px-5 py-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm"
               >
                 <div className="min-w-0">
                   <p className="font-medium">{card.phone}</p>
@@ -68,73 +67,73 @@ function ActiveToggle({
   const router = useRouter();
   const nextActive = !program.active;
 
-  async function confirm() {
-    const fd = new FormData();
-    fd.set("programId", program.id);
-    fd.set("active", String(nextActive));
-    const result = await setProgramActive(fd);
-    if (!result.success) throw new Error(result.error);
-    toast.success(
-      `${program.name} is now ${nextActive ? "active" : "inactive"}.`,
-    );
-    router.refresh();
+  async function run() {
+    const result = await setProgramActive(program.id, nextActive);
+    if (result.success) {
+      toast.success(
+        `${program.name} is now ${nextActive ? "active" : "inactive"}.`,
+      );
+      router.refresh();
+    }
+    return result;
   }
 
-  const activeActionLabel = program.active ? "Deactivate" : "Reactivate";
-
+  if (program.active) {
+    return (
+      <AdminActionDialog
+        capability={admin.capabilities["loopkit.program.deactivate"]}
+        triggerLabel="Deactivate program"
+        title={`Deactivate ${program.name}?`}
+        consequence="Customers will not be able to check their stamps until it is reactivated."
+        confirmLabel="Deactivate"
+        pendingLabel="Saving…"
+        className="min-h-11 rounded-xl"
+        onAction={run}
+      />
+    );
+  }
+  // Low risk runs on the first press, so the consequence sits beside the button.
   return (
-    <ConfirmDialog
-      title={`${activeActionLabel} ${program.name}?`}
-      description={
-        program.active
-          ? "Customers will not be able to check their stamps until it is reactivated."
-          : "Customers will be able to check their stamps again."
-      }
-      confirmLabel={activeActionLabel}
-      pendingLabel="Saving…"
-      onConfirm={confirm}
-      trigger={
-        <Button
-          variant={program.active ? "outline" : "default"}
-          size="sm"
-          className="rounded-xl"
-        >
-          {program.active ? "Deactivate program" : "Reactivate program"}
-        </Button>
-      }
-    />
+    <div className="space-y-2">
+      <AdminActionDialog
+        capability={admin.capabilities["loopkit.program.reactivate"]}
+        triggerLabel="Reactivate program"
+        triggerVariant="default"
+        pendingLabel="Saving…"
+        className="min-h-11 rounded-xl"
+        onAction={run}
+      />
+      <p className="text-sm text-muted-foreground">
+        Customers will be able to check their stamps again.
+      </p>
+    </div>
   );
 }
 
 function RemoveCardButton({ card }: { card: ManageCard }) {
   const router = useRouter();
 
-  async function confirm() {
-    const fd = new FormData();
-    fd.set("cardId", card.id);
-    const result = await removeCard(fd);
-    if (!result.success) throw new Error(result.error);
-    toast.success(`Removed ${card.phone}'s card.`);
-    router.refresh();
+  async function run({ reason }: { reason?: string }) {
+    const result = await removeCard(card.id, reason ?? "");
+    if (result.success) {
+      toast.success(`Removed ${card.phone}'s card.`);
+      router.refresh();
+    }
+    return result;
   }
 
   return (
-    <ConfirmDialog
+    <AdminActionDialog
+      capability={admin.capabilities["loopkit.card.remove"]}
+      confirmPhrase={card.phone}
+      triggerLabel={`Remove card ${card.phone}`}
+      triggerVariant="outline"
       title="Remove this card?"
-      description={`Remove ${card.phone}'s card? This deletes their stamps and history for this shop. It cannot be undone.`}
+      consequence={`Remove ${card.phone}'s card? This deletes their stamps and history for this shop. It cannot be undone.`}
       confirmLabel="Remove"
       pendingLabel="Removing…"
-      onConfirm={confirm}
-      trigger={
-        <Button
-          variant="ghost"
-          size="sm"
-          className="rounded-xl text-muted-foreground hover:text-destructive"
-        >
-          <Trash2 className="size-4" />
-          <span className="sr-only">Remove card</span>
-        </Button>
-      }
+      className="min-h-11 rounded-xl"
+      onAction={run}
     />
   );
 }
