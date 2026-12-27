@@ -9,7 +9,8 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 During a festival run `layout.tsx` hangs `FestiveStrip` under the header,
 `dashboard-nav.tsx` hangs `FestiveMotif` beside the wordmark and turns on
 `festiveSwitch` (a per-device Subtle, Colour or Off row in the account menu),
-and `FestiveBackdrop` paints the empty space at the end of `main`. The layout
+and `FestiveBackdrop` paints the empty space at the end of `main` and, on wide
+screens, the side margins beside it. The layout
 passes one server instant as `now`, so the server HTML already holds them;
 `main` is a flex column for the pattern and a block again in print. The counter
 screen (`/dashboard/counter`) stays plain because customers read it and its
