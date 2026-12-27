@@ -12,7 +12,11 @@ Admin Activity tab: a read-only, filtered and paged view of the `admin_audit` tr
 
 ## Vendor filter
 
-`?vendor=<uuid>` narrows the log to rows the vendor made, rows about them, and rows about their programs or those programs' cards. A value that is not a UUID gives an empty log.
+`?vendor=<uuid>` narrows the log to rows the vendor made, rows about them, and rows about their programs or those programs' cards. A value that is not a UUID gives an empty log. The vendor page links here with it.
+
+## Links
+
+Program and card rows link to the program. Provisioning, Pro status and upgrade rows are about a vendor, and link to the vendor page when that vendor owns a program.
 
 ## Parent
 

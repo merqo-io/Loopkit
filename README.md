@@ -34,10 +34,10 @@ write is recorded too, attributed via a `merqo_system` sentinel), it's now
 readable via the `/admin/activity` tab (`@merqo/ui`'s shared `AdminActivityPage`,
 see `src/app/admin/activity/README.md`). Staff writes run through one shared
 runner that enforces each action's risk rules (`src/lib/admin-manifest.ts`).
-The programs and vendors admin tables render via `@merqo/ui`'s shared
-`DataTable`, and `/admin/vendors` reaches it through a small `"use client"`
-wrapper (`vendors-table.tsx`) that owns the callback props, since a Server
-Component can't pass a function across the client boundary. The audit table
+`/admin/vendors` is `@merqo/ui`'s shared vendor list, and each vendor has a
+read-only page at `/admin/vendors/[id]`; the programs table renders through the
+shared `DataTable`. Phone numbers typed into a card-removal reason are removed
+before it is stored. The audit table
 is append-only at
 the grant level (`service_role` can no longer `UPDATE`/`DELETE` it, only
 `SELECT`/`INSERT`) — see `docs/DATA-MODEL.md` for the retention policy. `GET /api/merqo/vendor-activity`

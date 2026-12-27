@@ -95,6 +95,17 @@ describe("Manage", () => {
     expect(successMock).toHaveBeenCalledWith(`Removed ${PHONE}'s card.`);
   });
 
+  it("tells staff that phone numbers are removed from the reason", async () => {
+    const user = userEvent.setup();
+    renderManage();
+
+    await openRemoval(user);
+
+    expect(
+      screen.getByText(/Phone numbers are removed from it\./),
+    ).toBeInTheDocument();
+  });
+
   it("keeps the confirm button off with the phrase but no reason", async () => {
     const user = userEvent.setup();
     renderManage();

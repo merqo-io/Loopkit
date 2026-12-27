@@ -13,12 +13,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Staff Activity page: filter by action and date, page through the whole log, and narrow it to one vendor with `?vendor=`. Program rows name the program and link to it.
+- Staff Activity page: filter by action and date, page through the whole log, and narrow it to one vendor with `?vendor=`. Program rows name the program and link to it, and rows about a vendor link to that vendor's page.
+- Staff vendor page at `/admin/vendors/[id]`: plan, programs, customer cards, stamps, rewards, last activity, the vendor's programs and their recent activity. Programs and activity link to it.
+- The staff vendor list shows stall names, links each vendor, and searches by email, stall name or ID.
 - Festive decorations on the vendor dashboard and the sign-in page during the Chinese New Year, Hari Raya Puasa, National Day, Deepavali and Christmas runs (Singapore dates): a strip under the nav, an ornament beside the wordmark and a pattern in the empty space. The account menu has a per-device Subtle, Colour or Off choice while a run is on. Nothing shows outside a run, on customer pages, on admin pages, on the counter screen or in print.
 - A customer who has opened their card sees "Recent visits": the last 10 things that happened on their cards at that shop, in Singapore time. Staff adjustment reasons are never shown.
 
 ### Security
 
+- Phone numbers typed into a card-removal reason are replaced with "[phone removed]" before the reason is stored. Earlier audit rows are unchanged.
 - Pinned the transitive `parse5` dependency to 8.1.1 (scoped override for 7.0.0 to 8.1.0, reached through jsdom), which fixes GHSA-wp8c-jm64-5g84, a high-severity denial of service.
 - The IP recorded with a terms acceptance no longer comes from the client-controlled `x-forwarded-for`: only `x-vercel-forwarded-for` and `x-real-ip` are read, and a missing or non-IP value is recorded as `unknown`. An empty `MERQO_BASE_URL` now counts as unset.
 

@@ -9,6 +9,7 @@ vi.mock("@/lib/admin-data", () => ({
       id: "p1",
       name: "Coffee Stamps",
       active: true,
+      vendor_id: "v1",
       vendor_email: "vendor@example.com",
       customer_count: 10,
       stamps_issued: 50,
@@ -20,6 +21,7 @@ vi.mock("@/lib/admin-data", () => ({
       id: "p2",
       name: "Retired Program",
       active: false,
+      vendor_id: "v2",
       vendor_email: null,
       customer_count: 0,
       stamps_issued: 0,
@@ -40,6 +42,18 @@ describe("AdminProgramsPage", () => {
     expect(screen.getByText("vendor@example.com")).toBeInTheDocument();
     expect(screen.getByText("Retired Program")).toBeInTheDocument();
     expect(screen.getByText("inactive")).toBeInTheDocument();
+  });
+
+  it("links each vendor to its vendor page", async () => {
+    render(await AdminProgramsPage());
+
+    expect(
+      screen.getByRole("link", { name: "vendor@example.com" }),
+    ).toHaveAttribute("href", "/admin/vendors/v1");
+    expect(screen.getByRole("link", { name: "Not set" })).toHaveAttribute(
+      "href",
+      "/admin/vendors/v2",
+    );
   });
 
   it("shows an empty state when there are no programs", async () => {

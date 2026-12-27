@@ -12,17 +12,18 @@ const { fromMock, listUsersMock } = vi.hoisted(() => ({
 vi.mock("@/lib/supabase/server", () => ({
   createServiceClient: vi.fn(async () => ({
     from: fromMock,
+    schema: () => ({ from: () => builder([]) }),
     auth: { admin: { listUsers: listUsersMock } },
   })),
 }));
 
 import {
   listProgramsOverview,
-  listVendors,
   platformTotals,
   recentActivity,
   getProgramDetail,
 } from "@/lib/admin-data";
+import { listVendors } from "@/lib/admin-vendors";
 
 function builder(data: unknown, error: unknown = null) {
   const b: Record<string, unknown> = {
@@ -86,6 +87,7 @@ describe("admin-data", () => {
           id: "p1",
           name: "Coffee Stamps",
           active: true,
+          vendor_id: "v1",
           vendor_email: "vendor1@x.com",
           customer_count: 2,
           stamps_issued: 1,
@@ -105,6 +107,8 @@ describe("admin-data", () => {
   });
 
   describe("listVendors", () => {
+    const state = { q: "", status: null, page: 1, filters: {} };
+
     it("counts programs per vendor and flags a paid, unexpired entitlement as Pro, sorted by email", async () => {
       mockTables({
         programs: [
@@ -122,27 +126,28 @@ describe("admin-data", () => {
         ],
       });
 
-      const rows = await listVendors();
+      const { rows, total } = await listVendors(state);
 
-      expect(rows).toEqual([
+      expect(total).toBe(2);
+      expect(rows).toMatchObject([
         {
-          vendor_id: "v1",
+          id: "v1",
           email: "vendor1@x.com",
-          program_count: 2,
-          is_pro: true,
+          programCount: 2,
+          isPro: true,
         },
         {
-          vendor_id: "v2",
+          id: "v2",
           email: "vendor2@x.com",
-          program_count: 1,
-          is_pro: false,
+          programCount: 1,
+          isPro: false,
         },
       ]);
     });
 
     it("throws when a read errors", async () => {
       fromMock.mockReturnValueOnce(builder(null, { message: "boom" }));
-      await expect(listVendors()).rejects.toThrow("listVendors");
+      await expect(listVendors(state)).rejects.toThrow("listVendors");
     });
   });
 

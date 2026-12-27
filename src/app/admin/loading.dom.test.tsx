@@ -4,13 +4,15 @@ import { render, screen } from "@testing-library/react";
 import AdminOverviewLoading from "./(overview)/loading";
 import AdminActivityLoading from "./activity/loading";
 import AdminProgramsLoading from "./programs/(list)/loading";
-import AdminVendorsLoading from "./vendors/loading";
+import AdminVendorsLoading from "./vendors/(list)/loading";
+import AdminVendorLoading from "./vendors/[id]/loading";
 
 describe.each([
   ["overview", AdminOverviewLoading, 5],
   ["activity", AdminActivityLoading, 0],
   ["programs", AdminProgramsLoading, 0],
   ["vendors", AdminVendorsLoading, 0],
+  ["vendor page", AdminVendorLoading, 0],
 ])("admin %s loading", (_name, Loading, tiles) => {
   it("is busy, announces Loading and shows pulse placeholders", () => {
     const { container } = render(<Loading />);
