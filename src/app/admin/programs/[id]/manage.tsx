@@ -129,6 +129,7 @@ function RemoveCardButton({ card }: { card: ManageCard }) {
       triggerLabel={`Remove card ${card.phone}`}
       triggerVariant="outline"
       title="Remove this card?"
+      description="Your reason is saved with this action in the activity log. Phone numbers are removed from it."
       consequence={`Remove ${card.phone}'s card? This deletes their stamps and history for this shop. It cannot be undone.`}
       confirmLabel="Remove"
       pendingLabel="Removing…"

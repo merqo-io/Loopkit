@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { runAdminAction } from "@/lib/admin-runner";
+import { redactPhones } from "@/lib/phone";
 // eslint-disable-next-line no-restricted-imports -- admin reads rows across vendors that RLS hides; gated by requireAdmin
 import { createServiceClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@merqo/ui/kit-api";
@@ -92,7 +93,8 @@ export async function removeCard(
     "loopkit.card.remove",
     {
       targetId: parsed.data.cardId,
-      reason: parsed.data.reason,
+      // Staff often quote the customer's number, and audit rows cannot be edited.
+      reason: redactPhones(parsed.data.reason),
       detail: { program_id: card.program_id },
     },
     async () => {

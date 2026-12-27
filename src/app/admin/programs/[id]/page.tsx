@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   BackButton,
@@ -11,6 +12,7 @@ import {
 import { Gift, Stamp } from "lucide-react";
 import { requireAdmin } from "@/lib/admin";
 import { getProgramDetail } from "@/lib/admin-data";
+import { vendorHref } from "@/lib/admin-stalls";
 import { programHealth } from "@/lib/program-health";
 import { ProgramHealthBadge } from "@/app/admin/health-badge";
 import { Badge } from "@merqo/ui/primitives";
@@ -31,7 +33,7 @@ export default async function AdminProgramDetailPage({
   const detail = await getProgramDetail(id);
   if (!detail) notFound();
 
-  const { program, vendor_email, cards, events } = detail;
+  const { program, vendor_id, vendor_email, cards, events } = detail;
   // eslint-disable-next-line react-hooks/purity -- the wall clock is read once per request on purpose
   const now = Date.now();
 
@@ -65,8 +67,13 @@ export default async function AdminProgramDetailPage({
           </div>
           <p className="mt-2">
             Buy {program.stamps_required}, get 1 {program.reward_text}
-            {vendor_email && <> · {vendor_email}</>}
           </p>
+          <Link
+            href={vendorHref(vendor_id)}
+            className="inline-flex min-h-11 min-w-11 items-center wrap-anywhere underline decoration-border underline-offset-4 hover:decoration-foreground"
+          >
+            {vendor_email ?? "Not set"}
+          </Link>
         </PageHeader>
       </div>
 

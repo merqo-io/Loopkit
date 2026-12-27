@@ -23,7 +23,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 `DataTable`'s `columns[].cell` and `getRowKey` are functions, so they
 cannot be passed from a Server Component into `@merqo/ui` (whose interactive components are client components). They live behind a `"use client"` wrapper
 that takes plain rows as props — same pattern as
-`src/app/admin/vendors/vendors-table.tsx`.
+`src/app/admin/programs/programs-table.tsx`.
 
 ## Reuse and ownership
 

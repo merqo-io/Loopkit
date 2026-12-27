@@ -10,7 +10,7 @@ activity, linking into the per-program detail route.
 - `(list)/`: the `/admin/programs` page and its skeleton. The route group keeps the skeleton off `[id]`, so an unknown program answers 404.
 - `programs-table.tsx`: `ProgramsTable`, the client wrapper around `DataTable`.
 - `[id]/`
-- `(list)/page.tsx`: `AdminProgramsPage`: fetches `listProgramsOverview()`, sorts rows by last activity, renders a table (wrapped in `ElevatedCard`, `overflow-x-auto` for mobile) of shop/vendor/customers/stamps/rewards/health/last-activity with links to each program's detail page, via `@merqo/ui`'s shared `DataTable` (the wrapping `ElevatedCard` also now from `@merqo/ui`).
+- `(list)/page.tsx`: `AdminProgramsPage`: fetches `listProgramsOverview()`, sorts rows by last activity, renders a table (wrapped in `ElevatedCard`, `overflow-x-auto` for mobile) of shop/vendor/customers/stamps/rewards/health/last-activity with links to each program's detail page and each vendor's page, via `@merqo/ui`'s shared `DataTable` (the wrapping `ElevatedCard` also now from `@merqo/ui`).
 
 ## Connectivity
 
@@ -20,10 +20,7 @@ folder.
 
 ## Server-component note
 
-`DataTable`'s `columns[].cell` and `getRowKey` are functions, so they
-cannot be passed from a Server Component into `@merqo/ui` (whose interactive components are client components). They live behind a `"use client"` wrapper
-that takes plain rows as props — same pattern as
-`src/app/admin/vendors/vendors-table.tsx`.
+`programs-table.tsx` is a `"use client"` wrapper around `DataTable`: it owns the `cell` and `getRowKey` functions, so the page passes only plain rows.
 
 ## Reuse and ownership
 

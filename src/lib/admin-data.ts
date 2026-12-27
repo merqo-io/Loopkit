@@ -1,7 +1,6 @@
 import { readAllRows, readRowsForIds } from "@/lib/read-all-rows";
 import { createServiceClient } from "@/lib/supabase/server";
 import { listAllUsers } from "@/lib/list-all-users";
-import { isPaidEntitlement } from "@/lib/entitlement-cache";
 import type { CardRow } from "@/lib/cards";
 
 type ServiceClient = Awaited<ReturnType<typeof createServiceClient>>;
@@ -10,6 +9,7 @@ export type ProgramOverviewRow = {
   id: string;
   name: string;
   active: boolean;
+  vendor_id: string;
   vendor_email: string | null;
   customer_count: number;
   stamps_issued: number;
@@ -34,13 +34,6 @@ export type ActivityRow = {
   program_name: string | null;
 };
 
-export type VendorRow = {
-  vendor_id: string;
-  email: string | null;
-  program_count: number;
-  is_pro: boolean;
-};
-
 export type ProgramDetail = {
   program: {
     id: string;
@@ -50,6 +43,7 @@ export type ProgramDetail = {
     reward_text: string;
     created_at: string;
   };
+  vendor_id: string;
   vendor_email: string | null;
   cards: CardRow[];
   events: {
@@ -63,7 +57,7 @@ export type ProgramDetail = {
 // The admins console spans every vendor, so it reads with the service-role
 // client (RLS-exempt) rather than widening the per-vendor policies. Vendor
 // identity lives on auth.users, resolved to email via the admin API.
-async function emailByUserId(
+export async function emailByUserId(
   supabase: ServiceClient,
 ): Promise<Map<string, string | null>> {
   const { data, error } = await listAllUsers(supabase);
@@ -133,6 +127,7 @@ export async function listProgramsOverview(): Promise<ProgramOverviewRow[]> {
     id: p.id,
     name: p.name,
     active: p.active,
+    vendor_id: p.vendor_id,
     vendor_email: emails.get(p.vendor_id) ?? null,
     customer_count: customers.get(p.id) ?? 0,
     stamps_issued: stamps.get(p.id) ?? 0,
@@ -140,56 +135,6 @@ export async function listProgramsOverview(): Promise<ProgramOverviewRow[]> {
     last_activity_at: lastActivity.get(p.id) ?? null,
     created_at: p.created_at,
   }));
-}
-
-/**
- * Every vendor that owns at least one program, with their email, program count,
- * and Pro status from the cached merqo entitlement, for the admin vendors
- * table. Service-role reads over the flat programs + vendor_entitlements
- * tables; identity resolved via the admin API.
- */
-export async function listVendors(): Promise<VendorRow[]> {
-  const supabase = await createServiceClient();
-  const [programsRes, proRes] = await Promise.all([
-    readAllRows((start, end) =>
-      supabase
-        .from("programs")
-        .select("vendor_id")
-        .order("id", { ascending: true })
-        .range(start, end),
-    ),
-    readAllRows((start, end) =>
-      supabase
-        .from("vendor_entitlements")
-        .select("vendor_id, tier, valid_until")
-        .order("vendor_id", { ascending: true })
-        .range(start, end),
-    ),
-  ]);
-  for (const r of [programsRes, proRes]) {
-    if (r.error) throw new Error(`listVendors: ${r.error.message}`);
-  }
-  const programs = programsRes.data ?? [];
-  const pro = new Set(
-    (proRes.data ?? [])
-      .filter((e) => isPaidEntitlement(e))
-      .map((e) => e.vendor_id),
-  );
-  const emails = await emailByUserId(supabase);
-
-  const counts = new Map<string, number>();
-  for (const p of programs) {
-    counts.set(p.vendor_id, (counts.get(p.vendor_id) ?? 0) + 1);
-  }
-
-  return [...counts.entries()]
-    .map(([vendor_id, program_count]) => ({
-      vendor_id,
-      email: emails.get(vendor_id) ?? null,
-      program_count,
-      is_pro: pro.has(vendor_id),
-    }))
-    .sort((a, b) => (a.email ?? "").localeCompare(b.email ?? ""));
 }
 
 /** Platform-wide totals for the overview stat tiles. */
@@ -346,6 +291,7 @@ export async function getProgramDetail(
       reward_text: program.reward_text,
       created_at: program.created_at,
     },
+    vendor_id: program.vendor_id,
     vendor_email: emails.get(program.vendor_id) ?? null,
     cards,
     events: (eventsData ?? []).map((e) => ({

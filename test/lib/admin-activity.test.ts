@@ -36,7 +36,8 @@ type Calls = [string, ...unknown[]][];
  */
 function fakeClient(
   audit: Result[],
-  programs: { id: string; name?: string }[] = [],
+  programs: { id: string; name?: string; vendor_id?: string }[] = [],
+  programsError: { message: string } | null = null,
 ) {
   const queries: { table: string; calls: Calls }[] = [];
   const getUserById = vi.fn(async (id: string) => ({
@@ -50,8 +51,15 @@ function fakeClient(
       queries.push({ table, calls });
       const answer = (): Result => {
         if (table === "admin_audit") return audit.shift()!;
+        if (programsError) return { data: null, error: programsError };
         const start = calls.find(([name]) => name === "range")?.[1];
-        return { data: start === 0 ? programs : [], error: null };
+        const wanted = calls.find(
+          ([name, column]) => name === "in" && column === "vendor_id",
+        )?.[2] as string[] | undefined;
+        const found = wanted
+          ? programs.filter((p) => wanted.includes(p.vendor_id ?? ""))
+          : programs;
+        return { data: start === 0 ? found : [], error: null };
       };
       const builder: Record<string, unknown> = {
         then: (resolve: (r: Result) => unknown) => resolve(answer()),
@@ -247,6 +255,104 @@ describe("listActivity", () => {
       detail: "Plan: free, Already set up: no",
     });
     expect(legacy.detail).toBe("Turned on");
+  });
+
+  it.each(["merqo_vendor_provision", "set_vendor_pro"])(
+    "links a %s row to the vendor page when that vendor owns a program",
+    async (action) => {
+      fakeClient(
+        [page([row({ action, target_id: VENDOR })])],
+        [{ id: PROGRAM, vendor_id: VENDOR }],
+      );
+
+      const result = await listActivity(state());
+
+      expect(result!.rows[0]).toMatchObject({
+        target: "1111@shop.sg",
+        targetHref: `/admin/vendors/${VENDOR}`,
+      });
+    },
+  );
+
+  it("links an upgrade row and labels its stage", async () => {
+    fakeClient(
+      [
+        page([
+          row({
+            action: "resolve_upgrade_request",
+            target_id: VENDOR,
+            detail: { stage: "pro_granted", requestId: CARD },
+          }),
+          row({
+            id: "a2",
+            action: "resolve_upgrade_request",
+            target_id: VENDOR,
+            detail: { stage: "constructor" },
+          }),
+        ]),
+      ],
+      [{ id: PROGRAM, vendor_id: VENDOR }],
+    );
+
+    const [granted, unknown] = (await listActivity(state()))!.rows;
+
+    expect(granted.targetHref).toBe(`/admin/vendors/${VENDOR}`);
+    expect(granted.detail).toBe("Pro granted");
+    expect(unknown.detail ?? "").toBe("");
+  });
+
+  it("leaves a vendor without a program, and an unlisted action, as a plain id", async () => {
+    fakeClient(
+      [
+        page([
+          row({ action: "set_vendor_pro", target_id: GONE }),
+          row({ id: "a2", action: "set_pricing", target_id: VENDOR }),
+        ]),
+      ],
+      [{ id: PROGRAM, vendor_id: VENDOR }],
+    );
+
+    const [gone, unlisted] = (await listActivity(state()))!.rows;
+
+    expect(gone.target).toBe(GONE);
+    expect(gone).not.toHaveProperty("targetHref");
+    expect(unlisted.target).toBe(VENDOR);
+    expect(unlisted).not.toHaveProperty("targetHref");
+  });
+
+  it("removes phone numbers from a stored reason before showing it", async () => {
+    fakeClient([
+      page([
+        row({
+          action: "remove_card",
+          target_id: CARD,
+          detail: { reason: "wrong number, is 9123 4567" },
+        }),
+      ]),
+    ]);
+
+    const [entry] = (await listActivity(state()))!.rows;
+
+    expect(entry.reason).toBe("wrong number, is [phone removed]");
+  });
+
+  it.each([
+    ["the vendor's programs", state({ vendor: VENDOR })],
+    ["the program names", state()],
+  ])("returns null when it cannot look up %s", async (_name, asked) => {
+    fakeClient([page([row({})])], [], { message: "boom" });
+
+    await expect(listActivity(asked)).resolves.toBeNull();
+  });
+
+  it("returns null when it cannot look up who owns a program", async () => {
+    fakeClient(
+      [page([row({ action: "set_vendor_pro", target_id: VENDOR })])],
+      [],
+      { message: "boom" },
+    );
+
+    await expect(listActivity(state())).resolves.toBeNull();
   });
 
   it.each([

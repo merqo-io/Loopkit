@@ -6,6 +6,8 @@ import {
   type AuditLogEntry,
 } from "@merqo/ui/admin";
 import { z } from "zod";
+import { vendorHref } from "@/lib/admin-stalls";
+import { redactPhones } from "@/lib/phone";
 import { readAllRows, readRowsForIds } from "@/lib/read-all-rows";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/types";
@@ -30,9 +32,20 @@ const PROGRAM_ACTIONS = new Set([
   "set_program_active",
 ]);
 const CARD_ACTIONS = new Set(["loopkit.card.remove", "remove_card"]);
+const VENDOR_ACTIONS = new Set([
+  "merqo_vendor_provision",
+  "set_vendor_pro",
+  "resolve_upgrade_request",
+]);
 
+const UPGRADE_STAGES: Partial<Record<string, string>> = {
+  pro_granted: "Pro granted",
+};
+
+// `guid`, as the vendor page accepts: any id Postgres would hold, and nothing
+// that could extend a filter string.
 const isUuid = (value: unknown): value is string =>
-  z.uuid().safeParse(value).success;
+  z.guid().safeParse(value).success;
 
 function detailOf({ detail }: Row): Detail {
   return detail !== null && typeof detail === "object" && !Array.isArray(detail)
@@ -48,10 +61,24 @@ function programOf(row: Row): string | null {
   return isUuid(id) ? id : null;
 }
 
+/** The vendor a row is about, for the actions whose target is one. */
+function vendorOf(row: Row): string | null {
+  const id = VENDOR_ACTIONS.has(row.action) ? row.target_id : null;
+  return isUuid(id) ? id : null;
+}
+
 // An allowlist, so nothing else stored in `detail` is ever shown.
 function summarise(row: Row): string {
-  const { active, pro, plan, already_existed, monthly_cents } = detailOf(row);
+  const { active, pro, plan, stage, already_existed, monthly_cents } =
+    detailOf(row);
   const parts: string[] = [];
+  if (
+    row.action === "resolve_upgrade_request" &&
+    typeof stage === "string" &&
+    Object.hasOwn(UPGRADE_STAGES, stage)
+  ) {
+    parts.push(UPGRADE_STAGES[stage]!);
+  }
   if (row.action === "set_program_active" && typeof active === "boolean") {
     parts.push(active ? "Turned on" : "Turned off");
   }
@@ -79,6 +106,20 @@ async function programNames(service: Service, ids: string[]) {
   return new Map((data ?? []).map((program) => [program.id, program.name]));
 }
 
+/** Which of `ids` own a program, and so have a vendor page to link to. */
+async function programOwners(service: Service, ids: string[]) {
+  const { data, error } = await readRowsForIds(ids, (batch, start, end) =>
+    service
+      .from("programs")
+      .select("vendor_id")
+      .in("vendor_id", batch)
+      .order("id", { ascending: true })
+      .range(start, end),
+  );
+  if (error) throw new Error(error.message);
+  return new Set((data ?? []).map((program) => program.vendor_id));
+}
+
 // A deleted account has no email left to show, so its id stands in.
 async function emailOf(service: Service, id: string): Promise<string | null> {
   const { data, error } = await service.auth.admin.getUserById(id);
@@ -93,18 +134,24 @@ async function toEntries(
   rows: Row[],
 ): Promise<AuditLogEntry[]> {
   const programIds = rows.map(programOf).filter((id) => id !== null);
-  const adminIds = [...new Set(rows.map((row) => row.admin_id))];
-  const [names, emails] = await Promise.all([
+  const vendorIds = rows.map(vendorOf).filter((id) => id !== null);
+  const [names, owners] = await Promise.all([
     programNames(service, programIds),
-    Promise.all(
-      adminIds.map(async (id) => [id, await emailOf(service, id)] as const),
-    ).then((pairs) => new Map(pairs)),
+    programOwners(service, vendorIds),
   ]);
+  const userIds = [...new Set([...rows.map((row) => row.admin_id), ...owners])];
+  const emails = new Map(
+    await Promise.all(
+      userIds.map(async (id) => [id, await emailOf(service, id)] as const),
+    ),
+  );
 
   return rows.map((row) => {
     const programId = programOf(row);
     const name = names.get(programId ?? "");
     const prefix = CARD_ACTIONS.has(row.action) ? "Card in " : "";
+    const vendorId = vendorOf(row);
+    const vendor = vendorId && owners.has(vendorId) ? vendorId : null;
     const entry = adminAuditEntry({
       ...row,
       // `merqo_system` rows carry the vendor's own id as `admin_id`.
@@ -112,12 +159,17 @@ async function toEntries(
         detailOf(row).actor === "merqo_system"
           ? "merqo (system)"
           : emails.get(row.admin_id),
-      target: name ? `${prefix}${name}` : row.target_id,
+      target: name
+        ? `${prefix}${name}`
+        : ((vendor && emails.get(vendor)) ?? row.target_id),
       summary: summarise(row),
     });
-    return name
-      ? { ...entry, targetHref: `/admin/programs/${programId}` }
-      : entry;
+    // Rows written before reasons were cleaned on the way in still hold numbers.
+    if (entry.reason) entry.reason = redactPhones(entry.reason);
+    if (name) {
+      return { ...entry, targetHref: `/admin/programs/${programId}` };
+    }
+    return vendor ? { ...entry, targetHref: vendorHref(vendor) } : entry;
   });
 }
 

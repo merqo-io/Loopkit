@@ -5,12 +5,12 @@ import { DataTable, type DataTableColumn, formatDate } from "@merqo/ui";
 import type { ProgramOverviewRow } from "@/lib/admin-data";
 import { programHealth, type ProgramHealth } from "@/lib/program-health";
 import { ProgramHealthBadge } from "@/app/admin/health-badge";
+import { vendorHref } from "@/lib/admin-stalls";
 
 // `DataTable` is a `@merqo/ui` Client Component, so its `columns` cell
 // renderers and `getRowKey` function can't be handed to it from the Server
 // Component page. This client boundary owns them; the page passes only
 // serializable data (`rows` plus `now`, a server-captured timestamp).
-// Mirrors src/app/admin/vendors/vendors-table.tsx.
 export function ProgramsTable({
   rows,
   now,
@@ -25,7 +25,7 @@ export function ProgramsTable({
         <>
           <Link
             href={`/admin/programs/${p.id}`}
-            className="font-medium text-primary hover:underline"
+            className="inline-flex min-h-11 min-w-11 items-center font-medium text-primary hover:underline"
           >
             {p.name}
           </Link>
@@ -38,9 +38,12 @@ export function ProgramsTable({
     {
       header: "Vendor",
       cell: (p) => (
-        <span className="text-muted-foreground">
+        <Link
+          href={vendorHref(p.vendor_id)}
+          className="inline-flex min-h-11 min-w-11 items-center text-muted-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+        >
           {p.vendor_email ?? "Not set"}
-        </span>
+        </Link>
       ),
     },
     {

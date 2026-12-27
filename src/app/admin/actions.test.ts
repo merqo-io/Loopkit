@@ -173,6 +173,21 @@ describe("removeCard", () => {
     );
   });
 
+  it.each([
+    [
+      "wrong number, is +65 9123-4567 not 81234567",
+      "wrong number, is [phone removed] not [phone removed]",
+    ],
+    ["9123 4567", "[phone removed]"],
+  ])("never writes the phone number in %j", async (reason, stored) => {
+    const { audit } = fakeClient([card, removed]);
+
+    await removeCard(CARD_ID, reason);
+
+    expect(audit.map((row) => row.detail.reason)).toEqual([stored, stored]);
+    expect(JSON.stringify(audit)).not.toMatch(/9123|4567|8123/);
+  });
+
   it("refuses a removal without a reason and deletes nothing", async () => {
     const { queries, audit } = fakeClient([card, removed]);
 
