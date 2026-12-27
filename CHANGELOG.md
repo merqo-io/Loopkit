@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
-- Phone numbers typed into a card-removal reason are replaced with "[phone removed]" before the reason is stored. Earlier audit rows are unchanged.
+- Phone numbers typed into a card-removal reason are replaced with "[phone removed]" before the reason is stored, and are hidden the same way when the activity log shows an earlier row. Stored rows are unchanged.
 - Pinned the transitive `parse5` dependency to 8.1.1 (scoped override for 7.0.0 to 8.1.0, reached through jsdom), which fixes GHSA-wp8c-jm64-5g84, a high-severity denial of service.
 - The IP recorded with a terms acceptance no longer comes from the client-controlled `x-forwarded-for`: only `x-vercel-forwarded-for` and `x-real-ip` are read, and a missing or non-IP value is recorded as `unknown`. An empty `MERQO_BASE_URL` now counts as unset.
 

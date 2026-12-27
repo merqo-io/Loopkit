@@ -79,20 +79,25 @@ const tables = (): Tables => ({
 
 type Query = { table: string; filtered: boolean };
 
+// PostgREST caps a response, and a long `in` list outgrows the request URL.
+const MAX_ROWS = 1000;
+const MAX_IDS = 100;
+
 /** Enough of a PostgREST builder to apply the filters the pages use. */
 function fakeClient(data: Tables, failing: string[] = []) {
   const queries: Query[] = [];
   const emails: Record<string, string> = { [VENDOR]: "seng@shop.sg" };
   const from = (table: string) => {
     let rows = [...(data[table] ?? [])];
-    let range: [number, number] | null = null;
+    let range: [number, number] = [0, MAX_ROWS - 1];
+    let tooLong = false;
     const query = { table, filtered: false };
     queries.push(query);
     const answer = () =>
-      failing.includes(table)
+      failing.includes(table) || tooLong
         ? { data: null, count: null, error: { message: `${table} down` } }
         : {
-            data: range ? rows.slice(range[0], range[1] + 1) : rows,
+            data: rows.slice(range[0], range[1] + 1).slice(0, MAX_ROWS),
             count: rows.length,
             error: null,
           };
@@ -109,6 +114,7 @@ function fakeClient(data: Tables, failing: string[] = []) {
       },
       in(column: string, values: unknown[]) {
         query.filtered = true;
+        tooLong ||= values.length > MAX_IDS;
         rows = rows.filter((row) => values.includes(row[column]));
         return builder;
       },
@@ -316,5 +322,67 @@ describe("admin vendor page", () => {
 
     await expect(detail()).rejects.toThrow("NEXT_NOT_FOUND");
     expect(createServiceClientMock).not.toHaveBeenCalled();
+  });
+});
+
+/** More of everything than one response or one `in` list can carry. */
+function manyRows(): Tables {
+  const data = tables();
+  const others = Array.from({ length: MAX_ROWS }, (_, i) => `other-${i}`);
+  const programs = Array.from({ length: MAX_ROWS + 1 }, (_, i) => ({
+    id: `many-${i}`,
+    vendor_id: VENDOR,
+    name: `Program ${i}`,
+    active: true,
+    created_at: "2026-01-01T00:00:00Z",
+  }));
+  const cards = Array.from({ length: MAX_ROWS + 200 }, (_, i) => ({
+    id: `card-${i}`,
+    program_id: "many-0",
+    reward_count: 1,
+  }));
+  data.programs = programs;
+  data.cards = cards;
+  data.stamp_events = cards.map((card, i) => ({
+    id: `event-${i}`,
+    card_id: card.id,
+    kind: "stamp",
+    created_at: "2026-03-01T00:00Z",
+  }));
+  // The vendor's own rows come last, past the first response.
+  data.vendor_entitlements = [
+    ...others.map((id) => ({ vendor_id: id, tier: "free", valid_until: null })),
+    { vendor_id: VENDOR, tier: "paid", valid_until: null },
+  ];
+  data.vendor_profile = [
+    ...others.map((id) => ({ vendor_id: id, stall_name: id })),
+    { vendor_id: VENDOR, stall_name: "Ah Seng Kopi" },
+  ];
+  return data;
+}
+
+describe("admin vendor reads past one response", () => {
+  it("counts every program, card, stamp and reward on the vendor page", async () => {
+    fakeClient(manyRows());
+
+    await detail();
+
+    expect(fact("Programs")).toHaveTextContent("1001 in total, 1001 active");
+    expect(fact("Cards, one per customer per program")).toHaveTextContent(
+      "1200",
+    );
+    expect(fact("Stamps issued")).toHaveTextContent("1200");
+    expect(fact("Rewards redeemed")).toHaveTextContent("1200");
+    expect(fact("Plan")).toHaveTextContent("Pro");
+  });
+
+  it("counts every program and finds the plan and stall name on the list", async () => {
+    fakeClient(manyRows());
+
+    await list();
+
+    const seng = within(rowOf("Ah Seng Kopi"));
+    expect(seng.getByText("1001")).toBeInTheDocument();
+    expect(seng.getByText("Pro")).toBeInTheDocument();
   });
 });

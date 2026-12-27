@@ -25,7 +25,7 @@ function activityIcon(event: VendorActivityRow) {
 // existing precedent for list/table extraction (e.g. VendorCustomerList).
 // Also the client boundary for DataTable's columns/getRowKey functions,
 // which its two Server Component callers (both page.tsx files) can't pass
-// directly — same pattern as src/app/admin/vendors/vendors-table.tsx.
+// directly — same pattern as src/app/admin/programs/programs-table.tsx.
 export function ActivityTable({
   activity,
   showProgram,

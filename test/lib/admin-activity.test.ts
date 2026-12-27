@@ -320,6 +320,22 @@ describe("listActivity", () => {
     expect(unlisted).not.toHaveProperty("targetHref");
   });
 
+  it("removes phone numbers from a stored reason before showing it", async () => {
+    fakeClient([
+      page([
+        row({
+          action: "remove_card",
+          target_id: CARD,
+          detail: { reason: "wrong number, is 9123 4567" },
+        }),
+      ]),
+    ]);
+
+    const [entry] = (await listActivity(state()))!.rows;
+
+    expect(entry.reason).toBe("wrong number, is [phone removed]");
+  });
+
   it.each([
     ["the vendor's programs", state({ vendor: VENDOR })],
     ["the program names", state()],

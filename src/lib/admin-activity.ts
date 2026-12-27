@@ -7,6 +7,7 @@ import {
 } from "@merqo/ui/admin";
 import { z } from "zod";
 import { vendorHref } from "@/lib/admin-stalls";
+import { redactPhones } from "@/lib/phone";
 import { readAllRows, readRowsForIds } from "@/lib/read-all-rows";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/types";
@@ -163,6 +164,8 @@ async function toEntries(
         : ((vendor && emails.get(vendor)) ?? row.target_id),
       summary: summarise(row),
     });
+    // Rows written before reasons were cleaned on the way in still hold numbers.
+    if (entry.reason) entry.reason = redactPhones(entry.reason);
     if (name) {
       return { ...entry, targetHref: `/admin/programs/${programId}` };
     }
