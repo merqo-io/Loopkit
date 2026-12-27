@@ -20,7 +20,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 - `loading-skeleton.tsx`: `AdminLoadingShell`, shared by the admin `loading.tsx` files: `aria-busy`, an sr-only "Loading" status, header and one card. Its width is `ADMIN_MAIN`.
 - `admin-main.ts`: `ADMIN_MAIN`, the width every admin page shares with the `AdminShell` header and tabs.
 - `(overview)/`: the `/admin` page and its skeleton. The route group keeps that skeleton off the other routes, so a missing program answers 404 instead of streaming with 200.
-- `(overview)/page.tsx`: `AdminOverviewPage`, the shared `AdminOverview` template: quiet programs that need a look, platform totals, a cross-shop activity table and program counts by health.
+- `(overview)/page.tsx`: `AdminOverviewPage`, the shared `AdminOverview` template: quiet programs that need a look (with their shop), platform totals, a cross-shop activity table and program counts by health.
 - `programs/`
 - `vendors/`
 

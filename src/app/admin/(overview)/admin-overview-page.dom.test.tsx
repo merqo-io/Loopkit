@@ -8,26 +8,25 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/admin", () => ({ requireAdmin: vi.fn(async () => ({})) }));
 vi.mock("@/lib/admin-data", () => ({
-  platformTotals: vi.fn(),
-  listProgramsOverview: vi.fn(),
+  listProgramStats: vi.fn(),
+  readShopNames: vi.fn(),
   recentActivity: vi.fn(),
 }));
 
 import {
-  listProgramsOverview,
-  platformTotals,
+  listProgramStats,
+  readShopNames,
   recentActivity,
-  type ProgramOverviewRow,
+  type ProgramStatsRow,
 } from "@/lib/admin-data";
 import AdminOverviewPage from "./page";
 
-function quiet(id: string): ProgramOverviewRow {
+function quiet(id: string): ProgramStatsRow {
   return {
     id,
     name: `Quiet ${id}`,
     active: true,
     vendor_id: "v1",
-    vendor_email: null,
     customer_count: 10,
     stamps_issued: 0,
     rewards_redeemed: 0,
@@ -37,14 +36,18 @@ function quiet(id: string): ProgramOverviewRow {
 }
 
 beforeEach(() => {
-  vi.mocked(platformTotals).mockResolvedValue({
-    programs: 4,
-    active_programs: 3,
-    customers: 120,
-    stamps_issued: 900,
-    rewards_redeemed: 60,
+  vi.mocked(listProgramStats).mockResolvedValue([
+    {
+      ...quiet("p1"),
+      customer_count: 120,
+      stamps_issued: 900,
+      rewards_redeemed: 60,
+    },
+  ]);
+  vi.mocked(readShopNames).mockResolvedValue({
+    names: new Map([["v1", "Teh Stall"]]),
+    failed: false,
   });
-  vi.mocked(listProgramsOverview).mockResolvedValue([quiet("p1")]);
   vi.mocked(recentActivity).mockResolvedValue([
     {
       id: "e1",
@@ -67,9 +70,12 @@ describe("AdminOverviewPage", () => {
       "href",
       "/admin/programs/p1",
     );
-    expect(screen.getByText(/No stamps or rewards yet/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Teh Stall\. No stamps or rewards yet/),
+    ).toBeInTheDocument();
+    expect(readShopNames).toHaveBeenCalledWith(["v1"]);
     expect(screen.getByText("120")).toBeInTheDocument();
-    expect(screen.getByText("3 active. All time")).toBeInTheDocument();
+    expect(screen.getByText("1 switched on now")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Coffee Stamps" })).toHaveAttribute(
       "href",
       "/admin/programs/p9",
@@ -85,7 +91,7 @@ describe("AdminOverviewPage", () => {
   });
 
   it("summarises the quiet programs that do not fit", async () => {
-    vi.mocked(listProgramsOverview).mockResolvedValue(
+    vi.mocked(listProgramStats).mockResolvedValue(
       Array.from({ length: 10 }, (_, i) => quiet(`q${i}`)),
     );
 
@@ -97,7 +103,7 @@ describe("AdminOverviewPage", () => {
   });
 
   it("shows empty states when there is nothing yet", async () => {
-    vi.mocked(listProgramsOverview).mockResolvedValue([]);
+    vi.mocked(listProgramStats).mockResolvedValue([]);
     vi.mocked(recentActivity).mockResolvedValue([]);
 
     render(await AdminOverviewPage());
@@ -108,8 +114,7 @@ describe("AdminOverviewPage", () => {
 
   it("says what failed to load and does not show zeros or empty lists", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.mocked(platformTotals).mockRejectedValue(new Error("boom"));
-    vi.mocked(listProgramsOverview).mockRejectedValue(new Error("boom"));
+    vi.mocked(listProgramStats).mockRejectedValue(new Error("boom"));
     vi.mocked(recentActivity).mockRejectedValue(new Error("boom"));
 
     render(await AdminOverviewPage());

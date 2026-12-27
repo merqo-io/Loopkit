@@ -18,7 +18,7 @@ profile/status).
 - `admin-activity.ts`: `listActivity`: one newest-first page of `admin_audit`, filtered and counted in SQL, with program and vendor names and links, actor emails and an allowlisted detail line; null when it cannot be read
 - `admin-manifest.ts`: `admin` (`defineAdmin`: the Programs section and the staff capabilities with their risk) and `LEGACY_ACTIONS`, the other names the audit log holds
 - `admin-runner.ts`: `runAdminAction`, the `createAdminAction` runner every staff write goes through
-- `admin-data.ts`: service-role reads for the `/admin` console: `listProgramsOverview`, `platformTotals`, `recentActivity`, `getProgramDetail`; `recentActivity` also names each event's program, vendor and stall; resolves vendor email via `listAllUsers()` (`list-all-users.ts`)
+- `admin-data.ts`: service-role reads for the `/admin` console: `listProgramsOverview`, `listProgramStats` (the same without emails), `readShopNames`, `recentActivity`, `getProgramDetail`; `recentActivity` also names each event's program, vendor and stall; resolves vendor email via `listAllUsers()` (`list-all-users.ts`)
 - `admin-stalls.ts`: `readStallNames`, a plain service-role select on merqo's `vendor_profile` (never `getOrCreateVendorProfile`, which creates rows), reporting a failed read instead of throwing; `vendorHref`. Local Supabase does not expose the `merqo` schema, so locally the admin vendor pages say stall names could not be loaded
 - `load-failed.ts`: `loadFailed`, a page's catch for a failed load that lets `notFound` and redirects through
 - `admin-vendors.ts`: `listVendors` (one page of program owners, with cards and events read for that page only to count quiet programs) and `loadVendor` (one vendor's rows only) for the admin vendor pages

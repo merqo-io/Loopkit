@@ -12,15 +12,17 @@ import {
   healthCounts,
   overviewMetrics,
   quietPrograms,
+  totalsOf,
+  withShop,
 } from "@/app/admin/(overview)/overview-model";
 import { ProgramHealthBadge } from "@/app/admin/health-badge";
 import { requireAdmin } from "@/lib/admin";
 import {
-  listProgramsOverview,
-  platformTotals,
+  listProgramStats,
+  readShopNames,
   recentActivity,
   type ActivityRow,
-  type ProgramOverviewRow,
+  type ProgramStatsRow,
 } from "@/lib/admin-data";
 import { STALL_NAMES_NOTICE } from "@/lib/admin-stalls";
 import { loadFailed } from "@/lib/load-failed";
@@ -29,17 +31,20 @@ export const revalidate = 0;
 
 export const metadata = { title: "Overview" };
 
-function attentionItems(
-  programs: ProgramOverviewRow[],
+async function attentionItems(
+  programs: ProgramStatsRow[],
   now: number,
-): AdminOverviewAttentionItem[] {
+): Promise<AdminOverviewAttentionItem[]> {
   const quiet = quietPrograms(programs, now);
-  const items: AdminOverviewAttentionItem[] = quiet
-    .slice(0, ATTENTION_LIMIT)
-    .map((item) => ({
-      ...item,
-      status: <ProgramHealthBadge health="quiet" />,
-    }));
+  const listed = quiet.slice(0, ATTENTION_LIMIT);
+  const vendorIds = [...new Set(listed.map((p) => p.vendorId))];
+  const stalls = vendorIds.length
+    ? await readShopNames(vendorIds).catch(loadFailed)
+    : null;
+  const items: AdminOverviewAttentionItem[] = listed.map((program) => ({
+    ...withShop(program, stalls),
+    status: <ProgramHealthBadge health="quiet" />,
+  }));
   const rest = quiet.length - items.length;
   if (rest > 0) {
     items.push({
@@ -53,7 +58,7 @@ function attentionItems(
 }
 
 function healthShortcuts(
-  programs: ProgramOverviewRow[],
+  programs: ProgramStatsRow[],
   now: number,
 ): AdminOverviewShortcutGroup[] {
   const counts = healthCounts(programs, now);
@@ -62,9 +67,11 @@ function healthShortcuts(
       title: "Programs by health",
       // The Programs list has no health filter, so only the total links there.
       items: [
-        { label: "Active", value: counts.active },
+        // "Active" would read as switched on.
+        { label: "Used in last 14 days", value: counts.active },
         { label: "New", value: counts.new },
         { label: "Quiet", value: counts.quiet },
+        { label: "Switched off", value: counts.off },
         {
           label: "All programs",
           value: programs.length,
@@ -119,18 +126,18 @@ function activityPanel(rows: ActivityRow[] | null) {
 export default async function AdminOverviewPage() {
   await requireAdmin();
 
-  const [totals, programs, activity] = await Promise.all([
-    platformTotals().catch(loadFailed),
-    listProgramsOverview().catch(loadFailed),
+  const [programs, activity] = await Promise.all([
+    listProgramStats().catch(loadFailed),
     recentActivity(15).catch(loadFailed),
   ]);
   // eslint-disable-next-line react-hooks/purity -- the wall clock is read once per request on purpose
   const now = Date.now();
+  const attention = programs ? await attentionItems(programs, now) : null;
 
   return (
     <AdminOverview
-      attention={programs ? attentionItems(programs, now) : null}
-      metrics={totals ? overviewMetrics(totals) : null}
+      attention={attention}
+      metrics={programs ? overviewMetrics(totalsOf(programs)) : null}
       activity={{ content: activityPanel(activity) }}
       shortcuts={programs ? healthShortcuts(programs, now) : []}
       LinkComponent={Link}

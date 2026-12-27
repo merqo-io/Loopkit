@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The staff overview shows quiet programs that need a look (with the reason and a link), the platform numbers with their period, a recent activity table with program and shop links, and program counts by health. Staff pages use the wider shared width, and a program page shows its activity and controls side by side on wide screens.
+- The staff overview shows quiet programs that need a look (with the shop, the reason and a link), the platform numbers with what they cover, a recent activity table with program and shop links, and counts of switched-on programs by health and of switched-off ones. Staff pages use the wider shared width, and a program page shows its activity and controls side by side on wide screens.
 - The staff vendor list shows how many of each vendor's programs are quiet, and when the vendor was last active.
 - `@merqo/ui` is pinned to the shared admin layout.
 

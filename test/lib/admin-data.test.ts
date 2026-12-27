@@ -19,7 +19,7 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import {
   listProgramsOverview,
-  platformTotals,
+  listProgramStats,
   recentActivity,
   getProgramDetail,
 } from "@/lib/admin-data";
@@ -177,38 +177,23 @@ describe("admin-data", () => {
     });
   });
 
-  describe("platformTotals", () => {
-    it("sums totals across programs/cards/events", async () => {
+  describe("listProgramStats", () => {
+    it("does not depend on the auth user list", async () => {
+      listUsersMock.mockResolvedValue({
+        data: null,
+        error: { message: "auth down" },
+      });
       mockTables({
-        programs: [
-          { id: "p1", active: true },
-          { id: "p2", active: false },
-        ],
-        cards: [
-          { id: "c1", reward_count: 1 },
-          { id: "c2", reward_count: 3 },
-        ],
-        stamp_events: [
-          { kind: "stamp" },
-          { kind: "stamp" },
-          { kind: "redeem" },
-        ],
+        programs: [{ id: "p1", vendor_id: "v1", active: true }],
       });
 
-      const totals = await platformTotals();
-
-      expect(totals).toEqual({
-        programs: 2,
-        active_programs: 1,
-        customers: 2,
-        stamps_issued: 2,
-        rewards_redeemed: 4,
-      });
+      await expect(listProgramStats()).resolves.toMatchObject([{ id: "p1" }]);
+      expect(listUsersMock).not.toHaveBeenCalled();
     });
 
     it("throws when a read errors", async () => {
       fromMock.mockReturnValueOnce(builder(null, { message: "boom" }));
-      await expect(platformTotals()).rejects.toThrow("platformTotals");
+      await expect(listProgramStats()).rejects.toThrow("listProgramStats");
     });
   });
 
