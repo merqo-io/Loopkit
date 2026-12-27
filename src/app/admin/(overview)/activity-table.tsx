@@ -24,6 +24,8 @@ const COLUMNS: DataTableColumn<ActivityRow>[] = [
   },
   {
     header: "Program",
+    // Keeps a long name from wrapping to one word a line on a phone.
+    className: "min-w-40",
     cell: (e) =>
       e.program_id ? (
         <Link href={`/admin/programs/${e.program_id}`} className={LINK}>
@@ -35,6 +37,7 @@ const COLUMNS: DataTableColumn<ActivityRow>[] = [
   },
   {
     header: "Shop",
+    className: "min-w-40",
     cell: (e) =>
       e.vendor_id ? (
         <Link href={vendorHref(e.vendor_id)} className={LINK}>
