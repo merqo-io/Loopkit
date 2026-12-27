@@ -6,7 +6,7 @@ Sign-in (`/login`) and the password reset page (`/reset-password`) wrap `@merqo/
 
 The visits trend, Counter last-program memory, "Serve a customer" button and retired-card notice read and write browser storage and media queries through `@merqo/ui`'s `readStored`/`writeStored`/`useMediaQuery` (see `src/features/card-check/components/README.md`). The account menu's Text size is a Preferences submenu from `@merqo/ui` v0.68.0. Text outside SVG is sized in rem so that setting scales it; SVG text (wheel, scratch card) uses viewBox units and scales with its SVG. The setup Basics step and the schedule-retirement form use `@merqo/ui`'s `FORM_LABEL_CLASS` and `FormError` (see `src/app/setup/README.md`, `CHANGELOG.md`). The `/setup/new` wizard is mobile-first: a compact preview on every step, a sticky action bar, a localStorage draft and a `?step=` URL so an interrupted setup resumes (see `src/app/setup/README.md`, `e2e/README.md`). The Rules step keeps its optional controls in a "More options" `<details>` disclosure (see `CHANGELOG.md` 0.9.1).
 
-Shared UI is pinned to audited commit `6b8a6eab6c6c8374c3c72ad77e52cf439ce578f9` (v0.84.0). The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
+Shared UI is pinned to audited commit `bfdaf388d84b98c3cf286f616a367ba53f6302ef` (v0.85.0). The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
 
 During a festival run the vendor dashboard and the sign-in page carry `@merqo/ui`'s festive decorations (see `src/app/dashboard/README.md`); customer pages, admin pages, the counter screen and print stay plain.
 
