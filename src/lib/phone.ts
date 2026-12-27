@@ -26,7 +26,7 @@ const DATE_SHAPE = /(?<!\d)(\d{1,4})([-./])(\d{1,2})\2(\d{1,4})(?!\d)/g;
 const within = (value: string, max: number) =>
   Number(value) >= 1 && Number(value) <= max;
 
-/** Year first (2026-12-27) or year last (27/12/2026). */
+/** A real month and day, with the year first or last. */
 function isPlainDate([, first, , month, last]: RegExpExecArray): boolean {
   const [year, day] = first!.length === 4 ? [first!, last!] : [last!, first!];
   return /^(?:19|20)\d\d$/.test(year) && within(month!, 12) && within(day, 31);
