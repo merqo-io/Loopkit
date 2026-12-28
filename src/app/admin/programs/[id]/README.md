@@ -11,7 +11,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 ## Contents
 
 - `manage.tsx`: `Manage`: `AdminActionDialog` for turning the program off (confirm) or on (runs at once), and one per card for removal (reason plus the card's phone number typed as shown). The dialog says phone numbers are removed from the reason.
-- `page.tsx` — `AdminProgramDetailPage`: loads `getProgramDetail(id)`, computes health/stamps issued/rewards redeemed, renders the program header (`@merqo/ui` `BackButton` to the list, `ProgramHealthBadge` chip, a link to the vendor page), stat tiles, recent activity feed, and the `Manage` panel.
+- `page.tsx` — `AdminProgramDetailPage`: loads `getProgramDetail(id)`, computes health/stamps issued/rewards redeemed, renders the program header (`@merqo/ui` `BackButton` to the list, `ProgramHealthBadge` chip, a link to the vendor page), stat tiles, then the recent activity feed and the `Manage` panel, side by side from `lg`.
 
 `Badge` comes from `@merqo/ui/primitives`; gold badges use `variant="gold"`.
 

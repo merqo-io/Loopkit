@@ -18,10 +18,10 @@ profile/status).
 - `admin-activity.ts`: `listActivity`: one newest-first page of `admin_audit`, filtered and counted in SQL, with program and vendor names and links, actor emails and an allowlisted detail line; null when it cannot be read
 - `admin-manifest.ts`: `admin` (`defineAdmin`: the Programs section and the staff capabilities with their risk) and `LEGACY_ACTIONS`, the other names the audit log holds
 - `admin-runner.ts`: `runAdminAction`, the `createAdminAction` runner every staff write goes through
-- `admin-data.ts`: service-role reads for the `/admin` console: `listProgramsOverview`, `platformTotals`, `recentActivity`, `getProgramDetail`; resolves vendor email via `listAllUsers()` (`list-all-users.ts`)
+- `admin-data.ts`: service-role reads for the `/admin` console: `listProgramsOverview`, `listProgramStats` (the same without emails), `readShopNames`, `recentActivity`, `getProgramDetail`; `recentActivity` also names each event's program, vendor and stall; resolves vendor email via `listAllUsers()` (`list-all-users.ts`)
 - `admin-stalls.ts`: `readStallNames`, a plain service-role select on merqo's `vendor_profile` (never `getOrCreateVendorProfile`, which creates rows), reporting a failed read instead of throwing; `vendorHref`. Local Supabase does not expose the `merqo` schema, so locally the admin vendor pages say stall names could not be loaded
 - `load-failed.ts`: `loadFailed`, a page's catch for a failed load that lets `notFound` and redirects through
-- `admin-vendors.ts`: `listVendors` (one page of program owners) and `loadVendor` (one vendor's rows only) for the admin vendor pages
+- `admin-vendors.ts`: `listVendors` (one page of program owners, with cards and events read for that page only to count quiet programs) and `loadVendor` (one vendor's rows only) for the admin vendor pages
 - `admin.ts` — `isAdmin`/`requireAdmin`: admin membership check via the `admins` table (RLS-gated) and a 404-on-fail gate for `/admin` routes and actions
 - `brand.test.ts` — unit tests for `loopkit`'s `loopkitIcon`: renders the "L" letter on the raspberry background/blush foreground, and scales `fontSize`/`borderRadius` proportionally to the requested size
 - `brand.ts` — `loopkitIcon(size)`: binds LoopKit's "L" monogram, colours, serif font and corner radius to `@merqo/ui`'s `brandIcon`, rendered by `src/app/icon.tsx`/`apple-icon.tsx` via `next/og`'s `ImageResponse`; `BRAND_RASPBERRY`/`BRAND_BLUSH` hex constants approximate the "Sealing Wax" theme's OKLCH tokens

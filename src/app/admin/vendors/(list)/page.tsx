@@ -2,6 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 import {
   AdminVendorList,
+  formatDate,
   parseAdminVendorListParams,
   tierLabel,
   type AdminSearchParams,
@@ -23,6 +24,22 @@ const COLUMNS: DataTableColumn<AdminVendorListRow>[] = [
     cell: (v) => v.programCount,
     align: "end",
     className: "tabular-nums",
+  },
+  {
+    header: "Needs a look",
+    cell: (v) => {
+      if (v.quietCount === 0) {
+        return <span className="text-muted-foreground">Nothing</span>;
+      }
+      return v.quietCount === 1
+        ? "1 quiet program"
+        : `${v.quietCount} quiet programs`;
+    },
+  },
+  {
+    header: "Last activity",
+    cell: (v) => (v.lastActivityAt ? formatDate(v.lastActivityAt) : "Never"),
+    className: "text-muted-foreground",
   },
   {
     header: "Tier",

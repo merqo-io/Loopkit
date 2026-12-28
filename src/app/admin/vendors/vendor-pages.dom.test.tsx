@@ -239,13 +239,21 @@ describe("admin vendor page", () => {
       "Ah Seng Kopi",
     );
     expect(screen.getByText("seng@shop.sg")).toBeInTheDocument();
+    // LoopKit has no vendor status, so the shared page must not report one.
+    expect(screen.queryByText("No status")).not.toBeInTheDocument();
     expect(fact("Plan")).toHaveTextContent("Pro");
     expect(fact("Programs")).toHaveTextContent("2 in total, 1 active");
     expect(fact("Cards, one per customer per program")).toHaveTextContent("2");
     expect(fact("Stamps issued")).toHaveTextContent("2");
     expect(fact("Rewards redeemed")).toHaveTextContent("3");
     expect(fact("Last activity")).toHaveTextContent("Mar 2026");
-    const kopi = screen.getByRole("link", { name: /Kopi Club/ });
+    expect(
+      screen.getByRole("link", { name: "Kopi Club is quiet" }),
+    ).toHaveAttribute("href", "/admin/programs/p1");
+    expect(
+      screen.queryByRole("link", { name: "Old Toast Card is quiet" }),
+    ).not.toBeInTheDocument();
+    const kopi = screen.getByRole("link", { name: /Kopi Club\s*On/ });
     expect(kopi).toHaveAttribute("href", "/admin/programs/p1");
     expect(kopi).toHaveTextContent("On");
     expect(kopi).toHaveTextContent("2 customers");

@@ -1,5 +1,5 @@
-import { AdminLoadingShell } from "@/app/admin/loading-skeleton";
+import { AdminOverviewSkeleton } from "@merqo/ui";
 
 export default function AdminOverviewLoading() {
-  return <AdminLoadingShell tiles={5} />;
+  return <AdminOverviewSkeleton />;
 }

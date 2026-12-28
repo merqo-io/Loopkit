@@ -39,6 +39,18 @@ function keyFacts(vendor: VendorDetail): AdminKeyFact[] {
   ];
 }
 
+// The same rule as the vendor list's "Needs a look" column, so the two agree.
+function quietAttention(vendor: VendorDetail) {
+  return vendor.programs
+    .filter((p) => p.active && p.health === "quiet")
+    .map((p) => ({
+      id: p.id,
+      title: `${p.name} is quiet`,
+      detail: "No recent stamps or rewards.",
+      href: `/admin/programs/${p.id}`,
+    }));
+}
+
 function vendorPanels(vendor: VendorDetail) {
   const programs = {
     title: "Programs",
@@ -73,7 +85,7 @@ export default async function AdminVendorDetailPage({
           name: vendor.name,
           email: vendor.email,
           facts: keyFacts(vendor),
-          attention: [],
+          attention: quietAttention(vendor),
           activity: vendor.activity,
         }
       }

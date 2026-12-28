@@ -17,9 +17,9 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 - `admin-frame.tsx`: `AdminFrame` client wrapper: feeds `usePathname()` and `next/link` to `@merqo/ui`'s `AdminShell`, with `ADMIN_TABS` built from the manifest (Overview, Vendors, Programs, Activity).
 - `health-badge.tsx` — `ProgramHealthBadge`: `ProgramHealth` rendered through `@merqo/ui`'s `StatusBadge`, shared by the programs list and the program detail header.
 - `layout.tsx` — `AdminLayout`: gates every `/admin` route with `requireAdmin()`, passes the wordmark and a form for `signOutAction` (`@/app/actions/auth`) to `AdminFrame`, which renders the header and tabs.
-- `loading-skeleton.tsx`: `AdminLoadingShell`, shared by the admin `loading.tsx` files: `aria-busy`, an sr-only "Loading" status, header, optional stat tiles and one card.
+- `loading-skeleton.tsx`: `AdminLoadingShell`, shared by the admin `loading.tsx` files: `aria-busy`, an sr-only "Loading" status, header and one card. Its width is `@merqo/ui`'s `ADMIN_MAIN`.
 - `(overview)/`: the `/admin` page and its skeleton. The route group keeps that skeleton off the other routes, so a missing program answers 404 instead of streaming with 200.
-- `(overview)/page.tsx`: `AdminOverviewPage`: platform-wide totals (programs, customers, stamps, rewards), and a recent cross-shop activity feed, wrapped in `@merqo/ui`'s `ElevatedCard`.
+- `(overview)/page.tsx`: `AdminOverviewPage`, the shared `AdminOverview` template: quiet programs that need a look (with their shop), platform totals, a cross-shop activity table and program counts by health.
 - `programs/`
 - `vendors/`
 
@@ -36,7 +36,7 @@ Server Action here to checking access first.
 
 ## Reuse and ownership
 
-`admin-page-header.tsx` supplies the common title and description chrome across admin list pages. Figure tiles are `@merqo/ui` `StatCard` with `reverse` and a mono tabular value. Admin pages share the dashboard's `max-w-7xl px-5 py-7` container, and empty lists use `@merqo/ui` `EmptyState`.
+`admin-page-header.tsx` supplies the common title and description chrome across admin list pages. Figure tiles are `@merqo/ui` `StatCard` with `reverse` and a mono tabular value. Admin pages other than the shared templates use `ADMIN_MAIN` from `@merqo/ui`, the width they share with the `AdminShell` header and tabs, and empty lists use `@merqo/ui` `EmptyState`.
 
 Server Actions here return `ActionResult` from `@merqo/ui/kit-api`. `Badge` comes from `@merqo/ui/primitives`; gold badges use `Badge variant="gold"`.
 
