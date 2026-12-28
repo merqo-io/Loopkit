@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  AdminLoadError,
   AdminOverview,
   ElevatedCard,
   EmptyState,
@@ -82,22 +83,9 @@ function healthShortcuts(
   ];
 }
 
-// The shared overview has no failed state for this panel, so it says so itself.
 function activityPanel(rows: ActivityRow[] | null) {
   if (!rows) {
-    return (
-      <ElevatedCard className="p-6">
-        <p role="alert" className="text-sm text-destructive">
-          Could not load recent activity.
-        </p>
-        <Link
-          href="/admin"
-          className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-        >
-          Try again
-        </Link>
-      </ElevatedCard>
-    );
+    return <AdminLoadError what="recent activity" retryHref="/admin" />;
   }
   if (rows.length === 0) {
     return (

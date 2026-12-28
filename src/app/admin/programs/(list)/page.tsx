@@ -1,7 +1,6 @@
 import { AdminPageHeader } from "@/app/admin/admin-page-header";
-import { ElevatedCard, EmptyState } from "@merqo/ui";
+import { ADMIN_MAIN, ElevatedCard, EmptyState } from "@merqo/ui";
 import { requireAdmin } from "@/lib/admin";
-import { ADMIN_MAIN } from "@/app/admin/admin-main";
 import { listProgramsOverview } from "@/lib/admin-data";
 import { ProgramsTable } from "@/app/admin/programs/programs-table";
 

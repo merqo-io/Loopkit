@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  ADMIN_MAIN,
   BackButton,
   PageHeader,
   EmptyState,
@@ -11,7 +12,6 @@ import {
 } from "@merqo/ui";
 import { Gift, Stamp } from "lucide-react";
 import { requireAdmin } from "@/lib/admin";
-import { ADMIN_MAIN } from "@/app/admin/admin-main";
 import { getProgramDetail } from "@/lib/admin-data";
 import { vendorHref } from "@/lib/admin-stalls";
 import { programHealth } from "@/lib/program-health";

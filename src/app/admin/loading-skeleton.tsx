@@ -1,5 +1,4 @@
-import { DataTableSkeleton } from "@merqo/ui";
-import { ADMIN_MAIN } from "@/app/admin/admin-main";
+import { ADMIN_MAIN, DataTableSkeleton } from "@merqo/ui";
 import { LoadingHeader } from "@/components/loading-header";
 
 /** Shaped like the admin list pages: header, then one table. */

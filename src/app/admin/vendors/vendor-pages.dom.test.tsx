@@ -239,6 +239,8 @@ describe("admin vendor page", () => {
       "Ah Seng Kopi",
     );
     expect(screen.getByText("seng@shop.sg")).toBeInTheDocument();
+    // LoopKit has no vendor status, so the shared page must not report one.
+    expect(screen.queryByText("No status")).not.toBeInTheDocument();
     expect(fact("Plan")).toHaveTextContent("Pro");
     expect(fact("Programs")).toHaveTextContent("2 in total, 1 active");
     expect(fact("Cards, one per customer per program")).toHaveTextContent("2");
