@@ -1,73 +1,83 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-vi.mock("@/lib/admin", () => ({ requireAdmin: vi.fn(async () => ({})) }));
-vi.mock("@/lib/admin-data", () => ({
-  listAdminAudit: vi.fn(async () => [
-    {
-      id: "a1",
-      admin_id: "admin-1",
-      actor_email: "admin@merqo.dev",
-      action: "set_vendor_pro",
-      target_id: "vendor-1",
-      detail: { pro: true },
-      created_at: "2026-08-20T00:00:00Z",
-    },
-    {
-      id: "a2",
-      admin_id: "vendor-2",
-      actor_email: null,
-      action: "merqo_vendor_provision",
-      target_id: "vendor-2",
-      detail: { actor: "merqo_system", already_existed: false, plan: "free" },
-      created_at: "2026-08-19T00:00:00Z",
-    },
-    {
-      id: "a3",
-      admin_id: "unknown-admin",
-      actor_email: null,
-      action: "some_future_action",
-      target_id: null,
-      detail: null,
-      created_at: "2026-08-18T00:00:00Z",
-    },
-  ]),
+const { requireAdminMock, listActivityMock } = vi.hoisted(() => ({
+  requireAdminMock: vi.fn(),
+  listActivityMock: vi.fn(),
 }));
+vi.mock("@/lib/admin", () => ({ requireAdmin: requireAdminMock }));
+vi.mock("@/lib/admin-activity", () => ({ listActivity: listActivityMock }));
 
-import AdminActivityPage from "./page";
+import AdminActivityPage, { metadata } from "./page";
+
+const show = async (searchParams: Record<string, string> = {}) =>
+  render(
+    await AdminActivityPage({ searchParams: Promise.resolve(searchParams) }),
+  );
 
 describe("AdminActivityPage", () => {
-  it("renders each audit row with a human action label and resolved actor", async () => {
-    render(await AdminActivityPage());
-
-    expect(screen.getByText("Activity")).toBeInTheDocument();
-    expect(screen.getByText("Vendor Pro status changed")).toBeInTheDocument();
-    expect(screen.getByText("admin@merqo.dev")).toBeInTheDocument();
-    expect(screen.getByText("pro: true")).toBeInTheDocument();
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireAdminMock.mockResolvedValue({});
+    listActivityMock.mockResolvedValue({
+      total: 1,
+      rows: [
+        {
+          id: "a1",
+          actor: "admin@merqo.dev",
+          action: "set_vendor_pro",
+          target: "vendor-1",
+          createdAt: "2026-08-20T00:00:00Z",
+        },
+      ],
+    });
   });
 
-  it("labels a merqo-system action distinctly from a real admin", async () => {
-    render(await AdminActivityPage());
+  it("gates before reading and names a retired action", async () => {
+    await show();
 
-    expect(screen.getByText("Vendor provisioned (merqo)")).toBeInTheDocument();
-    expect(screen.getByText("merqo (system)")).toBeInTheDocument();
-    expect(
-      screen.getByText('already_existed: false, plan: "free"'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Activity",
+    );
+    expect(screen.getAllByText("Vendor Pro status changed")[0]).toBeVisible();
+    expect(screen.getAllByText("admin@merqo.dev")[0]).toBeInTheDocument();
+    expect(metadata.title).toBe("Activity");
   });
 
-  it("falls back to the raw action string and admin id when neither is recognized", async () => {
-    render(await AdminActivityPage());
+  it("reads nothing for a non-admin", async () => {
+    requireAdminMock.mockRejectedValue(new Error("NEXT_NOT_FOUND"));
 
-    expect(screen.getByText("some_future_action")).toBeInTheDocument();
-    expect(screen.getByText("unknown-admin")).toBeInTheDocument();
+    await expect(show()).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(listActivityMock).not.toHaveBeenCalled();
   });
 
-  it("shows an empty state when there is no audit history yet", async () => {
-    const { listAdminAudit } = await import("@/lib/admin-data");
-    vi.mocked(listAdminAudit).mockResolvedValueOnce([]);
-    render(await AdminActivityPage());
-    expect(screen.getByText("No activity recorded yet.")).toBeInTheDocument();
+  it("passes the URL filters to the loader, the vendor included", async () => {
+    await show({
+      action: "loopkit.card.remove",
+      from: "2026-12-01",
+      to: "2026-12-02",
+      vendor: "v1",
+      page: "2",
+    });
+
+    expect(listActivityMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "loopkit.card.remove",
+        from: "2026-12-01",
+        to: "2026-12-02",
+        vendor: "v1",
+        page: 2,
+      }),
+    );
+  });
+
+  it("shows a failed read as a failure, not as an empty log", async () => {
+    listActivityMock.mockResolvedValue(null);
+
+    await show();
+
+    expect(screen.getByText(/could not/i)).toBeInTheDocument();
+    expect(screen.queryByText(/no activity/i)).not.toBeInTheDocument();
   });
 });

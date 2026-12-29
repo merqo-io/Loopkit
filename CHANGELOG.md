@@ -6,23 +6,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The staff overview shows quiet programs that need a look (with the shop, the reason and a link), the platform numbers with what they cover, a recent activity table with program and shop links, and counts of switched-on programs by health and of switched-off ones. Staff pages use the wider shared width, and a program page shows its activity and controls side by side on wide screens.
+- The staff vendor list shows how many of each vendor's programs are quiet, and when the vendor was last active.
+- Bumped `@merqo/ui` to v0.86.0: the shared admin layout, which also lets a long email in the activity log break after "@" or "." and keeps the vendor list status badge on one line.
+
 ### Fixed
 
+- Staff can now remove a customer card that earned a stamp from a QKit order. Removing it also forgets that order, so its earn link can give one stamp again.
+- The staff Programs page title no longer sits directly on the table, and the loading placeholder leaves the same gap.
 - Page headings on the dashboard's Activity, Counter, Customers (including a customer's page and referrals), Plan, Profile, Redeem voucher and Stats pages no longer touch the card or control below them.
 - On phones and tablets the "Serve a customer" button on the Counter page keeps its full height, so its icon, label and caption no longer draw over each other. Its corner marks now show as four brackets instead of a grid, with touch and mouse alike.
 
 ### Added
 
+- Staff Activity page: filter by action and date, page through the whole log, and narrow it to one vendor with `?vendor=`. Program rows name the program and link to it, and rows about a vendor link to that vendor's page.
+- Staff vendor page at `/admin/vendors/[id]`: plan, programs, customer cards, stamps, rewards, last activity, the vendor's programs and their recent activity. Programs and activity link to it.
+- The staff vendor list shows stall names, links each vendor, and searches by email, stall name or ID.
 - Festive decorations on the vendor dashboard and the sign-in page during the Chinese New Year, Hari Raya Puasa, National Day, Deepavali and Christmas runs (Singapore dates): a strip under the nav, an ornament beside the wordmark and a pattern in the empty space. The account menu has a per-device Subtle, Colour or Off choice while a run is on. Nothing shows outside a run, on customer pages, on admin pages, on the counter screen or in print.
 - A customer who has opened their card sees "Recent visits": the last 10 things that happened on their cards at that shop, in Singapore time. Staff adjustment reasons are never shown.
 
 ### Security
 
+- Phone numbers typed into a card-removal reason are replaced with "[phone removed]" before the reason is stored, and are hidden the same way when the activity log shows an earlier row. Stored rows are unchanged.
 - Pinned the transitive `parse5` dependency to 8.1.1 (scoped override for 7.0.0 to 8.1.0, reached through jsdom), which fixes GHSA-wp8c-jm64-5g84, a high-severity denial of service.
 - The IP recorded with a terms acceptance no longer comes from the client-controlled `x-forwarded-for`: only `x-vercel-forwarded-for` and `x-real-ip` are read, and a missing or non-IP value is recorded as `unknown`. An empty `MERQO_BASE_URL` now counts as unset.
 
 ### Changed
 
+- Removing a customer's card in the staff portal now needs a reason and the card's phone number typed in, and nothing is deleted if the audit log cannot be written first.
+- Turning a program on in the staff portal runs on the first press; turning it off still asks to confirm.
+- The staff portal tabs read Overview, Vendors, Programs, Activity.
 - Bumped `@merqo/ui` to v0.85.1: legal documents move to version 2026-12-27, which discloses the encrypted database backup kept on GitHub and corrects brand casing.
 - Bumped `@merqo/ui` to v0.85.0: during a festival run the background pattern also runs down both side margins of the dashboard on wide screens, not only under a short page. The counter screen stays plain.
 - Bumped `@merqo/ui` to v0.84.0: the festive components, plus the shared fixes from 0.82.0 (audit log columns line up with their values, the admin tab strip shows that more tabs are off-screen). A vendor whose terms were accepted stays signed in for up to 24 hours when merqo gives no answer, instead of being sent to the accept page.

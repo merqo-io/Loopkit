@@ -10,8 +10,9 @@ several (`admin-data.test.ts`, `admin.test.ts`, `cards.test.ts`,
 
 - `entitlement-cache.test.ts`: `isPaidEntitlement` (no row, non-paid tiers, null `valid_until` open, lapse after `valid_until`) and `isPro` reading the `vendor_entitlements` cache
 - `activity.test.ts` — `mapActivityRow`: classifies a stamp/redeem/enroll/adjust event row into an activity feed entry, including the `'adjust'` kind's `"Adjusted ±N"` label and its `reason` from the event payload
+- `admin-activity.test.ts`: `listActivity`: SQL filters and paging, the past-the-end count, the vendor filter (program and card rows, non-UUID), program and vendor target links, failed lookups, the detail allowlist and the failed read
 - `admin-audit.test.ts` — `recordAudit`: inserts an `admin_audit`-shaped row via the service-role client (including a `null` `target_id`), and logs-but-swallows an insert error rather than throwing
-- `admin-data.test.ts`: `listProgramsOverview`/`listVendors`/`platformTotals`/`recentActivity`/`getProgramDetail`: each function's happy path plus its error-throwing path, mocking `createServiceClient`'s `.from()` chain and `auth.admin.listUsers`
+- `admin-data.test.ts`: `listProgramsOverview`/`listVendors` (from `admin-vendors.ts`)/`listProgramStats`/`recentActivity`/`getProgramDetail`: each function's happy path plus its error-throwing path, the vendor list's quiet-program count, mocking `createServiceClient`'s `.from()` chain and `auth.admin.listUsers`
 - `admin.test.ts` — `isAdmin`: true/false on presence/absence of an `admins` row; `requireAdmin`: returns `{user}` for a signed-in admin, 404s (via `next/navigation`'s `notFound()`) when signed out or signed in but not an admin
 - `build-plant-config.test.ts` — `buildPlantConfig`: derives five named growth stages from a single visits-to-bloom knob
 - `build-program-fields.test.ts` — `buildProgramFields`: per-type (stamp/lucky/plant/wheel/scratch) program field construction, including a vendor-picked segment `color` threading through to the built config (unset segments leave it unset); the cup-variant stage-name assertion expects "Half Full" at the 50% threshold, not "Quarter Full"
@@ -26,7 +27,7 @@ several (`admin-data.test.ts`, `admin.test.ts`, `cards.test.ts`,
 - `ui-format.test.ts` — pins the `@merqo/ui` `formatMoney` (`S$1,000.00`) and `formatDate`/`formatDateTime` (SGT, `-` for invalid input) formats LoopKit relies on
 - `money.test.ts` — `rewardCostCents`: blank is `null`, zero stays `0`, decimal rounding (`1.005 -> 101`) and non-numeric input is `null`
 - `stats-metrics.test.ts` — `bucketVisitsByDay` buckets by Singapore day via `sgDayKey`, including the 16:00 UTC day boundary
-- `phone.test.ts` — `normalizePhone`: SG mobile formats normalize to E.164 `+65…`; `maskPhone`: keeps the first 4 local digits and masks the rest, returns a too-short input unchanged
+- `phone.test.ts` — `normalizePhone`: SG mobile formats normalize to E.164 `+65…`; `maskPhone`: keeps the first 4 local digits and masks the rest, returns a too-short input unchanged; `redactPhones`: phone formats removed, short numbers, dates, amounts and UUIDs kept, and a time bound on long input
 - `program-access.test.ts` — `currentProgram`/`canCreateProgram`/`getEntitlement`: free/Pro program-count gating, and `getEntitlement`'s full shape including `allowedFamilies`/`allowedStampStyles`/`customColor`/`showBranding`; its `Program` fixture includes `birthday_bonus_enabled` (migration `0041`)
 - `program-config.test.ts` — `segmentWinPercent`/`overallWinPercent`: each segment's rounded win-% share of total weight, the reward-only overall percentage, and the zero-total-weight edge case for both
 - `program-health.test.ts` — `programHealth`: "new"/"quiet"/"active" triage from customer count, age, last activity

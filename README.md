@@ -6,7 +6,7 @@ Sign-in (`/login`) and the password reset page (`/reset-password`) wrap `@merqo/
 
 The visits trend, Counter last-program memory, "Serve a customer" button and retired-card notice read and write browser storage and media queries through `@merqo/ui`'s `readStored`/`writeStored`/`useMediaQuery` (see `src/features/card-check/components/README.md`). The account menu's Text size is a Preferences submenu from `@merqo/ui` v0.68.0. Text outside SVG is sized in rem so that setting scales it; SVG text (wheel, scratch card) uses viewBox units and scales with its SVG. The setup Basics step and the schedule-retirement form use `@merqo/ui`'s `FORM_LABEL_CLASS` and `FormError` (see `src/app/setup/README.md`, `CHANGELOG.md`). The `/setup/new` wizard is mobile-first: a compact preview on every step, a sticky action bar, a localStorage draft and a `?step=` URL so an interrupted setup resumes (see `src/app/setup/README.md`, `e2e/README.md`). The Rules step keeps its optional controls in a "More options" `<details>` disclosure (see `CHANGELOG.md` 0.9.1).
 
-Shared UI is pinned to audited commit `3a99300297c37344ab24357f848e24075b9b51af` (v0.85.1). The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
+Shared UI is pinned to audited commit `1c8240bf7410e4d36d1599c097cf830f7be666e2` (v0.86.0). The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
 
 During a festival run the vendor dashboard and the sign-in page carry `@merqo/ui`'s festive decorations (see `src/app/dashboard/README.md`); customer pages, admin pages, the counter screen and print stay plain.
 
@@ -31,13 +31,15 @@ name+phone anonymous-session onboarding option unique to LoopKit was
 removed (`src/features/auth/README.md`). `admin_audit`'s
 coverage now extends past `/admin` (merqo's own `/api/merqo/vendor-provision`
 write is recorded too, attributed via a `merqo_system` sentinel), it's now
-readable via the `/admin/activity` tab (`@merqo/ui`'s shared `AuditLogTable`
-— see `src/app/admin/activity/README.md`), the activity/programs/vendors
-admin tables now render via `@merqo/ui`'s shared `DataTable`. `/admin/activity`
-and `/admin/vendors` reach those Client Components through a small
-`"use client"` wrapper each (`activity-log.tsx`, `vendors-table.tsx`) that
-owns the callback props, since a Server Component can't pass a function
-across the client boundary. The audit table
+readable via the `/admin/activity` tab (`@merqo/ui`'s shared `AdminActivityPage`,
+see `src/app/admin/activity/README.md`). Staff writes run through one shared
+runner that enforces each action's risk rules (`src/lib/admin-manifest.ts`).
+`/admin/vendors` is `@merqo/ui`'s shared vendor list, and each vendor has a
+read-only page at `/admin/vendors/[id]`; the programs table renders through the
+shared `DataTable`. Removing a card also deletes its history, including its QKit
+earn events (`0077`). Admin loading skeletons keep the same gap below the page
+title as the loaded pages. Phone numbers typed into a card-removal reason are removed
+before it is stored. The audit table
 is append-only at
 the grant level (`service_role` can no longer `UPDATE`/`DELETE` it, only
 `SELECT`/`INSERT`) — see `docs/DATA-MODEL.md` for the retention policy. `GET /api/merqo/vendor-activity`
@@ -300,7 +302,7 @@ pnpm format         # prettier --write
 src/app/dashboard/     — vendor console (programs, cards, stats; routes have loading skeletons)
 src/app/c/              — customer-facing card view (QR entry point)
 src/app/setup/          — vendor onboarding (one loading skeleton covers the segment): /setup programs list, /setup/new, /setup/[programId]/{edit,migrate,prep,schedule} At the plan's program limit, /setup shows a "More programs with Pro" teaser linking to /dashboard/plan instead of "+ New program", and /setup/new shows a plain wall with a "Back to your cards" button.
-src/app/admin/          — merqo-team admin console (shares the dashboard layout, page header, stat tiles and empty states; routes have loading skeletons)
+src/app/admin/          — merqo-team admin console (shared overview, vendor and activity templates at one admin width; routes have loading skeletons)
 src/app/login/          — auth pages
 src/lib/engine/         — stamp/points/lucky-reward core logic
 src/lib/program.ts      — program CRUD + rules

@@ -12,17 +12,18 @@ const { fromMock, listUsersMock } = vi.hoisted(() => ({
 vi.mock("@/lib/supabase/server", () => ({
   createServiceClient: vi.fn(async () => ({
     from: fromMock,
+    schema: () => ({ from: () => builder([]) }),
     auth: { admin: { listUsers: listUsersMock } },
   })),
 }));
 
 import {
   listProgramsOverview,
-  listVendors,
-  platformTotals,
+  listProgramStats,
   recentActivity,
   getProgramDetail,
 } from "@/lib/admin-data";
+import { listVendors } from "@/lib/admin-vendors";
 
 function builder(data: unknown, error: unknown = null) {
   const b: Record<string, unknown> = {
@@ -86,6 +87,7 @@ describe("admin-data", () => {
           id: "p1",
           name: "Coffee Stamps",
           active: true,
+          vendor_id: "v1",
           vendor_email: "vendor1@x.com",
           customer_count: 2,
           stamps_issued: 1,
@@ -105,6 +107,8 @@ describe("admin-data", () => {
   });
 
   describe("listVendors", () => {
+    const state = { q: "", status: null, page: 1, filters: {} };
+
     it("counts programs per vendor and flags a paid, unexpired entitlement as Pro, sorted by email", async () => {
       mockTables({
         programs: [
@@ -122,62 +126,74 @@ describe("admin-data", () => {
         ],
       });
 
-      const rows = await listVendors();
+      const { rows, total } = await listVendors(state);
 
-      expect(rows).toEqual([
+      expect(total).toBe(2);
+      expect(rows).toMatchObject([
         {
-          vendor_id: "v1",
+          id: "v1",
           email: "vendor1@x.com",
-          program_count: 2,
-          is_pro: true,
+          programCount: 2,
+          isPro: true,
         },
         {
-          vendor_id: "v2",
+          id: "v2",
           email: "vendor2@x.com",
-          program_count: 1,
-          is_pro: false,
+          programCount: 1,
+          isPro: false,
         },
+      ]);
+    });
+
+    it("counts each vendor's switched-on quiet programs and their last activity", async () => {
+      const old = "2020-01-01T00:00:00Z";
+      mockTables({
+        programs: [
+          { id: "p1", vendor_id: "v1", active: true, created_at: old },
+          { id: "p2", vendor_id: "v1", active: false, created_at: old },
+          { id: "p3", vendor_id: "v2", active: true, created_at: old },
+        ],
+        cards: [{ id: "c3", program_id: "p3", reward_count: 0 }],
+        stamp_events: [
+          {
+            card_id: "c3",
+            kind: "stamp",
+            created_at: new Date().toISOString(),
+          },
+        ],
+      });
+
+      const { rows } = await listVendors(state);
+
+      expect(rows).toMatchObject([
+        { id: "v1", quietCount: 1, lastActivityAt: null },
+        { id: "v2", quietCount: 0, lastActivityAt: expect.any(String) },
       ]);
     });
 
     it("throws when a read errors", async () => {
       fromMock.mockReturnValueOnce(builder(null, { message: "boom" }));
-      await expect(listVendors()).rejects.toThrow("listVendors");
+      await expect(listVendors(state)).rejects.toThrow("listVendors");
     });
   });
 
-  describe("platformTotals", () => {
-    it("sums totals across programs/cards/events", async () => {
+  describe("listProgramStats", () => {
+    it("does not depend on the auth user list", async () => {
+      listUsersMock.mockResolvedValue({
+        data: null,
+        error: { message: "auth down" },
+      });
       mockTables({
-        programs: [
-          { id: "p1", active: true },
-          { id: "p2", active: false },
-        ],
-        cards: [
-          { id: "c1", reward_count: 1 },
-          { id: "c2", reward_count: 3 },
-        ],
-        stamp_events: [
-          { kind: "stamp" },
-          { kind: "stamp" },
-          { kind: "redeem" },
-        ],
+        programs: [{ id: "p1", vendor_id: "v1", active: true }],
       });
 
-      const totals = await platformTotals();
-
-      expect(totals).toEqual({
-        programs: 2,
-        active_programs: 1,
-        customers: 2,
-        stamps_issued: 2,
-        rewards_redeemed: 4,
-      });
+      await expect(listProgramStats()).resolves.toMatchObject([{ id: "p1" }]);
+      expect(listUsersMock).not.toHaveBeenCalled();
     });
 
     it("throws when a read errors", async () => {
       fromMock.mockReturnValueOnce(builder(null, { message: "boom" }));
-      await expect(platformTotals()).rejects.toThrow("platformTotals");
+      await expect(listProgramStats()).rejects.toThrow("listProgramStats");
     });
   });
 
@@ -193,7 +209,7 @@ describe("admin-data", () => {
           },
         ],
         cards: [{ id: "c1", phone: "+6591234567", program_id: "p1" }],
-        programs: [{ id: "p1", name: "Coffee Stamps" }],
+        programs: [{ id: "p1", name: "Coffee Stamps", vendor_id: "v1" }],
       });
 
       const rows = await recentActivity();
@@ -204,7 +220,10 @@ describe("admin-data", () => {
           kind: "stamp",
           created_at: "2026-07-01T00:00:00Z",
           phone: "+6591234567",
+          program_id: "p1",
           program_name: "Coffee Stamps",
+          vendor_id: "v1",
+          shop_name: "No stall name",
         },
       ]);
     });

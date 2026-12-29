@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  ADMIN_MAIN,
   BackButton,
   PageHeader,
   EmptyState,
@@ -11,6 +13,7 @@ import {
 import { Gift, Stamp } from "lucide-react";
 import { requireAdmin } from "@/lib/admin";
 import { getProgramDetail } from "@/lib/admin-data";
+import { vendorHref } from "@/lib/admin-stalls";
 import { programHealth } from "@/lib/program-health";
 import { ProgramHealthBadge } from "@/app/admin/health-badge";
 import { Badge } from "@merqo/ui/primitives";
@@ -31,7 +34,7 @@ export default async function AdminProgramDetailPage({
   const detail = await getProgramDetail(id);
   if (!detail) notFound();
 
-  const { program, vendor_email, cards, events } = detail;
+  const { program, vendor_id, vendor_email, cards, events } = detail;
   // eslint-disable-next-line react-hooks/purity -- the wall clock is read once per request on purpose
   const now = Date.now();
 
@@ -48,7 +51,7 @@ export default async function AdminProgramDetailPage({
   );
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-8 px-5 py-7">
+    <main className={`${ADMIN_MAIN} space-y-8`}>
       <div className="space-y-3">
         <BackButton href="/admin/programs" label="All programs" />
         <PageHeader
@@ -65,8 +68,13 @@ export default async function AdminProgramDetailPage({
           </div>
           <p className="mt-2">
             Buy {program.stamps_required}, get 1 {program.reward_text}
-            {vendor_email && <> · {vendor_email}</>}
           </p>
+          <Link
+            href={vendorHref(vendor_id)}
+            className="inline-flex min-h-11 min-w-11 items-center wrap-anywhere underline decoration-border underline-offset-4 hover:decoration-foreground"
+          >
+            {vendor_email ?? "Not set"}
+          </Link>
         </PageHeader>
       </div>
 
@@ -97,79 +105,81 @@ export default async function AdminProgramDetailPage({
         />
       </div>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Recent activity
-        </h2>
-        <ElevatedCard className="p-6">
-          <ul className="space-y-2.5">
-            {events.length > 0 ? (
-              events.slice(0, 15).map((event) => {
-                const isRedeem = event.kind === "redeem";
-                return (
-                  <li
-                    key={event.id}
-                    className="flex items-center justify-between gap-3 text-sm"
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={
-                          isRedeem
-                            ? "grid size-7 shrink-0 place-items-center rounded-full bg-gold/20 text-gold-accent"
-                            : "grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
-                        }
-                      >
-                        {isRedeem ? (
-                          <Gift className="size-3.5" />
-                        ) : (
-                          <Stamp className="size-3.5" />
-                        )}
-                      </span>
-                      <span className="min-w-0 truncate">
-                        <span className="font-medium capitalize">
-                          {event.kind}
+      <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-6">
+        <section className="min-w-0 space-y-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Recent activity
+          </h2>
+          <ElevatedCard className="p-6">
+            <ul className="space-y-2.5">
+              {events.length > 0 ? (
+                events.slice(0, 15).map((event) => {
+                  const isRedeem = event.kind === "redeem";
+                  return (
+                    <li
+                      key={event.id}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className={
+                            isRedeem
+                              ? "grid size-7 shrink-0 place-items-center rounded-full bg-gold/20 text-gold-accent"
+                              : "grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
+                          }
+                        >
+                          {isRedeem ? (
+                            <Gift className="size-3.5" />
+                          ) : (
+                            <Stamp className="size-3.5" />
+                          )}
                         </span>
-                        <span className="ml-2 text-muted-foreground">
-                          {event.phone ?? "Not set"}
+                        <span className="min-w-0 truncate">
+                          <span className="font-medium capitalize">
+                            {event.kind}
+                          </span>
+                          <span className="ml-2 text-muted-foreground">
+                            {event.phone ?? "Not set"}
+                          </span>
                         </span>
                       </span>
-                    </span>
-                    <span className="shrink-0 text-muted-foreground">
-                      {formatDateTime(event.created_at)}
-                    </span>
-                  </li>
-                );
-              })
-            ) : (
-              <li>
-                <EmptyState title="No activity yet." className="py-6">
-                  Stamps and redemptions will show here.
-                </EmptyState>
-              </li>
-            )}
-          </ul>
-        </ElevatedCard>
-      </section>
+                      <span className="shrink-0 text-muted-foreground">
+                        {formatDateTime(event.created_at)}
+                      </span>
+                    </li>
+                  );
+                })
+              ) : (
+                <li>
+                  <EmptyState title="No activity yet." className="py-6">
+                    Stamps and redemptions will show here.
+                  </EmptyState>
+                </li>
+              )}
+            </ul>
+          </ElevatedCard>
+        </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Manage
-        </h2>
-        <Manage
-          program={{
-            id: program.id,
-            name: program.name,
-            active: program.active,
-          }}
-          cards={cards.map((c) => ({
-            id: c.id,
-            phone: c.phone,
-            stamp_count: c.stamp_count,
-            reward_count: c.reward_count,
-          }))}
-          stampsRequired={program.stamps_required}
-        />
-      </section>
+        <section className="min-w-0 space-y-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Manage
+          </h2>
+          <Manage
+            program={{
+              id: program.id,
+              name: program.name,
+              active: program.active,
+            }}
+            cards={cards.map((c) => ({
+              id: c.id,
+              phone: c.phone,
+              stamp_count: c.stamp_count,
+              reward_count: c.reward_count,
+            }))}
+            stampsRequired={program.stamps_required}
+          />
+        </section>
+      </div>
     </main>
   );
 }

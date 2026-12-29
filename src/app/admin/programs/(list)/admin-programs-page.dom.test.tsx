@@ -9,6 +9,7 @@ vi.mock("@/lib/admin-data", () => ({
       id: "p1",
       name: "Coffee Stamps",
       active: true,
+      vendor_id: "v1",
       vendor_email: "vendor@example.com",
       customer_count: 10,
       stamps_issued: 50,
@@ -20,6 +21,7 @@ vi.mock("@/lib/admin-data", () => ({
       id: "p2",
       name: "Retired Program",
       active: false,
+      vendor_id: "v2",
       vendor_email: null,
       customer_count: 0,
       stamps_issued: 0,
@@ -30,6 +32,7 @@ vi.mock("@/lib/admin-data", () => ({
   ]),
 }));
 
+import AdminProgramsLoading from "./loading";
 import AdminProgramsPage from "./page";
 
 describe("AdminProgramsPage", () => {
@@ -42,10 +45,36 @@ describe("AdminProgramsPage", () => {
     expect(screen.getByText("inactive")).toBeInTheDocument();
   });
 
+  it("links each vendor to its vendor page", async () => {
+    render(await AdminProgramsPage());
+
+    expect(
+      screen.getByRole("link", { name: "vendor@example.com" }),
+    ).toHaveAttribute("href", "/admin/vendors/v1");
+    expect(screen.getByRole("link", { name: "Not set" })).toHaveAttribute(
+      "href",
+      "/admin/vendors/v2",
+    );
+  });
+
   it("shows an empty state when there are no programs", async () => {
     const { listProgramsOverview } = await import("@/lib/admin-data");
     vi.mocked(listProgramsOverview).mockResolvedValueOnce([]);
     render(await AdminProgramsPage());
     expect(screen.getByText("No programs yet.")).toBeInTheDocument();
+  });
+
+  it("keeps the shared header's bottom margin, so the title clears the table", async () => {
+    const { container } = render(await AdminProgramsPage());
+    const header = container.querySelector("header");
+
+    expect(header).not.toHaveClass("mb-0");
+    expect(header).toHaveClass("mb-7");
+  });
+
+  it("leaves the same gap below the title while loading", () => {
+    const { container } = render(<AdminProgramsLoading />);
+
+    expect(container.querySelector("main > :first-child")).toHaveClass("mb-7");
   });
 });

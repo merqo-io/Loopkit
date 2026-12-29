@@ -13,7 +13,8 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/features/auth", () => ({ requireVendor: vi.fn() }));
 vi.mock("@/lib/list-all-users", () => ({ listAllUsers: mocks.users }));
 vi.mock("@/lib/merqo-auth", () => ({ bearerOk: mocks.bearer }));
-import { platformTotals } from "@/lib/admin-data";
+import { totalsOf } from "@/app/admin/(overview)/overview-model";
+import { listProgramStats } from "@/lib/admin-data";
 import { getProgramStats } from "@/lib/stats";
 import { GET as vendorStatus } from "@/app/api/merqo/vendor-status/route";
 const rows: Record<string, Record<string, unknown>[]> = {};
@@ -64,14 +65,14 @@ describe("complete reporting integration", () => {
       { id: "p2", active: false },
     ];
     rows.cards = [
-      { id: "c1", reward_count: 1 },
-      { id: "c2", reward_count: 3 },
+      { id: "c1", program_id: "p1", reward_count: 1 },
+      { id: "c2", program_id: "p2", reward_count: 3 },
     ];
     rows.stamp_events = [
-      { id: "e1", kind: "stamp" },
-      { id: "e2", kind: "stamp" },
+      { id: "e1", card_id: "c1", kind: "stamp" },
+      { id: "e2", card_id: "c2", kind: "stamp" },
     ];
-    expect(await platformTotals()).toEqual({
+    expect(totalsOf(await listProgramStats())).toEqual({
       programs: 2,
       active_programs: 1,
       customers: 2,
