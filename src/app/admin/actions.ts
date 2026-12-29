@@ -63,8 +63,9 @@ const removeCardSchema = z.object({ cardId: z.uuid(), reason: z.string() });
 
 /**
  * Remove a customer's card (light moderation: a wrong number, an abusive
- * entry). Deleting the card cascades its stamp_events. The runner refuses a
- * missing reason and deletes nothing unless the audit row is written first.
+ * entry). Deleting the card cascades to every row that references it. The
+ * runner refuses a missing reason and deletes nothing unless the audit row is
+ * written first.
  */
 export async function removeCard(
   cardId: string,

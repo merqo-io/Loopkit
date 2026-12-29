@@ -10,7 +10,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 ## Contents
 
 - `admin-page-header.tsx` — `AdminPageHeader`: the admin pages' title row, a thin wrapper over the `@merqo/ui` `PageHeader` (eyebrow "Internal").
-- `actions.ts`: the staff Server Actions `setProgramActive` and `removeCard`, both run through `runAdminAction` (`@/lib/admin-runner`), which checks access, enforces the capability's risk rules from `@/lib/admin-manifest` and writes `admin_audit`. Phone numbers in a removal reason are replaced (`redactPhones`, `@/lib/phone`) before anything is stored. Card removal needs a reason, and the card is not deleted unless the `started` audit row is written.
+- `actions.ts`: the staff Server Actions `setProgramActive` and `removeCard`, both run through `runAdminAction` (`@/lib/admin-runner`), which checks access, enforces the capability's risk rules from `@/lib/admin-manifest` and writes `admin_audit`. Phone numbers in a removal reason are replaced (`redactPhones`, `@/lib/phone`) before anything is stored. Card removal needs a reason, and the card is not deleted unless the `started` audit row is written. Removal cascades to every row that references the card, including its QKit earn events (`0077`).
 - `actions.test.ts`: the write, audit rows and revalidation, a non-admin rejected before any service client is created, invalid input, a missing row, a DB error, a missing reason, a failed audit write and phone numbers masked in the reason.
 - `contract.test.ts`: `checkAdminContract` from `@merqo/ui/testing`, expecting no gaps.
 - `activity/`: `AdminActivityLogPage`, the audit log (see its README).
