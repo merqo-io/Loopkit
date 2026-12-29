@@ -32,6 +32,7 @@ vi.mock("@/lib/admin-data", () => ({
   ]),
 }));
 
+import AdminProgramsLoading from "./loading";
 import AdminProgramsPage from "./page";
 
 describe("AdminProgramsPage", () => {
@@ -61,5 +62,19 @@ describe("AdminProgramsPage", () => {
     vi.mocked(listProgramsOverview).mockResolvedValueOnce([]);
     render(await AdminProgramsPage());
     expect(screen.getByText("No programs yet.")).toBeInTheDocument();
+  });
+
+  it("keeps the shared header's bottom margin, so the title clears the table", async () => {
+    const { container } = render(await AdminProgramsPage());
+    const header = container.querySelector("header");
+
+    expect(header).not.toHaveClass("mb-0");
+    expect(header).toHaveClass("mb-7");
+  });
+
+  it("leaves the same gap below the title while loading", () => {
+    const { container } = render(<AdminProgramsLoading />);
+
+    expect(container.querySelector("main > :first-child")).toHaveClass("mb-7");
   });
 });

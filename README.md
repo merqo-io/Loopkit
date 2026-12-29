@@ -36,7 +36,8 @@ see `src/app/admin/activity/README.md`). Staff writes run through one shared
 runner that enforces each action's risk rules (`src/lib/admin-manifest.ts`).
 `/admin/vendors` is `@merqo/ui`'s shared vendor list, and each vendor has a
 read-only page at `/admin/vendors/[id]`; the programs table renders through the
-shared `DataTable`. Phone numbers typed into a card-removal reason are removed
+shared `DataTable`. Admin loading skeletons keep the same gap below the page
+title as the loaded pages. Phone numbers typed into a card-removal reason are removed
 before it is stored. The audit table
 is append-only at
 the grant level (`service_role` can no longer `UPDATE`/`DELETE` it, only

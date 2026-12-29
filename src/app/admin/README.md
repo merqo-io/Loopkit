@@ -17,7 +17,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 - `admin-frame.tsx`: `AdminFrame` client wrapper: feeds `usePathname()` and `next/link` to `@merqo/ui`'s `AdminShell`, with `ADMIN_TABS` built from the manifest (Overview, Vendors, Programs, Activity).
 - `health-badge.tsx` — `ProgramHealthBadge`: `ProgramHealth` rendered through `@merqo/ui`'s `StatusBadge`, shared by the programs list and the program detail header.
 - `layout.tsx` — `AdminLayout`: gates every `/admin` route with `requireAdmin()`, passes the wordmark and a form for `signOutAction` (`@/app/actions/auth`) to `AdminFrame`, which renders the header and tabs.
-- `loading-skeleton.tsx`: `AdminLoadingShell`, shared by the admin `loading.tsx` files: `aria-busy`, an sr-only "Loading" status, header and one card. Its width is `@merqo/ui`'s `ADMIN_MAIN`.
+- `loading-skeleton.tsx`: `AdminLoadingShell`, shared by the admin `loading.tsx` files: `aria-busy`, an sr-only "Loading" status, header and one card. The header keeps `PageHeader`'s bottom margin, so the content below it starts at the same gap as on the loaded page. Its width is `@merqo/ui`'s `ADMIN_MAIN`.
 - `(overview)/`: the `/admin` page and its skeleton. The route group keeps that skeleton off the other routes, so a missing program answers 404 instead of streaming with 200.
 - `(overview)/page.tsx`: `AdminOverviewPage`, the shared `AdminOverview` template: quiet programs that need a look (with their shop), platform totals, a cross-shop activity table and program counts by health.
 - `programs/`
