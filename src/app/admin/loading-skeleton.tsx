@@ -5,7 +5,10 @@ import { LoadingHeader } from "@/components/loading-header";
 export function AdminLoadingShell({ rows = 6 }: { rows?: number }) {
   return (
     <main className={`${ADMIN_MAIN} space-y-8`}>
-      <LoadingHeader description={false} />
+      {/* The loaded pages' PageHeader margin, so content does not move on load. */}
+      <div className="mb-7">
+        <LoadingHeader description={false} />
+      </div>
       <DataTableSkeleton rows={rows} />
     </main>
   );
