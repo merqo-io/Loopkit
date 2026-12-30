@@ -80,15 +80,25 @@ vi.mock("@/lib/merqo-vendor-profile", () => ({
     updated_at: "",
   })),
 }));
+vi.mock("@/app/dashboard/profile/telegram-alerts", () => ({
+  TelegramAlerts: (props: { vendorId: string }) => (
+    <div data-testid="telegram-alerts">{props.vendorId}</div>
+  ),
+}));
 vi.mock("@/app/dashboard/profile/profile-form", () => ({
   ProfileForm: (props: {
     email: string;
     name: string | null;
     socialLinks: Record<string, string>;
+    alerts?: React.ReactNode;
   }) => (
-    <div data-testid="profile-form">
-      {props.email} / {props.name} / {Object.keys(props.socialLinks).join(",")}
-    </div>
+    <>
+      <div data-testid="profile-form">
+        {props.email} / {props.name} /{" "}
+        {Object.keys(props.socialLinks).join(",")}
+      </div>
+      {props.alerts}
+    </>
   ),
 }));
 
@@ -104,6 +114,7 @@ describe("ProfilePage", () => {
     expect(screen.getByTestId("profile-form")).toHaveTextContent(
       "vendor@business.sg / Kopi Corner / website",
     );
+    expect(screen.getByTestId("telegram-alerts")).toHaveTextContent("v1");
   });
 
   it("keeps the merged settings controls: stamp-only programs for qkit earn and the notify toggle with no row", async () => {

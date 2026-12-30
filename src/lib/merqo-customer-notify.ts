@@ -1,5 +1,25 @@
 const NOTIFY_TIMEOUT_MS = 3000;
 
+/** Null when merqo is not configured; network errors and timeouts throw. */
+export async function postMerqo(
+  path: string,
+  body: Record<string, unknown>,
+): Promise<Response | null> {
+  const baseUrl = process.env.MERQO_BASE_URL;
+  const secret = process.env.MERQO_CUSTOMER_SECRET;
+  if (!baseUrl || !secret) return null;
+
+  return fetch(`${baseUrl}${path}`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${secret}`,
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
+  });
+}
+
 /**
  * Fire-and-forget: notifies a customer who already has a standing Telegram
  * connection with merqo (from having connected via qkit with a matching
@@ -16,21 +36,13 @@ export async function notifyCustomerByPhone(
   phone: string,
   message: string,
 ): Promise<void> {
-  const baseUrl = process.env.MERQO_BASE_URL;
-  const secret = process.env.MERQO_CUSTOMER_SECRET;
-  if (!baseUrl || !secret) return;
-
   try {
-    const res = await fetch(`${baseUrl}/api/merqo/notify-customer`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${secret}`,
-      },
-      body: JSON.stringify({ vendor_id: vendorId, phone, message }),
-      signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
+    const res = await postMerqo("/api/merqo/notify-customer", {
+      vendor_id: vendorId,
+      phone,
+      message,
     });
-    if (!res.ok) {
+    if (res && !res.ok) {
       console.error("notifyCustomerByPhone failed", res.status);
     }
   } catch (err) {
@@ -41,7 +53,8 @@ export async function notifyCustomerByPhone(
 /**
  * Fire-and-forget: alerts a vendor on redemption via merqo's shared
  * Telegram bot (Phase A2). loopkit no longer runs its own bot — vendors
- * connect once via merqo's own profile page, and this just posts to
+ * connect once, from the Telegram alerts card on LoopKit's profile page or
+ * merqo's, and this just posts to
  * merqo's `notify-vendor` endpoint keyed by vendor id. Never throws: a
  * missing `MERQO_BASE_URL`/`MERQO_CUSTOMER_SECRET` no-ops, and a
  * non-2xx response, a timeout, or a network error is caught and logged —
@@ -52,21 +65,12 @@ export async function notifyVendor(
   vendorId: string,
   message: string,
 ): Promise<void> {
-  const baseUrl = process.env.MERQO_BASE_URL;
-  const secret = process.env.MERQO_CUSTOMER_SECRET;
-  if (!baseUrl || !secret) return;
-
   try {
-    const res = await fetch(`${baseUrl}/api/merqo/notify-vendor`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${secret}`,
-      },
-      body: JSON.stringify({ vendor_id: vendorId, message }),
-      signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
+    const res = await postMerqo("/api/merqo/notify-vendor", {
+      vendor_id: vendorId,
+      message,
     });
-    if (!res.ok) {
+    if (res && !res.ok) {
       console.error("notifyVendor failed", res.status);
     }
   } catch (err) {

@@ -1,9 +1,12 @@
+import { Suspense } from "react";
 import { requireVendor } from "@/features/auth";
 import { PageHeader, PageContainer } from "@merqo/ui";
+import { Skeleton } from "@merqo/ui/primitives";
 import { getVendorProfile } from "@/lib/vendor";
 import { createServerClient } from "@/lib/supabase/server";
 import { getOrCreateVendorProfile } from "@/lib/merqo-vendor-profile";
 import { ProfileForm } from "@/app/dashboard/profile/profile-form";
+import { TelegramAlerts } from "@/app/dashboard/profile/telegram-alerts";
 import { listPrograms } from "@/lib/program";
 import { QkitEarnSettings } from "@/app/dashboard/qkit-earn-settings";
 import { QkitRewardCodeSettings } from "@/app/dashboard/qkit-reward-code-settings";
@@ -86,6 +89,12 @@ export default async function ProfilePage() {
         avatarUrl={user.user_metadata?.avatar_url ?? null}
         displayName={displayName}
         socialLinks={socialLinks}
+        alerts={
+          // Streamed so a slow merqo never holds up the rest of the page.
+          <Suspense fallback={<Skeleton className="h-32 w-full rounded-lg" />}>
+            <TelegramAlerts vendorId={user.id} />
+          </Suspense>
+        }
       />
       <section id="integrations" className="space-y-8">
         <div>
