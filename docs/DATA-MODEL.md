@@ -15,7 +15,8 @@ deleted. `redeemAction`'s vendor alert (`notifyRedemptionOnTelegram`,
 `src/app/dashboard/redeem-actions.ts`) now calls `notifyVendor`
 (`src/lib/merqo-customer-notify.ts`), which posts to merqo's shared bot via
 `POST /api/merqo/notify-vendor`. A vendor who had linked LoopKit's own bot
-must reconnect once via merqo's own profile page; no data carried over. A
+must reconnect once, from the Telegram alerts card on LoopKit's or merqo's
+profile page; no data carried over. A
 missing connection or a send failure is caught and logged, never surfaces to
 `redeemAction`'s own result. See
 `superpowers/specs/2026-08-16-vendor-telegram-connect-design.md`.
