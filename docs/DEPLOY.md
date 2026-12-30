@@ -218,8 +218,8 @@ Do the steps in order: **A (Supabase) → B (Vercel) → C (attach to merqo)**.
      through merqo's own shared Telegram bot instead (`notifyVendor` in
      `src/lib/merqo-customer-notify.ts`, `POST /api/merqo/notify-vendor`)
      — no LoopKit-side bot setup needed. A vendor who'd linked LoopKit's
-     own bot must reconnect once via merqo's profile page; no data
-     carries over. Safe to re-run.
+     own bot must reconnect once, from the Telegram alerts card on LoopKit's
+     or merqo's profile page; no data carries over. Safe to re-run.
 
    - **Current migration inventory:** the historical descriptions above stop at `0037`. Review every migration in
      `supabase/migrations/` in numeric order and its cross-schema prerequisites. The entitlement cache migrations `0066` to `0070` (`vendor_entitlements` and its ordered upsert, the `is_pro` rewrite with the `vendor_pro` carry-over, then dropping `vendor_pro`, `pricing` and `upgrade_requests`) apply together, staging first, before the matching deploy. The October audit additions `0048`–`0060` passed disposable CI migration application and 284 PostgreSQL assertions in 14 suites. Production deployment and separate multi-session isolation tests remain pending; do not treat CI as proof of production rollout.
