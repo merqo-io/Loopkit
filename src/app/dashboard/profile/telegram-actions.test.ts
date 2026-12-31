@@ -104,7 +104,7 @@ describe("sendTestAlert", () => {
     allowVendorAction.mockResolvedValue(false);
     expect(await sendTestAlert()).toEqual({
       success: false,
-      error: "Too many tries.",
+      error: "Too many test messages. Try again in an hour.",
     });
     expect(allowVendorAction).toHaveBeenCalledWith(
       "telegram-test",

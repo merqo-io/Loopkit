@@ -33,7 +33,11 @@ export async function sendTestAlert(): Promise<
 > {
   const { user } = await requireVendor();
   if (!(await allowVendorAction("telegram-test", user.id, 5, 3600))) {
-    return { success: false, error: RATE_LIMIT_MESSAGE };
+    // The shared message promises a minute; this window is an hour.
+    return {
+      success: false,
+      error: "Too many test messages. Try again in an hour.",
+    };
   }
   return { success: true, result: await sendTestMessage(user.id) };
 }

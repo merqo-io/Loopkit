@@ -154,6 +154,34 @@ describe("send test", () => {
     );
   });
 
+  it("re-reads the connection on not_linked and keeps the reason", async () => {
+    sendTestAlert.mockResolvedValue({ success: true, result: "not_linked" });
+    const { rerender } = render(<TelegramCard linkStatus="linked" />);
+
+    await press("Send test");
+    await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+    rerender(<TelegramCard linkStatus="unlinked" />);
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Telegram is not connected, so no test message was sent.",
+    );
+  });
+
+  it("drops an old reason when the vendor starts connecting", async () => {
+    sendTestAlert.mockResolvedValue({ success: true, result: "not_linked" });
+    connectTelegram.mockResolvedValue({ success: false, error: "Too many." });
+    const { rerender } = render(<TelegramCard linkStatus="linked" />);
+    await press("Send test");
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    rerender(<TelegramCard linkStatus="unlinked" />);
+
+    await press("Connect Telegram");
+
+    await waitFor(() =>
+      expect(screen.queryByRole("status")).not.toBeInTheDocument(),
+    );
+  });
+
   it("clears the result on disconnect", async () => {
     sendTestAlert.mockResolvedValue({ success: true, result: "sent" });
     disconnectTelegram.mockResolvedValue({ success: true });

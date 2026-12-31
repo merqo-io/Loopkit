@@ -8,7 +8,7 @@ Shared controls and `cn` used by this folder's modules are imported from `@merqo
 
 ## Contents
 
-- `telegram-actions.ts`: server actions `connectTelegram()` (rate limited per vendor, returns merqo's deep link and its QR) `sendTestAlert()` (five an hour per vendor, sends a fixed test message through merqo and reports `sent`, `not_linked` or `failed`) and `disconnectTelegram()` (deletes the vendor's shared Telegram row). All take the vendor id only from `requireVendor()`. Test: `telegram-actions.test.ts`.
+- `telegram-actions.ts`: server actions `connectTelegram()` (rate limited per vendor, returns merqo's deep link and its QR), `sendTestAlert()` (five an hour per vendor, sends a fixed test message through merqo and reports `sent`, `not_linked` or `failed`) and `disconnectTelegram()` (deletes the vendor's shared Telegram row). All take the vendor id only from `requireVendor()`. Test: `telegram-actions.test.ts`.
 - `telegram-alerts.tsx`: `TelegramAlerts`, the async server component that reads the link status; `page.tsx` streams it under `Suspense` so a slow merqo never holds up the page.
 - `telegram-card.tsx`: `TelegramCard`, the client wrapper around `@merqo/ui`'s `VendorTelegramSection` (connect, disconnect, check connection, and while connected a "Send test" button with its result line). It covers the vendor's own stamp card reward alerts, not the customer confirmation setting in `#integrations`. Test: `telegram-card.dom.test.tsx`.
 - `page.tsx` keeps `PageHeader`'s default bottom margin. The parent's `space-y-*` gap is
