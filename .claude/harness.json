@@ -8,7 +8,6 @@
   "reviewed_at": "2026-11-04",
   "route": "adopt",
   "applied": true,
-  "refresh": "partial",
   "seeded_files": {
     "AGENTS.md": { "origin_hash": "92c31a77fe1fc8e603257b7166e7d64ce874ac16d7c5688444168772afd4f1fd", "path": "AGENTS.md" },
     ".claude/settings.json": { "origin_hash": "8f5e8a2b963faf7ea8ba018e13eab14440d23b06a156c5bf714d81acf03f8b0f", "path": ".claude/settings.json" },
