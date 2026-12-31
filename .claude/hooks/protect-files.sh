@@ -43,6 +43,7 @@ if (["agents.md", "claude.md"].includes(base) || /(^|\/)docs\/constitution\.md$/
   reason = "dependency-audit allowlist — editing it can silently suppress a known vulnerability";
 } else if (/(^|\/)\.claude\/(settings(\.local)?\.json|harness\.json|(verify|regen)-harness\.sh|ci-gates\.sh|gates\.txt|gate-baseline\.txt|registry-hosts\.txt|release-age-exclude\.txt|allowed-licences\.txt|licence-exceptions\.txt|change-size-exclude\.txt|bundle-budget\.txt|comment-hygiene-patterns\.txt)$/.test(rel)
   || /(^|\/)\.claude\/(hooks|agents|\.harness-base)\//.test(rel)
+  || /(^|\/)\.codex\/(hooks\.json|hooks\/)/.test(rel)
   || /(^|\/)(\.husky|\.lefthook)\//.test(rel)
   || /(^|\/)scripts\/[^\/]+\.(sh|mjs|cjs|py)$/.test(rel)
   || [".mcp.json", ".gitleaks.toml", "dockerfile", "lefthook.yml"].includes(base)) {
