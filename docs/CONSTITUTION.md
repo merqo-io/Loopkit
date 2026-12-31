@@ -65,7 +65,7 @@ The following files require explicit human approval noted in the PR under
 
 - `AGENTS.md` / `CLAUDE.md` — agent instruction files
 - `docs/CONSTITUTION.md` — this document
-- `.claude/settings.json` / `.claude/settings.local.json` — harness wiring
+- `.claude/settings.json` and the untracked `settings.local.json` beside it — harness wiring
 - `.claude/hooks/*` — enforcement hooks
 - `.claude/harness.json`, `.claude/verify-harness.sh`,
   `.claude/regen-harness.sh` — harness integrity baseline/verifier
