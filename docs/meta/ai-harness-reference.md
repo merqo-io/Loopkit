@@ -24,7 +24,7 @@ project skills: `.claude/skills/`.
   at least 80%), lockfile-in-sync (`--frozen-lockfile`), a changelog-touched
   check, a readme-freshness check, harness integrity, and (via `security.yml`)
   a redacted gitleaks scan of the current commit range + the fail-closed
-  dependency gate `.claude/ci-gates.sh deps` (`pnpm audit --prod` high/critical and
+  dependency gate `.claude/ci-gates.sh deps` (`pnpm audit` at any severity, production and dev dependencies, and
   tool, network or parse failure; the only suppression path is the expiring
   `.claude/dep-audit-allow.txt`, which `protect-files.sh` asks before editing).
 
