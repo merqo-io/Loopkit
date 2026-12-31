@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Route-handler root: the `merqo/` namespace (bearer-token-authenticated
+Route-handler root: a public `GET /api/health` uptime probe, the `merqo/` namespace (bearer-token-authenticated
 endpoints the merqo platform calls) and `tour-seen/`, a same-origin,
 vendor-session-authenticated endpoint the dashboard's own browser client
 calls. LoopKit no longer runs its own Telegram bot/webhook (retired in
@@ -11,6 +11,7 @@ favor of merqo's shared one, Phase A2) — see
 
 ## Contents
 
+- `health/`: `GET` public uptime probe.
 - `merqo/`
 - `tour-seen/` — `POST` endpoint the dashboard onboarding tour calls (via
   `fetch(..., { keepalive: true })`, not a Server Action) to stamp

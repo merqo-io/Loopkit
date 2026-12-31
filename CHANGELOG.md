@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `GET /api/health`, a public uptime probe that returns a status and timestamp only, logged by the new `withLogging` route wrapper.
 - A "Send test" button on the Profile page's Telegram alerts card, shown while connected, sends a test message so you can check that alerts reach your phone.
 - A Telegram alerts card on the Profile page to connect, check and disconnect the Telegram connection that all merqo kits share. LoopKit uses it to message you when a full stamp card is redeemed at the counter.
 - Staff Activity page: filter by action and date, page through the whole log, and narrow it to one vendor with `?vendor=`. Program rows name the program and link to it, and rows about a vendor link to that vendor's page.
