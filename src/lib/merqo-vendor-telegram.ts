@@ -5,6 +5,15 @@ import { createServiceClient } from "@/lib/supabase/server";
 
 const statusSchema = z.object({ ok: z.literal(true), linked: z.boolean() });
 const tokenSchema = z.object({ deep_link: z.url() });
+const sendSchema = z.object({
+  sent: z.boolean(),
+  reason: z.string().optional(),
+});
+
+export type TestMessageResult = "sent" | "not_linked" | "failed";
+
+const TEST_MESSAGE =
+  "LoopKit test message. Stamp card reward alerts will arrive in this chat.";
 
 export type TelegramLinkStatus = "linked" | "unlinked" | "unknown";
 
@@ -49,6 +58,21 @@ export async function mintTelegramDeepLink(
     }),
   );
   return parsed.success ? parsed.data.deep_link : null;
+}
+
+/** Pass only the signed-in vendor's id: merqo sends to whoever it names. */
+export async function sendTestMessage(
+  vendorId: string,
+): Promise<TestMessageResult> {
+  const parsed = sendSchema.safeParse(
+    await askMerqo("/api/merqo/notify-vendor", {
+      vendor_id: vendorId,
+      message: TEST_MESSAGE,
+    }),
+  );
+  if (!parsed.success) return "failed";
+  if (parsed.data.sent) return "sent";
+  return parsed.data.reason === "not_linked" ? "not_linked" : "failed";
 }
 
 type MerqoTelegramSchema = {
