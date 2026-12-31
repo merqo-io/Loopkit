@@ -6,7 +6,7 @@ Sign-in (`/login`) and the password reset page (`/reset-password`) wrap `@merqo/
 
 The visits trend, Counter last-program memory, "Serve a customer" button and retired-card notice read and write browser storage and media queries through `@merqo/ui`'s `readStored`/`writeStored`/`useMediaQuery` (see `src/features/card-check/components/README.md`). The account menu's Text size is a Preferences submenu from `@merqo/ui` v0.68.0. Text outside SVG is sized in rem so that setting scales it; SVG text (wheel, scratch card) uses viewBox units and scales with its SVG. The setup Basics step and the schedule-retirement form use `@merqo/ui`'s `FORM_LABEL_CLASS` and `FormError` (see `src/app/setup/README.md`, `CHANGELOG.md`). The `/setup/new` wizard is mobile-first: a compact preview on every step, a sticky action bar, a localStorage draft and a `?step=` URL so an interrupted setup resumes (see `src/app/setup/README.md`, `e2e/README.md`). The Rules step keeps its optional controls in a "More options" `<details>` disclosure (see `CHANGELOG.md` 0.9.1).
 
-Shared UI is pinned to audited commit `93b4f1af42bb7e2445d85c5f384d0856abe64e37` (v0.89.0). The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
+Shared UI is pinned to audited commit `b48136fc29f34b599e921db156d8c9d6f0f30a67` (v0.92.1). The lockfile and exact build allowlist select this same source, including image lifecycle cleanup, malformed storage-URL handling and bounded money inputs.
 
 During a festival run the vendor dashboard and the sign-in page carry `@merqo/ui`'s festive decorations (see `src/app/dashboard/README.md`); customer pages, admin pages, the counter screen and print stay plain.
 
@@ -377,7 +377,8 @@ retired Phase A infrastructure (`loopkit.vendor_telegram`/
 a vendor who'd linked LoopKit's own bot must reconnect once, from the
 Telegram alerts card on LoopKit's or merqo's profile page instead — no data carried over. A missing connection or a send
 failure is caught and logged, never affects `redeemAction`'s own returned
-result.
+result. While connected, the card also offers "Send test", which posts a fixed
+message to the same endpoint.
 
 `redeemAction` also calls `notifyCustomerByPhone` (`src/lib/merqo-customer-notify.ts`)
 as a sibling to that vendor alert — LoopKit's reuse-only half of the
@@ -498,7 +499,7 @@ must also add a DNC Registry check, as set out in
 - Deploy runbook: `docs/DEPLOY.md`, including Staging (`loopkit-staging.merqo.io`,
   previews on the shared staging Supabase project, `scripts/staging-migrate.sh`)
 - Staging sync pushes with the merqo-staging-sync GitHub App token, because a ruleset limits `staging` pushes to that app
-- Source: `github.com/merqo-io/loopkit`; `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the commit tagged `v0.89.0` (`93b4f1af`); `pnpm-workspace.yaml` allows its build for that commit only
+- Source: `github.com/merqo-io/loopkit`; `@merqo/ui` installs from `github:merqo-io/merqo-ui`, pinned to the commit tagged `v0.91.0` (`ccc9f9e2`); `pnpm-workspace.yaml` allows its build for that commit only
 - Plans/specs: `docs/superpowers/`
 - Nonce coverage: `src/app/nonce-routes.test.ts` pins that `/auth/callback`, `/auth/confirm` and `/auth/confirm/verify` get a CSP nonce
 - Release history: `CHANGELOG.md` (latest release 0.4.2)
