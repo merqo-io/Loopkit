@@ -9,7 +9,7 @@ harness.
 
 ## Contents
 
-- `block-no-verify.sh` — PreToolUse(Bash): blocks `--no-verify`/`-n` on `git commit`, `HUSKY=0`/`HUSKY_SKIP_HOOKS`/`core.hooksPath=` bypasses on `git commit`/`push`/`config`, direct commits to `main`, force-push to a protected branch, `git checkout/restore` on guard-layer files, and recursive-force `rm` on source directories; exit 2 blocks
+- `block-no-verify.sh` — PreToolUse(Bash): blocks `--no-verify`/`-n` on `git commit`, `HUSKY=0`/`HUSKY_SKIP_HOOKS`/`LEFTHOOK=0`/`LEFTHOOK_SKIP`/`GIT_CONFIG_*`/`core.hooksPath=` bypasses on `git commit`/`push`/`config`, direct commits to `main`, force-push to a protected branch, `git checkout/restore` on guard-layer files, and recursive-force `rm` on source directories; exit 2 blocks
   Windows drive-letter paths (`C:\…`, `C:/…`) and quoted paths with spaces
   are normalised before the branch is judged, so worktree commits on feature
   branches pass. A strict `&&` chain (`cd <repo> && git commit`) is judged only
@@ -30,6 +30,7 @@ harness.
   the hooks.
 - `user-prompt-guard.cjs`: UserPromptSubmit: injection phrases emit advisory
   context; detected credentials or unreadable input block the prompt with exit 2.
+- `verify.sh`: standalone verification gate (`pnpm build && pnpm check && pnpm test`); not wired to any event in `settings.json`, kept as a manual full-suite gate
 
 ## Connectivity
 
