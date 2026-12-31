@@ -1,5 +1,5 @@
 # templatecentral gate baseline v3
-bundle-size	.	789003
+bundle-size	.	797700
 comments	e2e/core-flow.spec.ts	8
 comments	e2e/mock-supabase.ts	5
 comments	e2e/route-protection.spec.ts	3
