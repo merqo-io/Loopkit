@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
 
+// Logs the pathname only: query strings, headers and bodies can carry tokens.
 export function withLogging<A extends unknown[]>(
   handler: (req: NextRequest, ...args: A) => Response | Promise<Response>,
 ) {
   return async (req: NextRequest, ...args: A): Promise<Response> => {
     const start = Date.now();
-    // Pathname only: query strings, headers and bodies can carry tokens.
     const entry = {
       requestId: req.headers.get("x-request-id") ?? crypto.randomUUID(),
       method: req.method,
