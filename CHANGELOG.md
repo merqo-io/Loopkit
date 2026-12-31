@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The staff overview shows quiet programs that need a look (with the shop, the reason and a link), the platform numbers with what they cover, a recent activity table with program and shop links, and counts of switched-on programs by health and of switched-off ones. Staff pages use the wider shared width, and a program page shows its activity and controls side by side on wide screens.
 - The staff vendor list shows how many of each vendor's programs are quiet, and when the vendor was last active.
+- Bumped `@merqo/ui` to v0.91.0: the Telegram alerts card on the Profile page matches the other profile cards, with the connection status and buttons in a row at the bottom, and Connect Telegram opens a pop-up with the QR code. The code works once, for 30 minutes, and can be renewed in the pop-up.
 - Bumped `@merqo/ui` to v0.89.0: the shared admin layout, which also lets a long email in the activity log break after "@" or "." and keeps the vendor list status badge on one line, plus the Telegram alerts card.
 
 ### Fixed
