@@ -6,3 +6,13 @@ coverage
 test-results
 playwright-report
 scripts/demo/out
+# Added by Protostar: seeded files prettier must not reformat
+.claude
+lefthook.yml
+.github/
+azure-pipelines.yml
+azure-pipelines/
+.gitleaks.toml
+scripts/check-comments.mjs
+scripts/duplicate-tests-ts.mjs
+scripts/check-route-logging.mjs

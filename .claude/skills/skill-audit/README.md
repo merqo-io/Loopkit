@@ -15,8 +15,8 @@ Single-file skill folder. Consumes `.claude/skill-usage.log`, which is
 written by `.claude/hooks/skill-usage-log.sh` on every `Skill` tool
 invocation (`PostToolUse` matcher `Skill__.*`) — this skill has no signal
 without that hook running first. Its output — a new `SKILL.md` — would land
-as a new sibling directory here, alongside `next-verify/` and
-`supabase-migrate/`.
+as a new sibling directory here, alongside `next-verify/`,
+`supabase-migrate/` and `test-consolidate/`.
 
 ## Parent
 

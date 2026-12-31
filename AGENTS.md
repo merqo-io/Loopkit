@@ -1,8 +1,8 @@
-<!-- templateCentral: nextjs@7.2.2 (Supabase variant — shared project, schema per kit) -->
+<!-- protostar: nextjs@7.2.2 -->
 
 # AGENTS.md — LoopKit
 
-> STOP — This project diverges from the stock templateCentral Next.js stack on
+> STOP — This project diverges from the stock Protostar Next.js stack on
 > the data layer only. Auth/DB/realtime are **Supabase** (`@supabase/ssr`), not
 > better-auth + Drizzle. Authorization is enforced in Postgres via **RLS**, not
 > an app repository layer. Runtime matches tc: Next 16, route protection in
@@ -69,16 +69,16 @@ same `docs/superpowers/{specs,plans}/` dirs.
 | `/skill-audit`      | surface repeated workflows worth capturing as skills (usage log) |
 | `/supabase-migrate` | apply `supabase/migrations`, types edited by hand (safety gate)  |
 
-### templateCentral plugin skills
+### Protostar plugin skills
 
-templateCentral has **no Supabase support** (auth=better-auth, db=Drizzle/Kysely/Mongoose,
+Protostar has **no Supabase support** (auth=better-auth, db=Drizzle/Kysely/Mongoose,
 no realtime). Use only the stack-agnostic ones here:
 
-| Skill                       | When to use                   |
-| --------------------------- | ----------------------------- |
-| `templatecentral:standards` | naming/validation drift check |
+| Skill                 | When to use                   |
+| --------------------- | ----------------------------- |
+| `protostar:standards` | naming/validation drift check |
 
-Do **not** run `templatecentral:add (auth)` or `(database)` — they install
+Do **not** run `protostar:add (auth)` or `(database)` — they install
 better-auth / Drizzle and will break RLS + realtime.
 
 Template adoption history (6.0.4 review, adopted / not adopted):
@@ -87,18 +87,20 @@ Template adoption history (6.0.4 review, adopted / not adopted):
 ## AI Harness
 
 - PreToolUse hard-blocks secret-file reads and writes (env files except blank
-  templates, secret dirs, certificate/credential files); governance and CI/CD
-  writes require human approval. The Bash guard blocks hook bypasses,
-  protected-branch force pushes and destructive guard edits.
-- Credential-shaped prompts are blocked; PostToolUse type-checks after every
-  Edit/Write; the Stop hook runs `pnpm test --run`; SubagentStop type-gates a
-  subagent's uncommitted TS changes.
-- Husky: pre-commit (format/lint/typecheck + gitleaks), commit-msg
-  (Conventional Commits), pre-push (harness integrity + quality gate).
-- CI: `diff-cover` ≥80% on changed lines, lockfile, changelog-touched,
-  readme-freshness, harness integrity, gitleaks + the fail-closed deps gate
-  `.claude/deps-gate.sh` (`pnpm audit` high/critical; expiring suppressions only
-  in `.claude/dep-audit-allow.txt`).
+  templates, secret dirs, certificate/credential files); governance, CI/CD and
+  gate-config writes require human approval. The Bash guards block hook
+  bypasses, protected-branch force pushes and destructive guard edits.
+- Credential-shaped prompts are blocked; PostToolUse checks comments after
+  every Edit/Write; the Stop hook runs the static checks and the tests.
+- Git hooks (lefthook, `lefthook.yml`): pre-commit (format/lint, secret scan,
+  docs check), commit-msg (Conventional Commits), pre-push (harness integrity
+  and the gates). `.husky/` serves only clones whose `core.hooksPath` still
+  points at it.
+- CI: the gates in `.claude/ci-gates.sh`, listed in `.claude/gates.txt`
+  (including `diff-cover` >=80% on changed lines and the fail-closed
+  dependency audit; expiring suppressions only in
+  `.claude/dep-audit-allow.txt`), readme-freshness, harness integrity and
+  gitleaks. See `docs/harness.md`.
 - Hook-by-hook detail: `docs/meta/ai-harness-reference.md`. Manifest:
   `.claude/harness.json`.
 
@@ -131,7 +133,7 @@ Release flow: `feat/*` | `fix/*` -> `staging` -> `main`.
 
 ## Project-Specific Notes
 
-Seeded from sibling `qkit` (same templateCentral Supabase variant, shared
+Seeded from sibling `qkit` (same Protostar Supabase variant, shared
 Supabase project, different schema). Full detail for each note below:
 `docs/DATA-MODEL.md`; the table-by-table model is in `README.md` "Data model".
 
