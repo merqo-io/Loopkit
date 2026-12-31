@@ -377,7 +377,8 @@ retired Phase A infrastructure (`loopkit.vendor_telegram`/
 a vendor who'd linked LoopKit's own bot must reconnect once, from the
 Telegram alerts card on LoopKit's or merqo's profile page instead — no data carried over. A missing connection or a send
 failure is caught and logged, never affects `redeemAction`'s own returned
-result.
+result. While connected, the card also offers "Send test", which posts a fixed
+message to the same endpoint.
 
 `redeemAction` also calls `notifyCustomerByPhone` (`src/lib/merqo-customer-notify.ts`)
 as a sibling to that vendor alert — LoopKit's reuse-only half of the
