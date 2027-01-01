@@ -10,7 +10,7 @@ implementation history live in `docs/superpowers/`.
   September catalog/payment-offset work supersedes T4. Setup complexity and the
   typed strategy-dispatch tradeoff remain documented maintenance debt.
 - `ai-harness-reference.md` is the hook-by-hook AI harness reference, and
-  `templatecentral-adoption-log.md` is the templateCentral review history (6.0.4 and 7.2.2)
+  `templatecentral-adoption-log.md` is the harness template review history (6.0.4 and 7.2.2)
   (adopted / not adopted); both were moved out of `AGENTS.md`.
 - `2026-10-24-fresh-eyes-sweep.md` is the close-out sweep: knip results,
   duplicates, loading states, coverage, and what was fixed, deferred or needs

@@ -7,8 +7,8 @@ pipelines.
 
 ## Contents
 
-- `dependabot.yml` — weekly npm + github-actions dependency scan; version-update PRs are disabled (`open-pull-requests-limit: 0`, intentional reduction of version-update noise); PRs for known CVEs still open
-- `workflows/`
+- `dependabot.yml` — weekly npm + github-actions dependency scan; version-update PRs are disabled (`open-pull-requests-limit: 0`, intentional reduction of version-update noise); a 7-day cooldown applies, and PRs for known CVEs still open
+- `workflows/`: the CI, security and staging-sync pipelines
 
 ## Connectivity
 

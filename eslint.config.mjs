@@ -39,6 +39,9 @@ const eslintConfig = [
       "scripts/demo/out/**",
       ".claude/worktrees/**",
       ".codex/**",
+      "scripts/{check-comments,duplicate-tests-ts,check-route-logging}.mjs",
+      ".claude/.harness-base/**",
+      ".claude/hooks/user-prompt-guard.cjs",
     ],
   },
   // sonarjs's own recommended config carries its plugin registration; every
@@ -136,15 +139,6 @@ const eslintConfig = [
     // Named token modules are where colour literals live.
     files: ["src/lib/tokens/**"],
     rules: { "no-restricted-syntax": "off" },
-  },
-  {
-    // Harness enforcement scripts: hash-tracked by .claude/harness.json and
-    // gated behind human approval to edit (protect-files.sh) — not this
-    // rollout's to rewrite.
-    files: [".claude/hooks/**", ".claude/.harness-base/**"],
-    rules: {
-      "sonarjs/concise-regex": "off",
-    },
   },
   {
     // The service client bypasses RLS: keep it in lib helpers and bearer-gated

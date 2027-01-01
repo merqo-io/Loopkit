@@ -2,10 +2,13 @@
 
 ## Purpose
 
-The git-hook layer (husky v9 — no native binary, so nothing for Windows
-Smart App Control to block, unlike lefthook's unsigned `lefthook.exe`).
-`pnpm install`'s `prepare` script runs `husky`, which points
-`core.hooksPath` at the generated `.husky/_` dispatcher, which invokes the hooks in this directory.
+The former git-hook layer (husky v9). `pnpm install` no longer installs husky.
+
+`lefthook.yml` replaces this layer. A clone whose `core.hooksPath` still
+points into this folder runs these hooks only where husky's generated,
+untracked underscore folder exists. On such a clone `pnpm install` fails with a
+message (outside CI and Vercel); run `git config --unset core.hooksPath`, then
+`pnpm exec lefthook install`. The folder is removed in a follow-up change.
 
 ## Contents
 
@@ -50,9 +53,7 @@ gate. `.claude/verify-harness.sh` checks committed HEAD blobs for the paths
 listed in `.claude/harness.json`; it does not certify every file in this folder
 or uncommitted hook changes. `lib/comment-hygiene.sh` reads the same
 `.claude/comment-hygiene-patterns.txt` pattern file as
-`.claude/hooks/post-edit-comment-check.sh` (the live edit-time nudge) and
-the CI `comment-hygiene` job (`.github/workflows/ci.yml`, the PR-time hard
-gate) — one pattern list feeding all three enforcement surfaces.
+`.claude/hooks/post-edit-comment-check.sh` (the live edit-time nudge).
 
 ## Parent
 

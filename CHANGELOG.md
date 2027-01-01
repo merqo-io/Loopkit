@@ -1133,8 +1133,8 @@ tokens` tables (migration `0036`, no client write grant — every write
   `PricingForm` component, wired into `/admin` so an admin can retune the
   price with no redeploy. `/dashboard/plan` now shows the live price
   (`$4.99 / month`) in place of the old "no card needed yet" copy with no
-dollar figure at all. The manual "ask us to upgrade" grant flow
-(`requestUpgrade`/`UpgradeCta`/`setVendorPro`/`resolveUpgradeRequest`) is
+  dollar figure at all. The manual "ask us to upgrade" grant flow
+  (`requestUpgrade`/`UpgradeCta`/`setVendorPro`/`resolveUpgradeRequest`) is
   unchanged — this is a display/expectation-setting change, not a
   checkout change.
 - Dashboard onboarding tour (ported from qkit/stockkit): a `driver.js`

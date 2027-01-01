@@ -508,9 +508,9 @@ must also add a DNC Registry check, as set out in
 - Dashboard nav: Counter, Customers (with a Referrals link strip), Activity, Stats; Settings lives in Profile and Programs in the account menu (see `CHANGELOG.md`)
 - Dependency security overrides (force-patched transitive CVEs, each
   scoped/commented with its advisory ID, e.g. browserslist
-  GHSA-c83g-rgw3-j3cx; scoped overrides pin minimatch >=11.0.1 and qs >=6.16.1 to clear GHSA-g3hv-75wg-m249 and GHSA-6pq8-jhm2-2vcw): `pnpm-workspace.yaml`. `.claude/deps-gate.sh`
-  (a fail-closed `pnpm audit --prod` high/critical gate) is CI's hard gate
-  (`security.yml`) — bump the
+  GHSA-c83g-rgw3-j3cx; scoped overrides pin minimatch 11.0.25 and qs >=6.16.1 to clear GHSA-g3hv-75wg-m249 and GHSA-6pq8-jhm2-2vcw): `pnpm-workspace.yaml`. `.claude/ci-gates.sh deps`
+  (a fail-closed `pnpm audit` gate over production and dev dependencies, any severity) is CI's hard gate
+  (`ci.yml` and `security.yml`) — bump the
   relevant floor there when a new advisory lands rather than waiting on
   the upstream package to update.
 - cross-spawn is pinned to 7.1.2 via `pnpm-workspace.yaml` overrides (GHSA-ghv9-86vm-4v8m).
@@ -523,7 +523,9 @@ See `AGENTS.md` for engineering rules and skills. `AGENTS.md` is kept under 200 
 
 - `.claude/` — Claude Code harness: hooks, project skills, harness manifest
 - `.github/` — CI workflows
-- `.husky/` — git hook scripts (pre-commit/commit-msg/pre-push)
+- `.husky/`: hooks for clones whose `core.hooksPath` still points at it
+- `.lefthook/`: scripts that `lefthook.yml` runs from git hooks
+- `scripts/`: merge gates and operator scripts
 - `docs/` — deploy runbook, superpowers specs/plans, CONSTITUTION
 - `e2e/` — Playwright end-to-end smoke, signed-out route-protection, core vendor/customer flow and touch layout tests of the Counter scan button (all run without Supabase provisioning)
 - `src/` — application source (App Router pages, lib, components)
@@ -556,7 +558,7 @@ Prepared migrations `0050`–`0060` also address atomic program replacement, pla
 
 Component ownership and preserved behavior for the current reuse cleanup are recorded in [the component reuse specification](docs/meta/2026-10-10-component-reuse-spec.md).
 
-The AI harness follows templateCentral 7.2.2: hook commands are anchored on the project directory, and the guard against committing to `main` reads the branch of the directory a command runs in (a strict `&&` chain only by the directories git runs in). The dependency audit is the fail-closed `.claude/deps-gate.sh`, with expiring suppressions only in `.claude/dep-audit-allow.txt`. `docs/meta/templatecentral-adoption-log.md` lists what was adopted.
+The AI harness follows Protostar 9.0.2: hook commands are anchored on the project directory, git hooks run through `lefthook.yml`, and CI runs the gates in `.claude/ci-gates.sh`, including the fail-closed dependency audit with expiring suppressions only in `.claude/dep-audit-allow.txt`. `docs/harness.md` describes the gates.
 
 ## Security headers and MFA
 

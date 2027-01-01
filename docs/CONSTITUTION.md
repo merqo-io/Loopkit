@@ -4,7 +4,7 @@
 
 This document defines the non-negotiable invariants for **LoopKit**. It
 applies to all contributors — human and AI agent alike. When `AGENTS.md`,
-templateCentral skills, or any other guidance conflicts with this document,
+Protostar skills, or any other guidance conflicts with this document,
 **this document wins**. No PR may be merged that violates these rules
 without an explicit `## Human Approval Override` section in the PR
 description.
@@ -12,7 +12,7 @@ description.
 ## 2. Architecture Invariants
 
 - Auth/DB/realtime are Supabase (`@supabase/ssr`), not better-auth/Drizzle —
-  this is LoopKit's deliberate divergence from the stock templateCentral
+  this is LoopKit's deliberate divergence from the stock Protostar
   Next.js stack. Never introduce better-auth or a Drizzle/Kysely/Mongoose
   layer.
 - Authorization lives in Postgres RLS policies and `security definer` RPCs,
@@ -65,11 +65,11 @@ The following files require explicit human approval noted in the PR under
 
 - `AGENTS.md` / `CLAUDE.md` — agent instruction files
 - `docs/CONSTITUTION.md` — this document
-- `.claude/settings.json` / `.claude/settings.local.json` — harness wiring
+- `.claude/settings.json` and the untracked `settings.local.json` beside it — harness wiring
 - `.claude/hooks/*` — enforcement hooks
 - `.claude/harness.json`, `.claude/verify-harness.sh`,
   `.claude/regen-harness.sh` — harness integrity baseline/verifier
-- `.husky/*`, `.gitleaks.toml` — git-hook enforcement
+- `.husky/*`, `.lefthook/*`, `lefthook.yml`, `.gitleaks.toml` — git-hook enforcement
 - `.github/workflows/*` — CI pipeline definitions
 - `Dockerfile` (none yet — reserved if one is added)
 

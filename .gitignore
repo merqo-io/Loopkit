@@ -84,3 +84,7 @@ supabase/.temp
 .vercel
 .env*
 !.env.example
+# Added by Protostar: files the harness gates write
+diff-cover.txt
+sbom.json
+/dist/
