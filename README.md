@@ -304,6 +304,7 @@ src/app/c/              — customer-facing card view (QR entry point)
 src/app/setup/          — vendor onboarding (one loading skeleton covers the segment): /setup programs list, /setup/new, /setup/[programId]/{edit,migrate,prep,schedule} At the plan's program limit, /setup shows a "More programs with Pro" teaser linking to /dashboard/plan instead of "+ New program", and /setup/new shows a plain wall with a "Back to your cards" button.
 src/app/admin/          — merqo-team admin console (shared overview, vendor and activity templates at one admin width; routes have loading skeletons)
 src/app/login/          — auth pages
+src/app/api/health/     — public GET /api/health uptime probe (200 with status and timestamp; no auth, no data access)
 src/lib/engine/         — stamp/points/lucky-reward core logic
 src/lib/program.ts      — program CRUD + rules
 src/lib/cards.ts        — customer card state

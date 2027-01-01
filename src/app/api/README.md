@@ -11,6 +11,7 @@ favor of merqo's shared one, Phase A2) — see
 
 ## Contents
 
+- `health/`: `GET` public uptime probe.
 - `merqo/`
 - `tour-seen/` — `POST` endpoint the dashboard onboarding tour calls (via
   `fetch(..., { keepalive: true })`, not a Server Action) to stamp
