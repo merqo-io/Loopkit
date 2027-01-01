@@ -9,6 +9,7 @@ profile/status).
 
 ## Contents
 
+- `with-logging.ts`: `withLogging`, the route-handler wrapper that logs method, path, status, duration and request id, never query strings, headers or bodies.
 - `account-menu-config.ts` — `ACCOUNT_MENU_HELP` and `submitAccountFeedback`: the Get help / Feedback wiring for `@merqo/ui`'s `AccountMenu`, throw-adapting `submitSupportMessageAction`/`submitFeedbackAction`; shared by the dashboard header and the landing nav so they cannot drift
 - `account-menu-config.test.ts` — message-to-body mapping, the `other` category fallback, nps default and thrown action errors
 - `landing-account.test.ts` — signed-out null, shared stall-name mapping, scoping and fallbacks, the own-row scoping and the email fallback
