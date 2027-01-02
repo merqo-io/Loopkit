@@ -515,7 +515,7 @@ must also add a DNC Registry check, as set out in
   the upstream package to update.
 - cross-spawn is pinned to 7.1.2 via `pnpm-workspace.yaml` overrides (GHSA-ghv9-86vm-4v8m).
 
-See `AGENTS.md` for engineering rules and skills. `AGENTS.md` is kept under 200 lines because it loads into every agent session; the reference material it points to is `docs/FILE-LAYOUT.md`, `docs/DATA-MODEL.md`, `docs/meta/ai-harness-reference.md` and `docs/meta/templatecentral-adoption-log.md`.
+See `AGENTS.md` for engineering rules. `AGENTS.md` is kept under 200 lines because it loads into every agent session; the reference material it points to is `docs/FILE-LAYOUT.md`, `docs/DATA-MODEL.md`, `docs/meta/ai-harness-reference.md` and `docs/meta/templatecentral-adoption-log.md`.
 
 ## Structure
 
@@ -558,7 +558,7 @@ Prepared migrations `0050`–`0060` also address atomic program replacement, pla
 
 Component ownership and preserved behavior for the current reuse cleanup are recorded in [the component reuse specification](docs/meta/2026-10-10-component-reuse-spec.md).
 
-The AI harness follows Protostar 9.0.2: hook commands are anchored on the project directory, git hooks run through `lefthook.yml`, and CI runs the gates in `.claude/ci-gates.sh`, including the fail-closed dependency audit with expiring suppressions only in `.claude/dep-audit-allow.txt`. `docs/harness.md` describes the gates.
+The AI harness follows Protostar 9.0.3: hook commands are anchored on the project directory, git hooks run through `lefthook.yml`, and CI runs the gates in `.claude/ci-gates.sh`, including the fail-closed dependency audit with expiring suppressions only in `.claude/dep-audit-allow.txt`. `docs/harness.md` describes the gates.
 
 ## Security headers and MFA
 

@@ -1,1 +1,1 @@
-- Developer tooling moves to Protostar 9.0.2: lefthook replaces husky and pull requests run new CI gates. The app behaves the same.
+- Developer tooling moves to Protostar 9.0.3: lefthook replaces husky and pull requests run new CI gates. The app behaves the same.

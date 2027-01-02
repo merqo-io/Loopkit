@@ -12,8 +12,7 @@ before touching the linked (hosted) project. DB types are hand-maintained in
 
 ## Connectivity
 
-Single-file skill folder, referenced by AGENTS.md's `/supabase-migrate`
-entry as the required path for any schema change — it's the skill-level
+Single-file skill folder, the required path for any schema change. It is the skill-level
 enforcement that pairs with the rule "update the types by hand after
 every new migration" and the RLS-authorization rule in AGENTS.md. Operates
 on `supabase/migrations/` and guides edits to `src/lib/db-types/`, both outside

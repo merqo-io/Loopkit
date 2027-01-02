@@ -14,8 +14,8 @@ against.
 - `gate-baseline.txt`: findings that predate the gates; only new ones fail
 - `allowed-licences.txt`, `licence-exceptions.txt`, `registry-hosts.txt`, `release-age-exclude.txt`, `change-size-exclude.txt`, `bundle-budget.txt`, `test-count.txt`: the gates' allow-lists and budgets
 - `review-checklist.txt`, `review-checklist-stack.txt`, `agents/`: the pre-merge review
+- `deps-gate.sh`: unused; kept with `.husky/` because `harness.json` lists both and the harness checks fail without them
 - `harness-reviewed.txt`, `seeded-paths.txt`: which seeded files are kept local, and what the refresh seeded
-- `deps-gate.sh`: unused; removed together with `.husky/`
 - `comment-hygiene-patterns.txt`: the change-narration pattern list read by `hooks/post-edit-comment-check.sh` and `scripts/check-comments.sh`
 - `harness.json`: harness manifest with the Protostar version, stack and route, plus `seeded_files`, the enforcement-layer file list (path and sha256 `origin_hash`) that `verify-harness.sh` compares against committed HEAD blobs
 - `hooks/`: the lifecycle scripts `settings.json` wires up (`hooks/README.md`)
