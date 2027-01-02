@@ -1,0 +1,1 @@
+- Bumped `@merqo/ui` to v0.93.0: cards are flat with no shadow, and the keyboard focus ring is a solid 2px outline that is easier to see, including on LoopKit's own logo links, Sign in, and the "More options" and "Unlock more card types" rows.

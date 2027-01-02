@@ -3,7 +3,7 @@ minimumReleaseAge: 1440
 
 allowBuilds:
   lefthook: false
-  "@merqo/ui@https://codeload.github.com/merqo-io/merqo-ui/tar.gz/b48136fc29f34b599e921db156d8c9d6f0f30a67": true
+  "@merqo/ui@https://codeload.github.com/merqo-io/merqo-ui/tar.gz/381d6f945b9ad84a2472f44a439d86cfd3e686ec": true
   supabase: true
   esbuild: true
   sharp: true

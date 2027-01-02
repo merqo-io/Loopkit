@@ -69,6 +69,19 @@ describe("Nav", () => {
       "min-h-11",
       "min-w-11",
     );
+    const wordmark = screen.getByText("LoopKit home").closest("a");
+    expect(wordmark).toHaveClass(
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+    );
+    expect(wordmark).not.toHaveClass("focus-visible:ring-ring/50");
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveClass(
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+    );
+    expect(screen.getByRole("link", { name: "Sign in" })).not.toHaveClass(
+      "focus-visible:ring-ring/50",
+    );
     expect(screen.queryByRole("link", { name: "Dashboard" })).toBeNull();
   });
 

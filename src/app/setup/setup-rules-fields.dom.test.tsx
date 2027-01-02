@@ -56,6 +56,12 @@ describe("SetupRulesFields disclosure", () => {
     expect(
       screen.getByText("More options (you can change these later)"),
     ).toBeVisible();
+    const summary = container.querySelector("summary");
+    expect(summary).toHaveClass(
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+    );
+    expect(summary).not.toHaveClass("focus-visible:ring-ring/50");
     const form = container.querySelector("form") as HTMLFormElement;
     expect(new FormData(form).get("reward_expiry_days")).toBe("90");
     expect(new FormData(form).get("head_start")).toBe("false");

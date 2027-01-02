@@ -24,7 +24,7 @@
     "test:ci": "vitest run --coverage"
   },
   "dependencies": {
-    "@merqo/ui": "github:merqo-io/merqo-ui#b48136fc29f34b599e921db156d8c9d6f0f30a67",
+    "@merqo/ui": "github:merqo-io/merqo-ui#381d6f945b9ad84a2472f44a439d86cfd3e686ec",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "2.110.0",
     "@zxing/browser": "^0.2.1",

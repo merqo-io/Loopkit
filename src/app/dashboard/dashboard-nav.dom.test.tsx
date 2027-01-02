@@ -78,6 +78,9 @@ describe("DashboardNav", () => {
     expect(
       screen.getByRole("link", { name: /loopkit dashboard home/i }),
     ).toHaveAttribute("href", "/dashboard");
+    const logo = screen.getByRole("link", { name: /loopkit dashboard home/i });
+    expect(logo).toHaveClass("focus-visible:ring-2", "focus-visible:ring-ring");
+    expect(logo).not.toHaveClass("focus-visible:ring-ring/50");
   });
 
   it("renders a mobile menu toggle", () => {
