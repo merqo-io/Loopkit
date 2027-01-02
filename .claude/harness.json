@@ -8,7 +8,7 @@
   "route": "adopt",
   "applied": true,
   "seeded_files": {
-    "AGENTS.md": { "origin_hash": "e18026b3640ac50b8735760b1ec7dec605bf6df2e29294d4b0bfe9223fc6266b", "path": "AGENTS.md" },
+    "AGENTS.md": { "origin_hash": "681e3d0bf7b622339692770d2735657a12a7353486d0537fb1716c54a2021a19", "path": "AGENTS.md" },
     ".claude/settings.json": { "origin_hash": "51f416d8ce95521e0689b47d697b4abcc6585f123b4559f9fad7bea479828c4b", "path": ".claude/settings.json" },
     ".claude/skills/next-verify/SKILL.md": { "origin_hash": "1f879e8d1afe1d7f8fcd88ae6df55ed07f8ec6bd8f2496aea252ca9156279266", "path": ".claude/skills/next-verify/SKILL.md" },
     ".claude/skills/skill-audit/SKILL.md": { "origin_hash": "44c3db1b57260919950321fb4b1aa0a923358e01e28297725a0cb248f366348a", "path": ".claude/skills/skill-audit/SKILL.md" },
@@ -29,7 +29,7 @@
     ".husky/lib/pre-push.sh": { "origin_hash": "5876e89ed8ead807cf3a1e9b0c97b95926d68f068b4ed0ebc5114965a9f4e6de", "path": ".husky/lib/pre-push.sh" },
     ".husky/lib/comment-hygiene.sh": { "origin_hash": "5ab1265b7143b154ea551f786282b6416368a074ec409c794cdd44a076060f70", "path": ".husky/lib/comment-hygiene.sh" },
     ".gitleaks.toml": { "origin_hash": "a1978b7a1e366072692ed55ab372a83b62908ccf6eaa5e2e261906c92c704e43", "path": ".gitleaks.toml" },
-    ".github/workflows/ci.yml": { "origin_hash": "562ca7280da471dc500b9f316369f09df813233c6536339daf5715b54e60b834", "path": ".github/workflows/ci.yml" },
+    ".github/workflows/ci.yml": { "origin_hash": "ca53960df6ffb62f676855b613ee9f1162ba3f4625a9d6ed893911f97a499622", "path": ".github/workflows/ci.yml" },
     ".claude/verify-harness.sh": { "origin_hash": "6427011ebfc5d6a0369afc247615ca535b7ba00e6597e590fcce3d34d1804df1", "path": ".claude/verify-harness.sh" },
     ".claude/regen-harness.sh": { "origin_hash": "d8647b812b696e6335b8764f971bd3e234922bfa2267affabcd34f309434cf31", "path": ".claude/regen-harness.sh" },
     ".claude/deps-gate.sh": { "origin_hash": "ddfd9aa43a84429f576a38c7bda5eb754c95eea186baeb27f28c8b71479bf195", "path": ".claude/deps-gate.sh" },
