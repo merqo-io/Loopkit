@@ -32,12 +32,10 @@ pnpm check        # prettier --check + eslint + tsc --noEmit
 pnpm format       # prettier --write
 ```
 
-## File Layout
+## File layout and data model
 
-Source map: `docs/FILE-LAYOUT.md`. Domain code is implemented per the v1 scope in
-`docs/superpowers/specs/2026-07-07-loopkit-core-design.md` and
-`docs/superpowers/plans/2026-07-07-loopkit-core.md`; later work lives in the
-same `docs/superpowers/{specs,plans}/` dirs.
+Source map: `docs/FILE-LAYOUT.md`. Schema and feature notes: `docs/DATA-MODEL.md`.
+Specs and plans: `docs/superpowers/{specs,plans}/`.
 
 ## Rules (always)
 
@@ -50,7 +48,7 @@ same `docs/superpowers/{specs,plans}/` dirs.
 - No secrets in `NEXT_PUBLIC_*`. `NEXT_PUBLIC_SUPABASE_*` are inlined at build —
   rebuild after changing them.
 - `@supabase/ssr` and `@supabase/supabase-js` versions must stay compatible
-  (ssr 0.10.x ↔ supabase-js 2.10x) or every query degrades to `never`.
+  (check `package.json`) or every query degrades to `never`.
 - All Supabase clients (`src/lib/supabase/{client,server,middleware}.ts`) are
   scoped to `db: { schema: "loopkit" }` — LoopKit owns that schema in the
   shared merqo Supabase project and must never read/write another kit's schema
@@ -58,102 +56,42 @@ same `docs/superpowers/{specs,plans}/` dirs.
   not a cross-schema query.
 - After every new migration, update the matching file in `src/lib/db-types/` by
   hand — keep the `loopkit` schema key in sync everywhere it's referenced.
-
-## Skills
-
-### Project skills — check here first (`.claude/skills/`)
-
-| Skill               | What it does                                                     |
-| ------------------- | ---------------------------------------------------------------- |
-| `/next-verify`      | typecheck + lint + test in one pass                              |
-| `/skill-audit`      | surface repeated workflows worth capturing as skills (usage log) |
-| `/supabase-migrate` | apply `supabase/migrations`, types edited by hand (safety gate)  |
-
-### Protostar plugin skills
-
-Protostar has **no Supabase support** (auth=better-auth, db=Drizzle/Kysely/Mongoose,
-no realtime). Use only the stack-agnostic ones here:
-
-| Skill                 | When to use                   |
-| --------------------- | ----------------------------- |
-| `protostar:standards` | naming/validation drift check |
-
-Do **not** run `protostar:add (auth)` or `(database)` — they install
-better-auth / Drizzle and will break RLS + realtime.
-
-Template adoption history (6.0.4 review, adopted / not adopted):
-`docs/meta/templatecentral-adoption-log.md`.
+- Protostar has **no Supabase support**. Do **not** run `protostar:add (auth)` or
+  `(database)` — they install better-auth / Drizzle and will break RLS.
 
 ## AI Harness
 
-- PreToolUse hard-blocks secret-file reads and writes (env files except blank
-  templates, secret dirs, certificate/credential files); governance, CI/CD and
-  gate-config writes require human approval. The Bash guards block hook
-  bypasses, protected-branch force pushes and destructive guard edits.
-- Credential-shaped prompts are blocked; PostToolUse checks comments after
-  every Edit/Write; the Stop hook runs the static checks and the tests.
-- Git hooks (lefthook, `lefthook.yml`): pre-commit (format/lint, secret scan,
-  docs check), commit-msg (Conventional Commits), pre-push (harness integrity
-  and the gates). `.husky/` serves only clones whose `core.hooksPath` still
-  points at it.
-- CI: the gates in `.claude/ci-gates.sh`, listed in `.claude/gates.txt`
-  (including `diff-cover` >=80% on changed lines and the fail-closed
-  dependency audit; expiring suppressions only in
-  `.claude/dep-audit-allow.txt`), readme-freshness, harness integrity and
-  gitleaks. See `docs/harness.md`.
-- Hook-by-hook detail: `docs/meta/ai-harness-reference.md`. Manifest:
-  `.claude/harness.json`.
+Binding invariants and protected files: `docs/CONSTITUTION.md`. Hooks, permissions,
+git hooks and skill security: `docs/harness.md`; project notes:
+`docs/meta/ai-harness-reference.md`; CI jobs: `.github/workflows/README.md`.
 
-## Skills Security
+- Never read or write secret files. Edits to governance files and CI/CD need human approval.
+- `regen-harness.sh` is human-run only; an agent must not re-bless its own baseline.
+- Dependency-audit suppressions expire and go only in `.claude/dep-audit-allow.txt`.
 
-- Review `SKILL.md` before installing any third-party skill — treat skills like packages.
-- Scope `allowed-tools:` to the minimum (e.g. `Bash(git *)` not `Bash`).
-- Never install skills that hardcode secrets or make unlisted outbound calls.
+Adoption history: `docs/meta/templatecentral-adoption-log.md`.
 
 ## Git Workflow
 
-**Branch source:** fork `feat/*` or `fix/*` from an up-to-date `staging`
-(`git fetch -p`, then `git checkout staging && git pull --ff-only`).
-
-Release flow: `feat/*` | `fix/*` -> `staging` -> `main`.
-
-- Open the PR into `staging` (squash is fine). CI runs on the PR.
-- After merge, Vercel deploys `staging` to `loopkit-staging.merqo.io`. Test
-  there, not on `*.vercel.app` previews: the sign-in cookie only works on
-  `merqo.io` hosts, and branch previews are disabled.
-- Promote with a PR `staging` -> `main`, merged with a **merge commit** (never
-  squash or rebase) so `staging-sync` can fast-forward `staging` to `main`.
-- Never commit directly to `main` or `staging`. The seeded hooks protect
-  `main` from direct commits and force-push (see "AI Harness" above).
-
-## Skill capture
-
-- A workflow done twice → author a `.claude/skills/<name>/` project skill and commit it, so the repo (and teammates) carry it, not just session memory. `/skill-audit` surfaces repeats from `.claude/skill-usage.log`.
-- Don't vendor third-party plugin skills — re-author the workflow as a project skill tuned to this repo.
+- Branch `feat/*` or `fix/*` from an up-to-date `staging`; open the PR into `staging` (squash is fine).
+- After merge, test on `loopkit-staging.merqo.io`, not `*.vercel.app`: the sign-in cookie only works on `merqo.io` hosts.
+- Promote with a PR `staging` -> `main` merged as a **merge commit** (never squash or
+  rebase), so `staging-sync` can fast-forward `staging`.
+- Never commit directly to `main` or `staging`.
 
 ## Project-Specific Notes
 
-Seeded from sibling `qkit` (same Protostar Supabase variant, shared
-Supabase project, different schema). Full detail for each note below:
-`docs/DATA-MODEL.md`; the table-by-table model is in `README.md` "Data model".
+Detail for each: `docs/DATA-MODEL.md`.
 
-- **No own Telegram bot.** Vendor alerts (`notifyVendor`) and customer alerts
-  (`notifyCustomerByPhone`, phone lookup only) go through merqo's shared bot via
-  `src/lib/merqo-customer-notify.ts`. A missing connection or send failure is
-  caught and logged, never surfaced to `redeemAction`; a customer without a
-  standing merqo connection is a silent no-op, not a bug. Specs:
-  `docs/superpowers/specs/2026-08-16-vendor-telegram-connect-design.md`,
-  `docs/superpowers/specs/2026-08-16-customer-telegram-connect-design.md`.
-- **Customer-notify toggle:** `loopkit.vendor_notify_settings` (migration `0038`).
-  "No row means on" — skip the call only when a row exists AND the flag is
-  explicitly `false`; that default is resolved in application code. Spec:
-  `docs/superpowers/specs/2026-08-16-customer-notify-vendor-toggle-design.md`.
-- **Referral mechanic:** `loopkit.referral_hosts` (migration `0040`) is
-  credit-routing on an existing program, not a sixth engine `type`. Spec:
-  `docs/superpowers/specs/2026-08-20-host-referral-mechanic-design.md`.
-- **`admin_audit`:** retained 5 years from `created_at` (policy only, no purge
-  job); migration `0039` revokes `UPDATE`/`DELETE` from `service_role`, so the
-  app only ever `INSERT`s.
+- **No own Telegram bot.** Vendor and customer alerts go through merqo's shared bot
+  via `src/lib/merqo-customer-notify.ts`. A missing connection or send failure is
+  caught and logged, never surfaced to `redeemAction`; a customer without a merqo
+  connection is a silent no-op, not a bug.
+- **Customer-notify toggle** (`loopkit.vendor_notify_settings`): no row means on. Skip
+  the call only when a row exists AND the flag is explicitly `false`.
+- **Referrals** (`loopkit.referral_hosts`) are credit-routing on an existing program,
+  not a sixth engine `type`.
+- **`admin_audit`** is insert-only and kept 5 years.
 
 <!-- [[post-harness]] — reserved for trace capture and meta-harness integration -->
 

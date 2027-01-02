@@ -3,6 +3,20 @@
 History of templateCentral harness reviews, moved out of `AGENTS.md`.
 `.claude/harness.json`'s `review_note` points here for the reasoning.
 
+## Protostar 9.0.3 refresh (2027-01-03)
+
+9.0.2 to 9.0.3 by `harness-refresh.sh`; only `scripts/check-docs.sh` changed in
+content. Also in this change:
+
+- The six kept files were re-recorded in `.claude/harness-reviewed.txt` with
+  `--keep`. The old rows held hashes of the CRLF form of the same templates.
+- The unused verify hook removed. `.husky/` and `.claude/deps-gate.sh` stay:
+  `harness.json` still lists them, so the harness checks fail without the files.
+- `AGENTS.md` trimmed; CI skips the `staging-sync` push, installs only the
+  headless Chromium shell and starts only the database for pgTAP; Vitest uses 4
+  workers on GitHub Actions.
+- The `readme-freshness` job ignores `changelog.d/` fragments.
+
 ## templateCentral 7.2.2 review (2026-11-04)
 
 `harness.json` moved 6.0.4 → 7.2.2 by 3-way merge (6.0.4 upstream → 7.2.2

@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
+// Workers key on GITHUB_ACTIONS, not CI: local gate runs set CI too and stay at 2.
 export default defineConfig({
   envDir: false,
   resolve: {
@@ -13,7 +14,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    maxWorkers: 2,
+    maxWorkers: process.env.GITHUB_ACTIONS ? 4 : 2,
     // jsdom form tests pass in under a second on a quiet machine but exceed the
     // 5s default when the pre-push gate shares a loaded host.
     testTimeout: 30000,

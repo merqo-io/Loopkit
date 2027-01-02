@@ -30,7 +30,6 @@ harness.
   the hooks.
 - `user-prompt-guard.cjs`: UserPromptSubmit: injection phrases emit advisory
   context; detected credentials or unreadable input block the prompt with exit 2.
-- `verify.sh`: standalone verification gate (`pnpm build && pnpm check && pnpm test`); not wired to any event in `settings.json`, kept as a manual full-suite gate
 
 ## Connectivity
 
