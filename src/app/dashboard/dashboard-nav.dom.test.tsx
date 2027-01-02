@@ -221,4 +221,21 @@ describe("DashboardNav", () => {
       expect.objectContaining({ body: "Something broke" }),
     );
   });
+
+  it("draws a full-strength focus ring on the wordmark link", () => {
+    render(<DashboardNav {...baseProps} />);
+
+    const wordmark = screen.getByRole("link", {
+      name: /loopkit dashboard home/i,
+    });
+    expect(wordmark).toHaveClass(
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+      "focus-visible:ring-offset-2",
+    );
+    expect(wordmark).not.toHaveClass(
+      "focus-visible:ring-[3px]",
+      "focus-visible:ring-ring/50",
+    );
+  });
 });

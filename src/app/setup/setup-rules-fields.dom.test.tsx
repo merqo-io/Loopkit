@@ -61,6 +61,20 @@ describe("SetupRulesFields disclosure", () => {
     expect(new FormData(form).get("head_start")).toBe("false");
   });
 
+  it("draws a full-strength focus ring inside the disclosure summary", () => {
+    const { container } = setup();
+    const summary = container.querySelector("summary");
+    expect(summary).toHaveClass(
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+      "focus-visible:ring-inset",
+    );
+    expect(summary).not.toHaveClass(
+      "focus-visible:ring-[3px]",
+      "focus-visible:ring-ring/50",
+    );
+  });
+
   it("is open in edit, replace and prep flows", () => {
     for (const props of [
       { isEdit: true },

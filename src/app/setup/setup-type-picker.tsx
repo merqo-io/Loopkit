@@ -37,7 +37,7 @@ function ProFamiliesTeaser({ locked }: { locked: FamilyKey[] }) {
   return (
     <div className="space-y-2">
       <details className="group rounded-xl border bg-muted/30">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
           <ProMark />
           Unlock more card types with Pro
         </summary>
