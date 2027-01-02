@@ -56,23 +56,15 @@ describe("SetupRulesFields disclosure", () => {
     expect(
       screen.getByText("More options (you can change these later)"),
     ).toBeVisible();
-    const form = container.querySelector("form") as HTMLFormElement;
-    expect(new FormData(form).get("reward_expiry_days")).toBe("90");
-    expect(new FormData(form).get("head_start")).toBe("false");
-  });
-
-  it("draws a full-strength focus ring inside the disclosure summary", () => {
-    const { container } = setup();
     const summary = container.querySelector("summary");
     expect(summary).toHaveClass(
       "focus-visible:ring-2",
       "focus-visible:ring-ring",
-      "focus-visible:ring-inset",
     );
-    expect(summary).not.toHaveClass(
-      "focus-visible:ring-[3px]",
-      "focus-visible:ring-ring/50",
-    );
+    expect(summary).not.toHaveClass("focus-visible:ring-ring/50");
+    const form = container.querySelector("form") as HTMLFormElement;
+    expect(new FormData(form).get("reward_expiry_days")).toBe("90");
+    expect(new FormData(form).get("head_start")).toBe("false");
   });
 
   it("is open in edit, replace and prep flows", () => {

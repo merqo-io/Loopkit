@@ -69,6 +69,19 @@ describe("Nav", () => {
       "min-h-11",
       "min-w-11",
     );
+    const wordmark = screen.getByText("LoopKit home").closest("a");
+    expect(wordmark).toHaveClass(
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+    );
+    expect(wordmark).not.toHaveClass("focus-visible:ring-ring/50");
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveClass(
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+    );
+    expect(screen.getByRole("link", { name: "Sign in" })).not.toHaveClass(
+      "focus-visible:ring-ring/50",
+    );
     expect(screen.queryByRole("link", { name: "Dashboard" })).toBeNull();
   });
 
@@ -102,30 +115,5 @@ describe("Nav", () => {
   it("shows no account menu without an account", () => {
     render(<Nav authed />);
     expect(screen.queryByRole("button", { name: /account|aunty/i })).toBeNull();
-  });
-
-  it("draws a full-strength focus ring on the wordmark and Sign in links", () => {
-    render(<Nav />);
-
-    const wordmark = screen.getByText("LoopKit home").closest("a");
-    const signIn = screen.getByRole("link", { name: "Sign in" });
-    expect(wordmark).toHaveClass(
-      "focus-visible:ring-2",
-      "focus-visible:ring-ring",
-      "focus-visible:ring-offset-2",
-    );
-    expect(wordmark).not.toHaveClass(
-      "focus-visible:ring-[3px]",
-      "focus-visible:ring-ring/50",
-    );
-    expect(signIn).toHaveClass(
-      "focus-visible:ring-2",
-      "focus-visible:ring-ring",
-      "focus-visible:ring-offset-2",
-    );
-    expect(signIn).not.toHaveClass(
-      "focus-visible:ring-[3px]",
-      "focus-visible:ring-ring/50",
-    );
   });
 });

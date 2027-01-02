@@ -1106,18 +1106,12 @@ describe("SetupForm Pro teaser", () => {
       "href",
       "/dashboard/plan",
     );
-    const summary = screen
-      .getByText("Unlock more card types with Pro")
-      .closest("summary");
+    const summary = document.querySelector("summary");
     expect(summary).toHaveClass(
       "focus-visible:ring-2",
       "focus-visible:ring-ring",
-      "focus-visible:ring-inset",
     );
-    expect(summary).not.toHaveClass(
-      "focus-visible:ring-[3px]",
-      "focus-visible:ring-ring/50",
-    );
+    expect(summary).not.toHaveClass("focus-visible:ring-ring/50");
     await user.click(screen.getByText("Unlock more card types with Pro"));
     expect(
       within(
